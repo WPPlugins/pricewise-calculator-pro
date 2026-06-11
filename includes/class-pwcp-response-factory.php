@@ -174,16 +174,15 @@ class PWCP_Response_Factory {
             'field'      => __('Field not found.', 'pricewise-calculator-pro'),
         );
         
-    if (isset($messages[$resource_type])) {
-    $message = $messages[$resource_type];
-} else {
-    $clean_type = sanitize_text_field($resource_type);
-    $message = sprintf(
-        /* translators: %s: Resource type (e.g., Calculator, Field) */
-        __('%s not found.', 'pricewise-calculator-pro'),
-        $clean_type
-    );
-}
+        if (isset($messages[$resource_type])) {
+            $message = $messages[$resource_type];
+        } else {
+            $clean_type = sanitize_text_field($resource_type);
+            $message = sprintf(
+                __('%s not found.', 'pricewise-calculator-pro'),
+                $clean_type
+            );
+        }
         
         $response = array(
             'message'       => esc_html($message),

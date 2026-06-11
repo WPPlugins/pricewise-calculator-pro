@@ -224,6 +224,8 @@ class PWCP_Admin_Dashboard {
                             </div>
                         </div>
 
+                        <?php $this->pwcp_render_usage_report(); ?>
+
                         <!-- Recent Calculators Section -->
                         <div class="pwcp-dashboard-section">
                             <div class="pwcp-section-header">
@@ -454,20 +456,19 @@ class PWCP_Admin_Dashboard {
                                                 <div class="pwcp-info-indicator"></div>
                                                 <span class="pwcp-info-label"><?php esc_html_e( 'Author:', 'pricewise-calculator-pro' ); ?></span>
                                             </div>
-                                            <span class="pwcp-info-value"><?php esc_html_e( 'Devtonic Studios Team', 'pricewise-calculator-pro' ); ?></span>
+                                            <span class="pwcp-info-value"><?php esc_html_e( 'PriceWise Team', 'pricewise-calculator-pro' ); ?></span>
                                         </div>
                                     </div>
                                 </div>
                                 
-                             <div class="pwcp-plugin-actions">
-                              <a href="https://devtonicstudios.com/documentation/" class="pwcp-btn pwcp-btn-outline pwcp-btn-sm" target="_blank" rel="noopener noreferrer">
-                                    <?php esc_html_e( 'Documentation', 'pricewise-calculator-pro' ); ?>
-                                   </a>
-    
-                                        <a href="https://devtonicstudios.com/contact/" class="pwcp-btn pwcp-btn-outline pwcp-btn-sm" target="_blank" rel="noopener noreferrer">
-                                          <?php esc_html_e( 'Support', 'pricewise-calculator-pro' ); ?>
-                                                        </a>
-                                                   </div>
+                                <div class="pwcp-plugin-actions">
+                                <a href="<?php echo esc_url( 'https://devtonicstudios.com/pricewise-calculator-documentation/' ); ?>" class="pwcp-btn pwcp-btn-outline pwcp-btn-sm" target="_blank" rel="noopener noreferrer">
+    <?php esc_html_e( 'Documentation', 'pricewise-calculator-pro' ); ?>
+</a>
+                                    <a href="<?php echo esc_url( 'mailto:support@devtonicstudios.com' ); ?>" class="pwcp-btn pwcp-btn-outline pwcp-btn-sm">
+                                        <?php esc_html_e( 'Support', 'pricewise-calculator-pro' ); ?>
+                                    </a>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -483,6 +484,161 @@ class PWCP_Admin_Dashboard {
      * @since 1.0.0
      * @return array
      */
+    /**
+     * Render the usage reports section (Dashboard).
+     *
+     * @since 1.1.0
+     * @return void
+     */
+    private function pwcp_render_usage_report() {
+        $logging_on = ( '1' === get_option( 'pwcp_enable_calculation_logging', '0' ) );
+        ?>
+        <div class="pwcp-dashboard-section">
+            <div class="pwcp-section-header">
+                <div class="pwcp-section-title">
+                    <h2><?php esc_html_e( 'Usage Reports', 'pricewise-calculator-pro' ); ?></h2>
+                    <p><?php esc_html_e( 'How your calculators are being used by customers', 'pricewise-calculator-pro' ); ?></p>
+                </div>
+            </div>
+            <div class="pwcp-section-content">
+                <?php if ( ! $logging_on ) : ?>
+                    <div class="pwcp-info-card">
+                        <div class="pwcp-info-content">
+                            <h4><?php esc_html_e( 'Usage recording is off', 'pricewise-calculator-pro' ); ?></h4>
+                            <p>
+                                <?php esc_html_e( 'Turn on "Record Calculator Usage" in Settings to start collecting report data.', 'pricewise-calculator-pro' ); ?>
+                                <a href="<?php echo esc_url( admin_url( 'admin.php?page=pwcp-settings' ) ); ?>"><?php esc_html_e( 'Open Settings', 'pricewise-calculator-pro' ); ?></a>
+                            </p>
+                        </div>
+                    </div>
+                <?php else :
+                    $report = $this->pwcp_get_usage_report_data();
+                    if ( 0 === $report['total'] ) :
+                        ?>
+                        <div class="pwcp-info-card">
+                            <div class="pwcp-info-content">
+                                <h4><?php esc_html_e( 'No data yet', 'pricewise-calculator-pro' ); ?></h4>
+                                <p><?php esc_html_e( 'Reports will appear here once customers start using your calculators.', 'pricewise-calculator-pro' ); ?></p>
+                            </div>
+                        </div>
+                    <?php else : ?>
+                        <div class="pwcp-metrics-grid">
+                            <div class="pwcp-metric-card">
+                                <div class="pwcp-metric-content">
+                                    <div class="pwcp-metric-value"><?php echo esc_html( number_format_i18n( $report['total'] ) ); ?></div>
+                                    <div class="pwcp-metric-label"><?php esc_html_e( 'Quotes calculated', 'pricewise-calculator-pro' ); ?></div>
+                                </div>
+                            </div>
+                            <div class="pwcp-metric-card">
+                                <div class="pwcp-metric-content">
+                                    <div class="pwcp-metric-value"><?php echo esc_html( $report['avg_price_display'] ); ?></div>
+                                    <div class="pwcp-metric-label"><?php esc_html_e( 'Average quote', 'pricewise-calculator-pro' ); ?></div>
+                                </div>
+                            </div>
+                            <div class="pwcp-metric-card">
+                                <div class="pwcp-metric-content">
+                                    <div class="pwcp-metric-value"><?php echo esc_html( number_format_i18n( $report['last30'] ) ); ?></div>
+                                    <div class="pwcp-metric-label"><?php esc_html_e( 'Last 30 days', 'pricewise-calculator-pro' ); ?></div>
+                                </div>
+                            </div>
+                            <div class="pwcp-metric-card">
+                                <div class="pwcp-metric-content">
+                                    <div class="pwcp-metric-value"><?php echo esc_html( $report['max_price_display'] ); ?></div>
+                                    <div class="pwcp-metric-label"><?php esc_html_e( 'Highest quote', 'pricewise-calculator-pro' ); ?></div>
+                                </div>
+                            </div>
+                        </div>
+                        <?php if ( ! empty( $report['top'] ) ) : ?>
+                            <table class="widefat striped pwcp-report-table" style="margin-top:16px;">
+                                <thead>
+                                    <tr>
+                                        <th><?php esc_html_e( 'Calculator', 'pricewise-calculator-pro' ); ?></th>
+                                        <th><?php esc_html_e( 'Quotes', 'pricewise-calculator-pro' ); ?></th>
+                                        <th><?php esc_html_e( 'Average quote', 'pricewise-calculator-pro' ); ?></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ( $report['top'] as $row ) : ?>
+                                        <tr>
+                                            <td><?php echo esc_html( $row['name'] ); ?></td>
+                                            <td><?php echo esc_html( number_format_i18n( $row['count'] ) ); ?></td>
+                                            <td><?php echo esc_html( $row['avg_display'] ); ?></td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        <?php endif; ?>
+                    <?php endif; ?>
+                <?php endif; ?>
+            </div>
+        </div>
+        <?php
+    }
+
+    /**
+     * Query the calculation log for report figures.
+     *
+     * @since 1.1.0
+     * @return array
+     */
+    private function pwcp_get_usage_report_data() {
+        global $wpdb;
+
+        $logs = $wpdb->prefix . 'pwcp_calculation_logs';
+        $calc = $wpdb->prefix . 'pwcp_calculators';
+
+        $data = array(
+            'total'             => 0,
+            'last30'            => 0,
+            'avg_price_display' => $this->pwcp_format_money( 0 ),
+            'max_price_display' => $this->pwcp_format_money( 0 ),
+            'top'               => array(),
+        );
+
+        if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $logs ) ) !== $logs ) {
+            return $data;
+        }
+
+        $data['total']             = (int) $wpdb->get_var( "SELECT COUNT(*) FROM `{$logs}`" );
+        $data['last30']            = (int) $wpdb->get_var( "SELECT COUNT(*) FROM `{$logs}` WHERE created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)" );
+        $data['avg_price_display'] = $this->pwcp_format_money( (float) $wpdb->get_var( "SELECT AVG(calculated_price) FROM `{$logs}`" ) );
+        $data['max_price_display'] = $this->pwcp_format_money( (float) $wpdb->get_var( "SELECT MAX(calculated_price) FROM `{$logs}`" ) );
+
+        $rows = $wpdb->get_results(
+            "SELECT l.calculator_id AS calculator_id, COUNT(*) AS cnt, AVG(l.calculated_price) AS avg_price, c.name AS name
+             FROM `{$logs}` l
+             LEFT JOIN `{$calc}` c ON c.id = l.calculator_id
+             GROUP BY l.calculator_id
+             ORDER BY cnt DESC
+             LIMIT 5"
+        );
+
+        if ( $rows ) {
+            foreach ( $rows as $r ) {
+                $data['top'][] = array(
+                    'name'        => $r->name ? $r->name : sprintf( __( 'Calculator #%d', 'pricewise-calculator-pro' ), (int) $r->calculator_id ),
+                    'count'       => (int) $r->cnt,
+                    'avg_display' => $this->pwcp_format_money( (float) $r->avg_price ),
+                );
+            }
+        }
+
+        return $data;
+    }
+
+    /**
+     * Format a number as a price (uses WooCommerce currency if available).
+     *
+     * @param float $amount Amount.
+     * @return string
+     */
+    private function pwcp_format_money( $amount ) {
+        if ( function_exists( 'wc_price' ) ) {
+            return html_entity_decode( wp_strip_all_tags( wc_price( (float) $amount ) ), ENT_QUOTES, 'UTF-8' );
+        }
+        return number_format_i18n( (float) $amount, 2 );
+    }
+
     private function pwcp_get_dashboard_stats() {
         global $wpdb;
 
@@ -500,16 +656,17 @@ class PWCP_Admin_Dashboard {
         }
 
         // Total calculators with error handling
-// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from $wpdb->prefix
-        $total_count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `" . esc_sql( $calculators_table ) . "` WHERE 1=%d", 1 ) );
+        $total_count = $wpdb->get_var( "SELECT COUNT(*) FROM `{$calculators_table}`" );
         if ( $wpdb->last_error ) {
+            error_log( 'PWCP Dashboard Error: ' . $wpdb->last_error );
             return $stats;
         }
         $stats['total_calculators'] = (int) $total_count;
 
         // Active calculators with error handling
-$active_count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `" . esc_sql($calculators_table) . "` WHERE status = %s", 'active' ) );
+        $active_count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$calculators_table}` WHERE status = %s", 'active' ) );
         if ( $wpdb->last_error ) {
+            error_log( 'PWCP Dashboard Error: ' . $wpdb->last_error );
         } else {
             $stats['active_calculators'] = (int) $active_count;
         }
@@ -521,7 +678,7 @@ $active_count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `" . esc_s
             // Check if there are any active global calculators
             $has_global_calculator = $wpdb->get_var(
                 $wpdb->prepare(
-"SELECT COUNT(*) FROM `" . esc_sql($calculators_table) . "` WHERE status = %s AND assignment_type = %s",
+                    "SELECT COUNT(*) FROM `{$calculators_table}` WHERE status = %s AND assignment_type = %s",
                     'active',
                     'global'
                 )
@@ -530,11 +687,7 @@ $active_count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `" . esc_s
             if ( $has_global_calculator > 0 ) {
                 // If global calculator exists, count all published WooCommerce products
                 $products_with_calculators = (int) $wpdb->get_var(
-                    $wpdb->prepare(
-                        "SELECT COUNT(ID) FROM {$wpdb->posts} WHERE post_type = %s AND post_status = %s",
-                        'product',
-                        'publish'
-                    )
+                    "SELECT COUNT(ID) FROM {$wpdb->posts} WHERE post_type = 'product' AND post_status = 'publish'"
                 );
             } else {
                 // Compute union of product-specific and category-based assignments
@@ -545,7 +698,7 @@ $active_count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `" . esc_s
                     $wpdb->prepare(
                         "SELECT DISTINCT pm.post_id
                          FROM {$wpdb->postmeta} pm
-INNER JOIN `" . esc_sql($calculators_table) . "` c ON FIND_IN_SET(c.id, pm.meta_value) > 0
+                         INNER JOIN `{$calculators_table}` c ON FIND_IN_SET(c.id, pm.meta_value) > 0
                          WHERE pm.meta_key = %s 
                          AND pm.meta_value IS NOT NULL 
                          AND pm.meta_value <> ''
@@ -564,7 +717,7 @@ INNER JOIN `" . esc_sql($calculators_table) . "` c ON FIND_IN_SET(c.id, pm.meta_
                 // Get category-based assignments
                 $category_calculators = $wpdb->get_col(
                     $wpdb->prepare(
-"SELECT id FROM `" . esc_sql($calculators_table) . "` WHERE status = %s AND assignment_type = %s",
+                        "SELECT id FROM `{$calculators_table}` WHERE status = %s AND assignment_type = %s",
                         'active',
                         'category'
                     )
@@ -639,34 +792,30 @@ INNER JOIN `" . esc_sql($calculators_table) . "` c ON FIND_IN_SET(c.id, pm.meta_
         }
 
         // Build field_count SQL conditionally
-        $safe_fields_table = esc_sql( $fields_table );
-        $safe_calculators_table = esc_sql( $calculators_table );
-        
         $field_count_sql = $has_fields
-            ? "(SELECT COUNT(*) FROM `{$safe_fields_table}` f WHERE f.calculator_id = c.id)"
+            ? "(SELECT COUNT(*) FROM `{$fields_table}` f WHERE f.calculator_id = c.id)"
             : "0";
 
-        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names from $wpdb->prefix, field_count_sql is hardcoded subquery
-        $results = $wpdb->get_results(
-            $wpdb->prepare(
-                "SELECT 
-                    c.id,
-                    c.name,
-                    c.description,
-                    c.status,
-                    c.assignment_type,
-                    c.created_at,
-                    {$field_count_sql} as field_count
-                FROM `{$safe_calculators_table}` c
-                ORDER BY c.created_at DESC
-                LIMIT %d",
-                $limit
-            ),
-            ARRAY_A
+        $sql = $wpdb->prepare(
+            "SELECT 
+                c.id,
+                c.name,
+                c.description,
+                c.status,
+                c.assignment_type,
+                c.created_at,
+                {$field_count_sql} as field_count
+            FROM `{$calculators_table}` c
+            ORDER BY c.created_at DESC
+            LIMIT %d",
+            $limit
         );
+
+        $results = $wpdb->get_results( $sql, ARRAY_A );
         
         // Error handling
         if ( $wpdb->last_error ) {
+            error_log( 'PWCP Recent Calculators Error: ' . $wpdb->last_error );
             return array();
         }
 

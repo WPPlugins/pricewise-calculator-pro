@@ -682,9 +682,10 @@
                 'basic': 1,
                 'formula': 2,
                 'fields': 3,
-                'settings': 4
+                'settings': 4,
+                'layout': 5
             };
-            
+
             var currentStep = stepMap[this.state.activeTab] || 1;
             
             $(this.config.selectors.progressStep).removeClass(this.config.classes.stepActive);
@@ -859,6 +860,7 @@
                 case 'dropdown':
                 case 'radio':
                 case 'checkbox':
+                case 'price_table':
                     $selectOptions.removeClass(this.config.classes.hidden);
                     break;
             }
@@ -1062,5 +1064,3 @@
     window.PWCPModernCalculatorFormCore = PWCPModernCalculatorFormCore;
     
 })(jQuery, window, document);
-
-

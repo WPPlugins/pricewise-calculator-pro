@@ -77,10 +77,9 @@ abstract class PWCP_Base_Ajax_Handler {
                 return floatval($value);
             case 'array':
                 return is_array($value) ? $this->sanitize_array_with_field_options($value) : array();
-          case 'json':
-    $sanitized_value = sanitize_text_field($value);
-    $decoded = json_decode($sanitized_value, true);
-    return is_array($decoded) ? $this->sanitize_array_recursive($decoded) : array();
+            case 'json':
+                $decoded = json_decode($value, true);
+                return is_array($decoded) ? $this->sanitize_array_recursive($decoded) : array();
             case 'textarea':
                 return sanitize_textarea_field($value);
             case 'key':
@@ -161,14 +160,13 @@ abstract class PWCP_Base_Ajax_Handler {
             }
         }
         
-  if (!empty($missing_fields)) {
-    $message = sprintf(
-        /* translators: %s: Comma-separated list of missing field names */
-        __('Missing required fields: %s', 'pricewise-calculator-pro'),
-        implode(', ', $missing_fields)
-    );
-    $this->send_error_response($message);
-}
+        if (!empty($missing_fields)) {
+            $message = sprintf(
+                __('Missing required fields: %s', 'pricewise-calculator-pro'),
+                implode(', ', $missing_fields)
+            );
+            $this->send_error_response($message);
+        }
     }
     
     /**

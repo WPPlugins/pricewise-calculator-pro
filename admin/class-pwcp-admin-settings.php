@@ -73,6 +73,10 @@ class PWCP_Admin_Settings extends PWCP_Base_Ajax_Handler {
         register_setting('pwcp_calculation_settings', 'pwcp_calculation_settings', array(
             'sanitize_callback' => array($this, 'pwcp_sanitize_calculation_settings')
         ));
+
+        register_setting('pwcp_text_settings', 'pwcp_text_settings', array(
+            'sanitize_callback' => array($this, 'pwcp_sanitize_text_settings')
+        ));
     }
     
     /**
@@ -86,7 +90,7 @@ class PWCP_Admin_Settings extends PWCP_Base_Ajax_Handler {
         }
         
         $active_tab = isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : 'general';
-        $valid_tabs = array('general', 'design', 'calculation');
+        $valid_tabs = array('general', 'design', 'calculation', 'text');
 
         if (!$this->is_action_allowed($active_tab, $valid_tabs)) {
             $active_tab = 'general';
@@ -143,6 +147,15 @@ class PWCP_Admin_Settings extends PWCP_Base_Ajax_Handler {
                         </svg>
                         <?php esc_html_e('Calculation', 'pricewise-calculator-pro'); ?>
                     </button>
+
+                    <button type="button" class="pwcp-tab-btn <?php echo $active_tab === 'text' ? 'pwcp-tab-active' : ''; ?>" data-tab="text">
+                        <svg class="pwcp-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="4 7 4 4 20 4 20 7"/>
+                            <line x1="9" y1="20" x2="15" y2="20"/>
+                            <line x1="12" y1="4" x2="12" y2="20"/>
+                        </svg>
+                        <?php esc_html_e('Text & Labels', 'pricewise-calculator-pro'); ?>
+                    </button>
                 </div>
 
                 <!-- Tab Content -->
@@ -182,6 +195,11 @@ class PWCP_Admin_Settings extends PWCP_Base_Ajax_Handler {
                                 <div class="pwcp-tab-panel <?php echo $active_tab === 'calculation' ? 'pwcp-tab-active' : ''; ?>" data-panel="calculation">
                                     <?php $this->render_calculation_settings(); ?>
                                 </div>
+
+                                <!-- Text & Labels Panel -->
+                                <div class="pwcp-tab-panel <?php echo $active_tab === 'text' ? 'pwcp-tab-active' : ''; ?>" data-panel="text">
+                                    <?php $this->render_text_settings(); ?>
+                                </div>
                                 
                                 <div class="pwcp-settings-footer">
                                     <button type="submit" class="pwcp-btn pwcp-btn-primary pwcp-btn-lg" id="pwcp-save-settings">
@@ -216,7 +234,7 @@ class PWCP_Admin_Settings extends PWCP_Base_Ajax_Handler {
         $this->verify_ajax_security('manage_options', 'pwcp_ajax_settings', 'pwcp_settings_nonce');
         
         $tab = isset($_POST['tab']) ? sanitize_key(wp_unslash($_POST['tab'])) : 'general';
-        $valid_tabs = array('general', 'design', 'calculation');
+        $valid_tabs = array('general', 'design', 'calculation', 'text');
         
         if (!$this->is_action_allowed($tab, $valid_tabs)) {
             $this->send_error_response(__('Invalid settings tab.', 'pricewise-calculator-pro'));
@@ -266,8 +284,21 @@ class PWCP_Admin_Settings extends PWCP_Base_Ajax_Handler {
                     );
                 }
                 break;
+
+            case 'text':
+                $raw_settings = $this->get_post_data('pwcp_text_settings', 'array', array());
+                if (!empty($raw_settings)) {
+                    $sanitized = $this->pwcp_sanitize_text_settings($raw_settings);
+                    update_option('pwcp_text_settings', $sanitized);
+
+                    $this->send_success_response(
+                        __('Text & labels saved successfully!', 'pricewise-calculator-pro'),
+                        array_merge($response_data, array('data' => $sanitized))
+                    );
+                }
+                break;
         }
-        
+
         $this->send_error_response(__('No settings data received.', 'pricewise-calculator-pro'));
     }
     
@@ -282,7 +313,8 @@ class PWCP_Admin_Settings extends PWCP_Base_Ajax_Handler {
         $titles = array(
             'general' => __('General Settings', 'pricewise-calculator-pro'),
             'design' => __('Design & Styling', 'pricewise-calculator-pro'),
-            'calculation' => __('Calculation Settings', 'pricewise-calculator-pro')
+            'calculation' => __('Calculation Settings', 'pricewise-calculator-pro'),
+            'text' => __('Text & Labels', 'pricewise-calculator-pro')
         );
         return isset($titles[$tab]) ? $titles[$tab] : $titles['general'];
     }
@@ -298,7 +330,8 @@ class PWCP_Admin_Settings extends PWCP_Base_Ajax_Handler {
         $descriptions = array(
             'general' => __('Configure basic calculator behavior, text labels, and messages shown to users.', 'pricewise-calculator-pro'),
             'design' => __('Customize the visual appearance of your calculators to match your site design', 'pricewise-calculator-pro'),
-            'calculation' => __('Configure how calculations are performed and displayed to users.', 'pricewise-calculator-pro')
+            'calculation' => __('Configure how calculations are performed and displayed to users.', 'pricewise-calculator-pro'),
+            'text' => __('Translate every word your customers see into your own language. Leave a box empty to keep the default.', 'pricewise-calculator-pro')
         );
         return isset($descriptions[$tab]) ? $descriptions[$tab] : $descriptions['general'];
     }
@@ -409,6 +442,18 @@ class PWCP_Admin_Settings extends PWCP_Base_Ajax_Handler {
                     ?>
                 </td>
             </tr>
+            <tr>
+                <th scope="row"><?php esc_html_e('Record Calculator Usage', 'pricewise-calculator-pro'); ?></th>
+                <td>
+                    <?php
+                    $this->render_checkbox_field(
+                        'pwcp_general_settings[enable_usage_logging]',
+                        '1' === get_option('pwcp_enable_calculation_logging', '0'),
+                        __('Record each price calculation so you can see Usage Reports on the Dashboard', 'pricewise-calculator-pro')
+                    );
+                    ?>
+                </td>
+            </tr>
         </table>
         <?php
     }
@@ -495,18 +540,10 @@ class PWCP_Admin_Settings extends PWCP_Base_Ajax_Handler {
                     );
                     
                     $this->enhanced_color_picker->pwcp_render_single_color_picker(
-                        'next_button_color',
-                        __('Next Button Color', 'pricewise-calculator-pro'),
-                        __('Background color for the Next navigation button', 'pricewise-calculator-pro'),
+                        'add_to_cart_button_color',
+                        __('Add to Cart Button Color', 'pricewise-calculator-pro'),
+                        __('Background colour for the Add to Cart button inside the calculator', 'pricewise-calculator-pro'),
                         '#844CA9',
-                        'pwcp_design_settings'
-                    );
-                    
-                    $this->enhanced_color_picker->pwcp_render_single_color_picker(
-                        'previous_button_color',
-                        __('Previous Button Color', 'pricewise-calculator-pro'),
-                        __('Background color for the Previous navigation button', 'pricewise-calculator-pro'),
-                        '#6b7280',
                         'pwcp_design_settings'
                     );
                     
@@ -526,65 +563,6 @@ class PWCP_Admin_Settings extends PWCP_Base_Ajax_Handler {
                         'pwcp_design_settings'
                     );
 
-$this->enhanced_color_picker->pwcp_render_single_color_picker(
-    'shop_quote_button_color',
-    __('Shop Quote Button Color', 'pricewise-calculator-pro'),
-    __('Background color for the "Get Custom Quote" button on shop and archive pages', 'pricewise-calculator-pro'),
-    '#844CA9',
-    'pwcp_design_settings'
-);
-                }
-                ?>
-            </div>
-        </div>
-        
-        <div class="pwcp-settings-section">
-            <h3 class="pwcp-section-header">
-                <svg class="pwcp-section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M9 12l2 2 4-4"/>
-                    <circle cx="21" cy="12" r="1"/>
-                    <path d="M18 12h-2.5a3.5 3.5 0 0 0-3.5 3.5V18"/>
-                    <circle cx="7" cy="7" r="1"/>
-                    <path d="M7 10v4h4"/>
-                </svg>
-                <?php esc_html_e('Option Styling Colors', 'pricewise-calculator-pro'); ?>
-            </h3>
-            <p class="pwcp-section-description"><?php esc_html_e('Customize colors for radio buttons, checkboxes, price tags, and selected option states.', 'pricewise-calculator-pro'); ?></p>
-            
-            <div class="pwcp-color-picker-grid">
-                <?php
-                if ($this->enhanced_color_picker) {
-                    $this->enhanced_color_picker->pwcp_render_single_color_picker(
-                        'price_badge_background_color',
-                        __('Badge/Price Tag Background', 'pricewise-calculator-pro'),
-                        __('Background color for price tags like "+20.00Rs" and "+50.00Rs" displayed next to options', 'pricewise-calculator-pro'),
-                        '#844CA9',
-                        'pwcp_design_settings'
-                    );
-                    
-                    $this->enhanced_color_picker->pwcp_render_single_color_picker(
-                        'price_badge_text_color',
-                        __('Badge/Price Tag Text Color', 'pricewise-calculator-pro'),
-                        __('Text color for the price amounts displayed in price tags next to options', 'pricewise-calculator-pro'),
-                        '#ffffff',
-                        'pwcp_design_settings'
-                    );
-                    
-                    $this->enhanced_color_picker->pwcp_render_single_color_picker(
-                        'selection_indicator_color',
-                        __('Selection Indicator Color', 'pricewise-calculator-pro'),
-                        __('Color for the checkmark circle (radio) or square (checkbox) graphic indicators', 'pricewise-calculator-pro'),
-                        '#6b7280',
-                        'pwcp_design_settings'
-                    );
-                    
-                    $this->enhanced_color_picker->pwcp_render_single_color_picker(
-                        'selected_option_background_color',
-                        __('Selected Option Background', 'pricewise-calculator-pro'),
-                        __('Background color when an option is selected - the entire option background changes to this color', 'pricewise-calculator-pro'),
-                        '#844CA9',
-                        'pwcp_design_settings'
-                    );
                 }
                 ?>
             </div>
@@ -694,6 +672,36 @@ $this->enhanced_color_picker->pwcp_render_single_color_picker(
         ?>
     </td>
 </tr>
+                <tr>
+                    <th scope="row"><?php esc_html_e('Field Spacing', 'pricewise-calculator-pro'); ?></th>
+                    <td>
+                        <?php
+                        $this->render_select_field(
+                            'pwcp_design_settings[field_spacing_preset]',
+                            isset($options['field_spacing_preset']) ? $options['field_spacing_preset'] : 'comfortable',
+                            array(
+                                'compact'     => __('Compact', 'pricewise-calculator-pro'),
+                                'comfortable' => __('Comfortable', 'pricewise-calculator-pro'),
+                                'spacious'    => __('Spacious', 'pricewise-calculator-pro'),
+                            ),
+                            __('Vertical gap between fields (applies to the all-in-one and inline layouts).', 'pricewise-calculator-pro')
+                        );
+                        ?>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><?php esc_html_e('Custom Field Spacing (px)', 'pricewise-calculator-pro'); ?></th>
+                    <td>
+                        <?php
+                        $this->render_number_field(
+                            'pwcp_design_settings[field_spacing_custom]',
+                            isset($options['field_spacing_custom']) ? $options['field_spacing_custom'] : 0,
+                            __('Optional. Leave at 0 to use the preset above; any value above 0 overrides it.', 'pricewise-calculator-pro'),
+                            0, 80, 1
+                        );
+                        ?>
+                    </td>
+                </tr>
             </table>
         </div>
         <?php
@@ -815,6 +823,54 @@ $this->enhanced_color_picker->pwcp_render_single_color_picker(
      *
      * @since 1.0.0
      */
+    /**
+     * Render the "Text & Labels" panel: a box for every customer-facing word,
+     * grouped, each pre-filled with the saved value and showing its default.
+     *
+     * @return void
+     */
+    private function render_text_settings() {
+        $options = get_option('pwcp_text_settings', array());
+        $labels  = function_exists('pwcp_customer_text_labels') ? pwcp_customer_text_labels() : array();
+        $groups  = function_exists('pwcp_customer_text_label_groups') ? pwcp_customer_text_label_groups() : array();
+
+        $by_group = array();
+        foreach ($labels as $key => $def) {
+            $group = isset($def['group']) ? $def['group'] : 'other';
+            $by_group[$group][$key] = $def;
+        }
+        ?>
+        <p class="description" style="margin:0 0 18px;">
+            <?php esc_html_e('Type each word in your own language. Leave a box empty to keep the default shown under it. Keep any %d where it appears - that is where a number goes.', 'pricewise-calculator-pro'); ?>
+        </p>
+        <?php foreach ($groups as $group_key => $group_title) :
+            if (empty($by_group[$group_key])) {
+                continue;
+            }
+            ?>
+            <h3 style="margin:24px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;opacity:.7;"><?php echo esc_html($group_title); ?></h3>
+            <table class="form-table">
+                <?php foreach ($by_group[$group_key] as $key => $def) :
+                    $field_value = isset($options[$key]) ? $options[$key] : '';
+                    $placeholder = isset($def['default']) ? $def['default'] : '';
+                    ?>
+                    <tr>
+                        <th scope="row"><?php echo esc_html(isset($def['label']) ? $def['label'] : $key); ?></th>
+                        <td>
+                            <div class="pwcp-field-group">
+                                <div class="pwcp-input-wrapper">
+                                    <input type="text" name="pwcp_text_settings[<?php echo esc_attr($key); ?>]" value="<?php echo esc_attr($field_value); ?>" placeholder="<?php echo esc_attr($placeholder); ?>" class="pwcp-input-modern">
+                                    <div class="pwcp-input-highlight"></div>
+                                </div>
+                                <div class="pwcp-field-hint"><?php printf(esc_html__('Default: %s', 'pricewise-calculator-pro'), esc_html($placeholder)); ?></div>
+                            </div>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            </table>
+        <?php endforeach;
+    }
+
     private function render_text_field($name, $value, $description, $maxlength = null) {
         printf(
             '<div class="pwcp-field-group">
@@ -1056,10 +1112,10 @@ $this->enhanced_color_picker->pwcp_render_single_color_picker(
                 </div>
                 
                 <div class="pwcp-plugin-actions">
-                    <a href="<?php echo esc_url(admin_url('admin.php?page=pwcp-help')); ?>" class="pwcp-btn pwcp-btn-outline pwcp-btn-sm">
-                        <?php esc_html_e('Documentation', 'pricewise-calculator-pro'); ?>
-                    </a>
-                    <a href="mailto:support@pricewise-calculator.com" class="pwcp-btn pwcp-btn-outline pwcp-btn-sm">
+                 <a href="<?php echo esc_url( 'https://devtonicstudios.com/pricewise-calculator-documentation/' ); ?>" class="pwcp-btn pwcp-btn-outline pwcp-btn-sm" target="_blank" rel="noopener noreferrer">
+    <?php esc_html_e( 'Documentation', 'pricewise-calculator-pro' ); ?>
+</a>
+                    <a href="mailto:support@devtonicstudios.com" class="pwcp-btn pwcp-btn-outline pwcp-btn-sm">
                         <?php esc_html_e('Support', 'pricewise-calculator-pro'); ?>
                     </a>
                 </div>
@@ -1105,9 +1161,15 @@ $this->enhanced_color_picker->pwcp_render_single_color_picker(
         $sanitized['error_message'] = isset($input['error_message']) 
             ? sanitize_text_field($input['error_message']) 
             : 'Please check your inputs and try again.';
-        $sanitized['shop_quote_button_text'] = isset($input['shop_quote_button_text']) 
-    ? sanitize_text_field($input['shop_quote_button_text']) 
+        $sanitized['shop_quote_button_text'] = isset($input['shop_quote_button_text'])
+    ? sanitize_text_field($input['shop_quote_button_text'])
     : 'Get Custom Quote';
+
+        // Usage logging is stored in its own option (read by the logger).
+        $logging_on = !empty($input['enable_usage_logging']) ? '1' : '0';
+        update_option('pwcp_enable_calculation_logging', $logging_on);
+        $sanitized['enable_usage_logging'] = ('1' === $logging_on) ? 1 : 0;
+
         return $sanitized;
     }
     
@@ -1131,8 +1193,7 @@ $this->enhanced_color_picker->pwcp_render_single_color_picker(
         
         $sanitized['background_color'] = sanitize_hex_color($input['background_color'] ?? '#ffffff');
         $sanitized['text_color'] = sanitize_hex_color($input['text_color'] ?? '#333333');
-        $sanitized['next_button_color'] = sanitize_hex_color($input['next_button_color'] ?? '#844CA9');
-        $sanitized['previous_button_color'] = sanitize_hex_color($input['previous_button_color'] ?? '#6b7280');
+        $sanitized['add_to_cart_button_color'] = sanitize_hex_color($input['add_to_cart_button_color'] ?? '#844CA9');
         $sanitized['validation_background_color'] = sanitize_hex_color($input['validation_background_color'] ?? '#e45949');
         $sanitized['validation_text_color'] = sanitize_hex_color($input['validation_text_color'] ?? '#ffffff');
         $sanitized['shop_quote_button_color'] = sanitize_hex_color($input['shop_quote_button_color'] ?? '#844CA9');
@@ -1153,7 +1214,11 @@ $this->enhanced_color_picker->pwcp_render_single_color_picker(
         $sanitized['box_shadow'] = !empty($input['box_shadow']);
         $sanitized['animation_effects'] = !empty($input['animation_effects']);
         $sanitized['calculator_width'] = sanitize_text_field($input['calculator_width'] ?? 'auto');
-        
+
+        $fs_preset = sanitize_text_field($input['field_spacing_preset'] ?? 'comfortable');
+        $sanitized['field_spacing_preset'] = in_array($fs_preset, array('compact', 'comfortable', 'spacious'), true) ? $fs_preset : 'comfortable';
+        $sanitized['field_spacing_custom'] = min(80, absint($input['field_spacing_custom'] ?? 0));
+
         return $sanitized;
     }
     
@@ -1186,11 +1251,32 @@ $this->enhanced_color_picker->pwcp_render_single_color_picker(
      * 
      * @since 1.0.0
      */
+    /**
+     * Sanitize the "Text & Labels" settings. Only non-empty boxes are stored,
+     * so an empty box falls back to the translatable default on the frontend.
+     *
+     * @param array $input Raw input.
+     * @return array
+     */
+    public function pwcp_sanitize_text_settings($input) {
+        if (!is_array($input)) {
+            return array();
+        }
+        $labels    = function_exists('pwcp_customer_text_labels') ? pwcp_customer_text_labels() : array();
+        $sanitized = array();
+        foreach ($labels as $key => $def) {
+            if (isset($input[$key]) && '' !== trim((string) $input[$key])) {
+                $sanitized[$key] = sanitize_text_field($input[$key]);
+            }
+        }
+        return $sanitized;
+    }
+
     public function ajax_reset_settings() {
         $this->verify_ajax_security('manage_options', 'pwcp_ajax_settings', 'pwcp_settings_nonce');
         
         $tab = isset($_POST['tab']) ? sanitize_key(wp_unslash($_POST['tab'])) : 'general';
-        $valid_tabs = array('general', 'design', 'calculation');
+        $valid_tabs = array('general', 'design', 'calculation', 'text');
         
         if (!$this->is_action_allowed($tab, $valid_tabs)) {
             $this->send_error_response(__('Invalid settings tab.', 'pricewise-calculator-pro'));
@@ -1245,8 +1331,7 @@ $this->enhanced_color_picker->pwcp_render_single_color_picker(
                 
                 'background_color' => '#ffffff',
                 'text_color' => '#333333',
-                'next_button_color' => '#844CA9',
-                'previous_button_color' => '#6b7280',
+                'add_to_cart_button_color' => '#844CA9',
                 'validation_background_color' => '#e45949',
                 'shop_quote_button_color' => '#844CA9',
                 'validation_text_color' => '#FFFFFF',
@@ -1265,7 +1350,9 @@ $this->enhanced_color_picker->pwcp_render_single_color_picker(
                 'border_radius' => 12,
                 'box_shadow' => true,
                 'animation_effects' => true,
-                'calculator_width' => 'auto'
+                'calculator_width' => 'auto',
+                'field_spacing_preset' => 'comfortable',
+                'field_spacing_custom' => 0
             ),
             'calculation' => array(
                 'enable_live_calculation' => true,
@@ -1274,9 +1361,10 @@ $this->enhanced_color_picker->pwcp_render_single_color_picker(
                 'decimal_places' => 2,
                 'thousand_separator' => ',',
                 'decimal_separator' => '.'
-            )
+            ),
+            'text' => array()
         );
-        
+
         return $defaults[$tab] ?? array();
     }
     
@@ -1344,11 +1432,13 @@ $this->enhanced_color_picker->pwcp_render_single_color_picker(
             'general'     => __('General Settings', 'pricewise-calculator-pro'),
             'design'      => __('Design & Styling', 'pricewise-calculator-pro'),
             'calculation' => __('Calculation Settings', 'pricewise-calculator-pro'),
+            'text'        => __('Text & Labels', 'pricewise-calculator-pro'),
         ),
         'panel_descriptions' => array(
             'general'     => __('Configure basic calculator behavior, text labels, and messages shown to users.', 'pricewise-calculator-pro'),
             'design'      => __('Customize the visual appearance of your calculators to match your site design', 'pricewise-calculator-pro'),
             'calculation' => __('Configure how calculations are performed and displayed to users.', 'pricewise-calculator-pro'),
+            'text'        => __('Translate every word your customers see into your own language.', 'pricewise-calculator-pro'),
         ),
     ),
 ));

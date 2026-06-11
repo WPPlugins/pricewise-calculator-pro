@@ -110,7 +110,22 @@
                     options: data.options || '',
                     min: data.min || '',
                     max: data.max || '',
-                    step: data.step || ''
+                    step: data.step || '',
+                    show_if: data.show_if || '',
+                    width: data.width || 'full',
+                    allowed_types: data.allowed_types || '',
+                    max_size: data.max_size || '',
+                    measure_mode: data.measure_mode || '',
+                    unit_label: data.unit_label || '',
+                    measure_waste: data.measure_waste || '',
+                    measure_round: data.measure_round || '',
+                    table_mode: data.table_mode || '',
+                    swatch_mode: data.swatch_mode || '',
+                    matrix_row_label: data.matrix_row_label || '',
+                    matrix_col_label: data.matrix_col_label || '',
+                    price_per_unit: data.price_per_unit || '',
+                    date_mode: data.date_mode || '',
+                    date_unit: data.date_unit || ''
                 };
             },
 
@@ -328,7 +343,7 @@
 
         initializeTabsWithUrlPersistence: function() {
             var tabFromUrl = this.getUrlParameter('tab');
-            var validTabs = ['basic', 'formula', 'fields', 'settings'];
+            var validTabs = ['basic', 'formula', 'fields', 'settings', 'layout'];
 
             if (tabFromUrl && validTabs.indexOf(tabFromUrl) !== -1) {
                 this.state.activeTab = tabFromUrl;
@@ -347,7 +362,7 @@
 
         setupPopstateListener: function() {
             var self = this;
-            var validTabs = ['basic', 'formula', 'fields', 'settings'];
+            var validTabs = ['basic', 'formula', 'fields', 'settings', 'layout'];
 
             window.addEventListener('popstate', function(event) {
                 var newTab = self.getUrlParameter('tab');
@@ -394,7 +409,7 @@
         },
 
         updateProgress: function() {
-            var stepMap = {'basic': 1, 'formula': 2, 'fields': 3, 'settings': 4};
+            var stepMap = {'basic': 1, 'formula': 2, 'fields': 3, 'settings': 4, 'layout': 5};
             var currentStep = stepMap[this.state.activeTab] || 1;
 
             $('.pwcp-progress-step').removeClass('pwcp-step-active');
@@ -480,6 +495,8 @@
             $('#modal-field-min').val('0');
             $('#modal-field-max').val('1000');
             $('#modal-field-step').val('1');
+            $('#modal-field-show-if').val('');
+            $('#modal-field-width').val('full');
 
             this.updateModalFieldOptions();
             this.clearModalValidationErrors();
@@ -497,6 +514,19 @@
             $('#modal-field-options').val(fieldData.options || '');
             $('#modal-field-allowed-types').val(fieldData.allowed_types || 'image/*');
 $('#modal-field-max-size').val(fieldData.max_size || '5');
+            $('#modal-field-show-if').val(fieldData.show_if || '');
+            $('#modal-field-width').val(fieldData.width || 'full');
+            $('#modal-field-measure-mode').val(fieldData.measure_mode || 'area');
+            $('#modal-field-unit-label').val(fieldData.unit_label || '');
+            $('#modal-field-measure-waste').val(fieldData.measure_waste || '0');
+            $('#modal-field-measure-round').val(fieldData.measure_round || '0');
+            $('#modal-field-table-mode').val(fieldData.table_mode || 'band');
+            $('#modal-field-swatch-mode').val(fieldData.swatch_mode || 'text');
+            $('#modal-field-matrix-row-label').val(fieldData.matrix_row_label || '');
+            $('#modal-field-matrix-col-label').val(fieldData.matrix_col_label || '');
+            $('#modal-field-price-per-unit').val(fieldData.price_per_unit || '');
+            $('#modal-field-date-mode').val(fieldData.date_mode || 'single');
+            $('#modal-field-date-unit').val(fieldData.date_unit || 'nights');
 
             this.updateModalFieldOptions();
             this.clearModalValidationErrors();
@@ -523,26 +553,116 @@ $('#modal-field-max-size').val(fieldData.max_size || '5');
     var $numberOptions = $('#modal-number-options');
     var $selectOptions = $('#modal-select-options');
     var $fileOptions = $('#modal-file-options');
+    var $measureOptions = $('#modal-measurement-options');
+    var $pricetableExtra = $('#modal-pricetable-extra');
+    var $swatchOptions = $('#modal-swatch-options');
+    var $matrixExtra = $('#modal-matrix-extra');
+    var $rateOptions = $('#modal-rate-options');
+    var $dateOptions = $('#modal-date-options');
 
     $numberOptions.addClass('pwcp-hidden');
     $selectOptions.addClass('pwcp-hidden');
     $fileOptions.addClass('pwcp-hidden');
+    $measureOptions.addClass('pwcp-hidden');
+    $pricetableExtra.addClass('pwcp-hidden');
+    $swatchOptions.addClass('pwcp-hidden');
+    $matrixExtra.addClass('pwcp-hidden');
+    $rateOptions.addClass('pwcp-hidden');
+    $dateOptions.addClass('pwcp-hidden');
 
     switch (fieldType) {
         case 'number':
         case 'slider':
             $numberOptions.removeClass('pwcp-hidden');
+            $rateOptions.removeClass('pwcp-hidden');
             break;
         case 'dropdown':
+            $selectOptions.removeClass('pwcp-hidden');
+            $('#modal-select-options .pwcp-field-hint').text(__('Format: Label|Value (e.g., Small|10)', 'pricewise-calculator-pro'));
+            break;
         case 'radio':
         case 'checkbox':
             $selectOptions.removeClass('pwcp-hidden');
+            $swatchOptions.removeClass('pwcp-hidden');
+            $('#modal-select-options .pwcp-field-hint').text(__('Format: Label|Value, e.g. Small|10. For colour/image swatches add a 3rd part: Label|Value|Swatch.', 'pricewise-calculator-pro'));
+            break;
+        case 'price_table':
+            $selectOptions.removeClass('pwcp-hidden');
+            $pricetableExtra.removeClass('pwcp-hidden');
+            $('#modal-select-options .pwcp-field-hint').text(__('One row per line: min|max|price (e.g., 0|100|20). See "Table type" below.', 'pricewise-calculator-pro'));
+            break;
+        case 'price_matrix':
+            $selectOptions.removeClass('pwcp-hidden');
+            $matrixExtra.removeClass('pwcp-hidden');
+            $('#modal-select-options .pwcp-field-hint').text(__('Price grid. First line = the right-dropdown choices (e.g. 100|250|500|1000). Each next line = a left-dropdown choice then its total price per column, e.g. 4x6|20|35|60|100.', 'pricewise-calculator-pro'));
             break;
         case 'file':
             $fileOptions.removeClass('pwcp-hidden');
             break;
+        case 'measurement':
+            $measureOptions.removeClass('pwcp-hidden');
+            $rateOptions.removeClass('pwcp-hidden');
+            break;
+        case 'date':
+            $dateOptions.removeClass('pwcp-hidden');
+            $rateOptions.removeClass('pwcp-hidden');
+            break;
+        case 'addons':
+            $selectOptions.removeClass('pwcp-hidden');
+            $('#modal-select-options .pwcp-field-hint').text(__('One extra per line: Label|Amount|Type|Ref. Type = flat, percent, per_unit or per_size. Ref (optional) is a field key for per_unit/per_size. E.g. Gift wrap|5|flat  •  Rush|20|percent  •  Lamination|0.5|per_unit|pages', 'pricewise-calculator-pro'));
+            break;
     }
+
+    this.toggleSwatchImagePicker();
 },
+
+        // Show the "Choose images" button only when the option style is Image.
+        toggleSwatchImagePicker: function() {
+            var isImage = $('#modal-field-swatch-mode').val() === 'image';
+            $('#modal-swatch-image-picker').toggleClass('pwcp-hidden', !isImage);
+        },
+
+        // Open the WordPress media library and append each chosen image to the
+        // options box as a line: Name|0|url (admin then sets the price/label).
+        openSwatchImagePicker: function() {
+            var self = this;
+            if (typeof wp === 'undefined' || !wp.media) {
+                return;
+            }
+
+            if (this._swatchFrame) {
+                this._swatchFrame.open();
+                return;
+            }
+
+            var frame = wp.media({
+                title: __('Choose swatch images', 'pricewise-calculator-pro'),
+                multiple: 'add',
+                library: { type: 'image' },
+                button: { text: __('Use these images', 'pricewise-calculator-pro') }
+            });
+
+            frame.on('select', function() {
+                var selection = frame.state().get('selection');
+                var lines = [];
+                selection.each(function(attachment) {
+                    var a = attachment.toJSON();
+                    var url = a.url || '';
+                    if (!url) { return; }
+                    var name = String(a.title || a.alt || a.filename || 'Option');
+                    // Labels can't contain our "|" separator.
+                    name = name.replace(/\|/g, ' ').trim() || 'Option';
+                    lines.push(name + '|0|' + url);
+                });
+                if (!lines.length) { return; }
+                var $ta = $('#modal-field-options');
+                var current = ($ta.val() || '').replace(/\s+$/, '');
+                $ta.val(current ? (current + '\n' + lines.join('\n')) : lines.join('\n')).trigger('input');
+            });
+
+            this._swatchFrame = frame;
+            frame.open();
+        },
 
         generateModalFieldKey: function() {
             var label = $('#modal-field-label').val().trim();
@@ -623,17 +743,46 @@ $('#modal-field-max-size').val(fieldData.max_size || '5');
         fieldData.min = $('#modal-field-min').val() || '0';
         fieldData.max = $('#modal-field-max').val() || '100';
         fieldData.step = $('#modal-field-step').val() || '1';
+        fieldData.price_per_unit = $('#modal-field-price-per-unit').val() || '';
         break;
-    case 'dropdown':
     case 'radio':
     case 'checkbox':
         fieldData.options = $('#modal-field-options').val().trim();
+        fieldData.swatch_mode = $('#modal-field-swatch-mode').val() || 'text';
+        break;
+    case 'dropdown':
+    case 'addons':
+        fieldData.options = $('#modal-field-options').val().trim();
+        break;
+    case 'date':
+        fieldData.date_mode = $('#modal-field-date-mode').val() || 'single';
+        fieldData.date_unit = $('#modal-field-date-unit').val() || 'nights';
+        fieldData.price_per_unit = $('#modal-field-price-per-unit').val() || '';
+        break;
+    case 'price_table':
+        fieldData.options = $('#modal-field-options').val().trim();
+        fieldData.table_mode = $('#modal-field-table-mode').val() || 'band';
+        break;
+    case 'price_matrix':
+        fieldData.options = $('#modal-field-options').val().trim();
+        fieldData.matrix_row_label = $('#modal-field-matrix-row-label').val().trim();
+        fieldData.matrix_col_label = $('#modal-field-matrix-col-label').val().trim();
         break;
     case 'file':
         fieldData.allowed_types = $('#modal-field-allowed-types').val() || 'image/*';
         fieldData.max_size = $('#modal-field-max-size').val() || '5';
         break;
+    case 'measurement':
+        fieldData.measure_mode = $('#modal-field-measure-mode').val() || 'area';
+        fieldData.unit_label = $('#modal-field-unit-label').val().trim();
+        fieldData.measure_waste = $('#modal-field-measure-waste').val() || '0';
+        fieldData.measure_round = $('#modal-field-measure-round').val() || '0';
+        fieldData.price_per_unit = $('#modal-field-price-per-unit').val() || '';
+        break;
 }
+
+            fieldData.show_if = $('#modal-field-show-if').val().trim();
+            fieldData.width = $('#modal-field-width').val() || 'full';
 
             return fieldData;
         },
@@ -1151,6 +1300,13 @@ $('#modal-field-max-size').val(fieldData.max_size || '5');
                 calculator_formula: $('#calculator_formula').val() || '',
                 calculator_status: $('#calculator_status').val() || 'active',
                 calculator_priority: $('#calculator_priority').val() || 1,
+                calculator_display_style: $('#calculator_display_style').val() || 'steps',
+                calculator_min_charge: $('#calculator_min_charge').val() || '0',
+                calculator_setup_fee: $('#calculator_setup_fee').val() || '0',
+                calculator_variation_price_mode: $('#calculator_variation_price_mode').val() || 'replace',
+                calculator_buy_button_mode: $('#calculator_buy_button_mode').val() || 'add_to_cart',
+                calculator_shipping_weight_formula: $('#calculator_shipping_weight_formula').val() || '',
+                calculator_shipping_dims_field: $('#calculator_shipping_dims_field').val() || '',
                 assignment_type: $('input[name="assignment_type"]:checked').val() || 'global',
                 assigned_categories: $('#assigned_categories').val() || '[]',
                 hide_quantity_selector: $('#hide_quantity_selector').is(':checked') ? 1 : 0
@@ -1175,7 +1331,22 @@ $('#modal-field-max-size').val(fieldData.max_size || '5');
                         min: fieldData.min || '',
                         max: fieldData.max || '',
                         step: fieldData.step || '',
-                        options: fieldData.options || ''
+                        options: fieldData.options || '',
+                        show_if: fieldData.show_if || '',
+                        width: fieldData.width || 'full',
+                        allowed_types: fieldData.allowed_types || '',
+                        max_size: fieldData.max_size || '',
+                        measure_mode: fieldData.measure_mode || '',
+                        unit_label: fieldData.unit_label || '',
+                        measure_waste: fieldData.measure_waste || '',
+                        measure_round: fieldData.measure_round || '',
+                        table_mode: fieldData.table_mode || '',
+                        swatch_mode: fieldData.swatch_mode || '',
+                        matrix_row_label: fieldData.matrix_row_label || '',
+                        matrix_col_label: fieldData.matrix_col_label || '',
+                        price_per_unit: fieldData.price_per_unit || '',
+                        date_mode: fieldData.date_mode || '',
+                        date_unit: fieldData.date_unit || ''
                     });
                 }
             });
@@ -1275,6 +1446,57 @@ $('#modal-field-max-size').val(fieldData.max_size || '5');
                     self.updateModalFieldOptions();
                 });
 
+            // CSV import for the price/quantity table: parse "min,max,price" rows
+            // into the "min|max|price" box.
+            $(document)
+                .off('click', '#modal-field-csv-btn')
+                .on('click', '#modal-field-csv-btn', function(e) {
+                    e.preventDefault();
+                    $('#modal-field-csv').trigger('click');
+                });
+
+            $(document)
+                .off('change', '#modal-field-csv')
+                .on('change', '#modal-field-csv', function(e) {
+                    var file = (e.target.files && e.target.files[0]) ? e.target.files[0] : null;
+                    if (!file) { return; }
+                    var reader = new FileReader();
+                    reader.onload = function(ev) {
+                        var text = String((ev.target && ev.target.result) || '');
+                        var out = [];
+                        text.split(/\r\n|\r|\n/).forEach(function(line) {
+                            line = line.trim();
+                            if (!line) { return; }
+                            var cols = line.split(/[,;\t]/);
+                            if (cols.length < 3) { return; }
+                            var a = (cols[0] || '').trim(), b = (cols[1] || '').trim(), c = (cols[2] || '').trim();
+                            if (isNaN(parseFloat(a))) { return; } // skip a header / non-numeric row
+                            out.push(a + '|' + b + '|' + c);
+                        });
+                        if (out.length) {
+                            $('#modal-field-options').val(out.join('\n')).trigger('input');
+                        }
+                    };
+                    reader.readAsText(file);
+                    $(this).val('');
+                });
+
+            // Swatch style change: show the image picker only for image swatches.
+            $(document)
+                .off('change', '#modal-field-swatch-mode')
+                .on('change', '#modal-field-swatch-mode', function() {
+                    self.toggleSwatchImagePicker();
+                });
+
+            // Image swatches: pick from the WordPress media library and append the
+            // chosen images as option lines (Name|0|url).
+            $(document)
+                .off('click', '#modal-swatch-image-btn')
+                .on('click', '#modal-swatch-image-btn', function(e) {
+                    e.preventDefault();
+                    self.openSwatchImagePicker();
+                });
+
             $(document)
                 .off('click', this.config.selectors.modalSave)
                 .on('click', this.config.selectors.modalSave, function(e) {
@@ -1345,5 +1567,3 @@ $('#modal-field-max-size').val(fieldData.max_size || '5');
     });
 
 })(jQuery, window, document);
-
-

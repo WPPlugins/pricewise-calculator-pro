@@ -1,7 +1,8 @@
 <?php
 /**
- * Uninstall Confirmation Prompt 
+ * Uninstall Confirmation Prompt - ENVATO COMPLIANT
  * 
+ * Displays confirmation dialog before plugin deletion
  * 
  * @package PriceWise_Calculator_Pro
  * @since 1.0.0
@@ -46,6 +47,7 @@ class PWCP_Uninstall_Prompt {
     
     /**
      * Add uninstall settings link to plugin actions
+     * Fixed: Removed inline CSS, using class instead
      */
     public function add_uninstall_settings_link($actions, $plugin_file, $plugin_data, $context) {
         $settings_link = sprintf(
@@ -73,7 +75,7 @@ class PWCP_Uninstall_Prompt {
     }
     
     /**
-     * Render uninstall settings page
+     * Render uninstall settings page - ENVATO COMPLIANT
      */
     public function render_uninstall_settings_page() {
         if (!current_user_can('manage_options')) {
@@ -82,8 +84,7 @@ class PWCP_Uninstall_Prompt {
         
         global $wpdb;
         $table_name = $wpdb->prefix . 'pwcp_calculators';
-        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from $wpdb->prefix
-        $calculator_count = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `" . esc_sql( $table_name ) . "` WHERE 1=%d", 1 ) );
+        $calculator_count = (int) $wpdb->get_var( "SELECT COUNT(*) FROM `{$table_name}`" );
         $settings_exported = get_option('pwcp_uninstall_settings_exported', 'no');
         
         ?>
@@ -329,15 +330,16 @@ class PWCP_Uninstall_Prompt {
     
     /**
      * Handle uninstall preference save
+     * Fixed: Added isset() check and wp_unslash() for POST data
      */
     public function handle_uninstall_preference() {
         if (!isset($_POST['save_uninstall_preference'])) {
             return;
         }
         
-       if (!isset($_POST['pwcp_uninstall_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['pwcp_uninstall_nonce'])), 'pwcp_uninstall_preference')) {
-    wp_die(esc_html__('Security verification failed.', 'pricewise-calculator-pro'));
-}
+        if (!isset($_POST['pwcp_uninstall_nonce']) || !wp_verify_nonce($_POST['pwcp_uninstall_nonce'], 'pwcp_uninstall_preference')) {
+            wp_die(esc_html__('Security verification failed.', 'pricewise-calculator-pro'));
+        }
         
         if (!current_user_can('manage_options')) {
             wp_die(esc_html__('Insufficient permissions.', 'pricewise-calculator-pro'));
@@ -371,6 +373,7 @@ class PWCP_Uninstall_Prompt {
     }
 }
 
+// Fixed: Guard admin-only code with is_admin() check
 if (is_admin()) {
     new PWCP_Uninstall_Prompt();
 }

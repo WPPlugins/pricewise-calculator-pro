@@ -69,25 +69,31 @@ class PWCP_Input_Sanitizer {
      */
     private static function sanitize_validation_rules($raw_data) {
         $rules = array();
-        
+
         if (isset($raw_data['min']) && $raw_data['min'] !== '') {
             $rules['min'] = floatval($raw_data['min']);
         }
-        
+
         if (isset($raw_data['max']) && $raw_data['max'] !== '') {
             $rules['max'] = floatval($raw_data['max']);
         }
-        
+
         if (isset($raw_data['step']) && $raw_data['step'] !== '') {
             $rules['step'] = floatval($raw_data['step']);
         }
-        
+
+        // Grid layout width (full / half / third).
+        if (isset($raw_data['width'])) {
+            $w = sanitize_text_field($raw_data['width']);
+            $rules['width'] = in_array($w, array('full', 'half', 'third'), true) ? $w : 'full';
+        }
+
         return $rules;
     }
-    
+
     /**
      * Sanitize assignment IDs
-     * 
+     *
      * @param mixed $assignment_ids Assignment IDs to sanitize
      * @return array Sanitized assignment IDs
      */
@@ -128,10 +134,9 @@ class PWCP_Input_Sanitizer {
             case 'array':
                 return is_array($value) ? array_map('sanitize_text_field', $value) : array();
             
-          case 'json':
-    $sanitized_value = sanitize_text_field($value);
-    $decoded = json_decode($sanitized_value, true);
-    return is_array($decoded) ? self::sanitize_array_recursive($decoded) : array();
+            case 'json':
+                $decoded = json_decode($value, true);
+                return is_array($decoded) ? self::sanitize_array_recursive($decoded) : array();
             
             case 'textarea':
                 return sanitize_textarea_field($value);

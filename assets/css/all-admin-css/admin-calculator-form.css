@@ -395,7 +395,6 @@
 
 /* 3.4 - Progress Tracker
 ---------------------------------------------------------------------------- */
-
 .pwcp-progress-tracker {
     display: flex;
     align-items: center;
@@ -453,18 +452,7 @@
     overflow: hidden;
 }
 
-.pwcp-step-number::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: linear-gradient(135deg, transparent 0%, rgba(255, 255, 255, 0.1) 100%);
-    border-radius: 50%;
-    opacity: 0;
-    transition: opacity 0.6s ease;
-}
+
 
 .pwcp-progress-step.pwcp-step-active .pwcp-step-number {
     background: linear-gradient(135deg, var(--pwcp-white) 0%, #f8fafc 100%);
@@ -495,16 +483,7 @@
     overflow: hidden;
 }
 
-.pwcp-progress-line::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
-    animation: pwcp-shimmer 2s ease-in-out infinite;
-}
+
 
 /* -----------------------------------------------------------------------------
  * 4.0 - LAYOUT & CONTAINER
@@ -978,8 +957,10 @@
 }
 
 .pwcp-operator-btn {
-    width: 32px;
-    height: 32px;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 11px;
+    box-sizing: border-box;
     border: 1px solid var(--pwcp-gray-300);
     background: var(--pwcp-white);
     border-radius: var(--pwcp-radius-md);
@@ -987,10 +968,12 @@
     color: var(--pwcp-gray-700);
     cursor: pointer;
     transition: var(--pwcp-transition);
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     font-size: 0.875rem;
+    line-height: 1;
+    white-space: nowrap;
     flex-shrink: 0;
 }
 
@@ -1569,30 +1552,40 @@
 ---------------------------------------------------------------------------- */
 
 .pwcp-settings-grid {
-    display: flex;
-    justify-content: left;
-    margin: 0 auto;
+    display: block;
 }
 
 /* 13.2 - Settings Sections
 ---------------------------------------------------------------------------- */
 
 .pwcp-settings-section {
-    width: 30%;
+    width: 100%;
+    margin: 0 auto;
     background: var(--pwcp-gray-25);
     padding: var(--pwcp-space-xl);
     border-radius: var(--pwcp-radius-lg);
     border: 1px solid var(--pwcp-gray-200);
     box-shadow: var(--pwcp-shadow-sm);
+    /* Full-width card; fields spread across the row and collapse on narrow screens. */
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--pwcp-space-lg) var(--pwcp-space-xl);
+    align-items: start;
 }
 
 .pwcp-settings-section h3 {
+    grid-column: 1 / -1;
     font-size: 1rem;
     font-weight: 700;
     color: var(--pwcp-gray-800);
-    margin: 0 0 var(--pwcp-space-lg) 0;
+    margin: 0 0 var(--pwcp-space-sm) 0;
     padding-bottom: var(--pwcp-space-sm);
     border-bottom: 1px solid var(--pwcp-gray-200);
+}
+
+/* In the grid, spacing comes from the grid gap, not per-field margins. */
+.pwcp-settings-section .pwcp-field-group {
+    margin: 0;
 }
 
 /* -----------------------------------------------------------------------------
@@ -2140,6 +2133,22 @@ body.pwcp-modal-active {
 
 .pwcp-checkbox-group {
     margin-top: var(--pwcp-space-md);
+}
+
+/* Field editor modal: looser vertical rhythm so the settings don't feel cramped.
+   Scoped to #pwcp-field-modal so the main form tabs keep their own spacing. */
+#pwcp-field-modal .pwcp-modal-section .pwcp-field-group {
+    margin-bottom: var(--pwcp-space-xl);
+}
+
+#pwcp-field-modal .pwcp-checkbox-group {
+    margin-top: var(--pwcp-space-lg);
+    margin-bottom: var(--pwcp-space-lg);
+}
+
+#pwcp-field-modal .pwcp-field-hint {
+    margin-top: var(--pwcp-space-sm);
+    line-height: 1.6;
 }
 
 .pwcp-checkbox-label {
@@ -2806,8 +2815,9 @@ body.pwcp-modal-active {
     }
     
     .pwcp-operator-btn {
-        width: 28px;
-        height: 28px;
+        min-width: 30px;
+        height: 30px;
+        padding: 0 9px;
         font-size: 0.8125rem;
     }
     
@@ -3226,6 +3236,3 @@ body.pwcp-modal-active {
 /* End of 22.4 - Large Tablet */
 
 /* End of Responsive Media Queries */
-
-
-

@@ -64,22 +64,20 @@ class PWCP_Admin_Calculator_Manager extends PWCP_Base_Ajax_Handler {
     /**
      * Handle form submissions
      */
-public function pwcp_handle_form_submissions() {
-    // Check nonce FIRST before checking any $_POST data
-    if (!isset($_POST['pwcp_calculator_nonce']) || 
-        !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['pwcp_calculator_nonce'])), 'pwcp_calculator_action')) {
-        return; // Silently return if nonce is missing/invalid
-    }
-    
-    if (!isset($_POST['pwcp_calculator_action'])) {
-        return;
-    }
-    
-    if (!current_user_can('manage_options')) {
-        wp_die(esc_html__('You do not have sufficient permissions to perform this action.', 'pricewise-calculator-pro'));
-    }
-    
-    $action = sanitize_text_field(wp_unslash($_POST['pwcp_calculator_action']));
+    public function pwcp_handle_form_submissions() {
+        if (!isset($_POST['pwcp_calculator_action'])) {
+            return;
+        }
+        
+        if (!$this->verify_form_security('pwcp_calculator_nonce', 'pwcp_calculator_action')) {
+            wp_die(esc_html__('Security verification failed. Please try again.', 'pricewise-calculator-pro'));
+        }
+        
+        if (!current_user_can('manage_options')) {
+            wp_die(esc_html__('You do not have sufficient permissions to perform this action.', 'pricewise-calculator-pro'));
+        }
+        
+        $action = sanitize_text_field(wp_unslash($_POST['pwcp_calculator_action']));
         
         switch ($action) {
             case 'delete':
@@ -98,19 +96,11 @@ public function pwcp_handle_form_submissions() {
         global $wpdb;
         $table = $wpdb->prefix . 'pwcp_calculators';
         
-        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from $wpdb->prefix
         $results = $wpdb->get_results(
-            $wpdb->prepare(
-                "SELECT id, name, description, formula, settings, status, 
-                        assignment_type, assignment_ids, priority, hide_quantity_selector,
-                        created_at, updated_at
-                 FROM `" . esc_sql( $table ) . "` 
-                 WHERE 1=%d
-                 ORDER BY created_at DESC",
-                1
-            )
+            "SELECT id, name, description, formula, settings, status, assignment_type, assignment_ids, priority, hide_quantity_selector, created_at, updated_at 
+             FROM `{$table}` 
+             ORDER BY created_at DESC"
         );
-        
         return $results ?: array();
     }
 
@@ -121,8 +111,7 @@ public function pwcp_handle_form_submissions() {
         global $wpdb;
         $table = $wpdb->prefix . 'pwcp_calculators';
         
-// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from $wpdb->prefix
-$count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM `" . esc_sql( $table ) . "` WHERE 1=%d", 1 ) );
+        $count = $wpdb->get_var("SELECT COUNT(id) FROM `{$table}`");
         return (int) $count;
     }
 
@@ -135,10 +124,8 @@ $count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM `" . esc_sql( $t
         
         return $wpdb->get_row(
             $wpdb->prepare(
-                "SELECT id, name, description, formula, settings, status, 
-                        assignment_type, assignment_ids, priority, hide_quantity_selector,
-                        created_at, updated_at
-                 FROM `" . esc_sql($table) . "` 
+                "SELECT id, name, description, formula, settings, status, assignment_type, assignment_ids, priority, hide_quantity_selector, created_at, updated_at 
+                 FROM `{$table}` 
                  WHERE id = %d",
                 $calculator_id
             )
@@ -274,22 +261,12 @@ $count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM `" . esc_sql( $t
         
         $placeholders = implode(',', array_fill(0, count($calculator_ids), '%d'));
         
-  // Prepare placeholders for each ID
-$placeholders = implode(',', array_fill(0, count($calculator_ids), '%d'));
-
-// Combine all parameters: status, timestamp, then all IDs
-$params = array_merge(
-    array($status, current_time('mysql')),
-    $calculator_ids
-);
-
-// Use esc_sql for table name since it's from $wpdb->prefix (safe)
-$result = $wpdb->query(
-    $wpdb->prepare(
-        "UPDATE `" . esc_sql($table) . "` SET status = %s, updated_at = %s WHERE id IN ($placeholders)",
-        $params
-    )
-);
+        $sql = $wpdb->prepare(
+            "UPDATE `{$table}` SET status = %s, updated_at = %s WHERE id IN ($placeholders)",
+            array_merge(array($status, current_time('mysql')), $calculator_ids)
+        );
+        
+        $result = $wpdb->query($sql);
         return $result !== false;
     }
     
@@ -336,6 +313,13 @@ $result = $wpdb->query(
     $ids = is_array($ids) ? array_map('absint', $ids) : array();
     $clean_data[$key] = wp_json_encode($ids);
 
+} elseif ($key === 'formula') {
+    // Use the formula-safe sanitizer so operators the engine needs (e.g. <)
+    // are preserved instead of being turned into entities.
+    $clean_data[$key] = class_exists('PWCP_Formula_Engine')
+        ? PWCP_Formula_Engine::sanitize_formula(wp_unslash($value))
+        : sanitize_textarea_field(wp_unslash($value));
+
 } else {
     $clean_data[$key] = sanitize_textarea_field(wp_unslash($value));
 }
@@ -344,7 +328,7 @@ $result = $wpdb->query(
         if (!isset($clean_data['hide_quantity_selector'])) {
             $clean_data['hide_quantity_selector'] = 0;
         }
-        if (!isset($clean_data['settings'])) {
+        if (!isset($clean_data['settings']) && $calculator_id <= 0) {
             $clean_data['settings'] = '';
         }
         

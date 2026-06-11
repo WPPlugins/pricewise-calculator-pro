@@ -279,8 +279,7 @@ class PWCP_Admin_Import_Export {
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'pwcp_calculators';
-// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from $wpdb->prefix
-$calculator_count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `" . esc_sql( $table_name ) . "` WHERE 1=%d", 1 ) );
+        $calculator_count = $wpdb->get_var("SELECT COUNT(*) FROM {$table_name}");
         
         ?>
         <!-- Quick Actions Widget -->
@@ -413,27 +412,19 @@ $calculator_count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `" . e
      * 
      * @since 1.0.0
      */
-  public function pwcp_handle_import_export() {
-    // Check if either nonce exists first
-    $has_export_nonce = isset($_POST['pwcp_export_nonce']);
-    $has_import_nonce = isset($_POST['pwcp_import_nonce']);
-    
-    if (!$has_export_nonce && !$has_import_nonce) {
-        return;
+    public function pwcp_handle_import_export() {
+        if (!isset($_POST['pwcp_action'])) {
+            return;
+        }
+        
+        $action = sanitize_text_field($_POST['pwcp_action']);
+        
+        if ($action === 'export') {
+            $this->pwcp_handle_export();
+        } elseif ($action === 'import') {
+            $this->pwcp_handle_import();
+        }
     }
-    
-    if (!isset($_POST['pwcp_action'])) {
-        return;
-    }
-    
-    $action = sanitize_text_field(wp_unslash($_POST['pwcp_action']));
-    
-    if ($action === 'export') {
-        $this->pwcp_handle_export();
-    } elseif ($action === 'import') {
-        $this->pwcp_handle_import();
-    }
-}
     
     /**
      * Handle export action
@@ -442,7 +433,7 @@ $calculator_count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `" . e
      */
     private function pwcp_handle_export() {
         // Verify nonce
-if (!isset($_POST['pwcp_export_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['pwcp_export_nonce'])), 'pwcp_export_data')) {
+        if (!isset($_POST['pwcp_export_nonce']) || !wp_verify_nonce($_POST['pwcp_export_nonce'], 'pwcp_export_data')) {
             wp_die(esc_html__('Security verification failed.', 'pricewise-calculator-pro'));
         }
         
@@ -452,7 +443,7 @@ if (!isset($_POST['pwcp_export_nonce']) || !wp_verify_nonce(sanitize_text_field(
         }
         
         // Get export type
-$export_type = isset($_POST['export_type']) ? sanitize_text_field(wp_unslash($_POST['export_type'])) : 'calculators';
+        $export_type = isset($_POST['export_type']) ? sanitize_text_field($_POST['export_type']) : 'calculators';
         
         // Create base export data
         $export_data = array(
@@ -488,7 +479,7 @@ $export_type = isset($_POST['export_type']) ? sanitize_text_field(wp_unslash($_P
         }
         
         // Generate filename
-$filename = 'pwcp-' . $filename_prefix . '-export-' . gmdate('Y-m-d-H-i-s') . '.json';
+        $filename = 'pwcp-' . $filename_prefix . '-export-' . date('Y-m-d-H-i-s') . '.json';
         
         // Set headers for download
         header('Content-Type: application/json');
@@ -508,7 +499,7 @@ $filename = 'pwcp-' . $filename_prefix . '-export-' . gmdate('Y-m-d-H-i-s') . '.
      */
     private function pwcp_handle_import() {
         // Verify nonce
-if (!isset($_POST['pwcp_import_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['pwcp_import_nonce'])), 'pwcp_import_data')) {
+        if (!isset($_POST['pwcp_import_nonce']) || !wp_verify_nonce($_POST['pwcp_import_nonce'], 'pwcp_import_data')) {
             wp_die(esc_html__('Security verification failed.', 'pricewise-calculator-pro'));
         }
         
@@ -518,19 +509,19 @@ if (!isset($_POST['pwcp_import_nonce']) || !wp_verify_nonce(sanitize_text_field(
         }
         
         // Validate file upload
-if (!isset($_FILES['import_file']['error']) || $_FILES['import_file']['error'] !== UPLOAD_ERR_OK) {
+        if (!isset($_FILES['import_file']) || $_FILES['import_file']['error'] !== UPLOAD_ERR_OK) {
             $this->pwcp_add_notice('error', esc_html__('Please select a valid file to import.', 'pricewise-calculator-pro'));
             return;
         }
         
         // Validate file size
-if (isset($_FILES['import_file']['size']) && $_FILES['import_file']['size'] > $this->max_upload_size) {
+        if ($_FILES['import_file']['size'] > $this->max_upload_size) {
             $this->pwcp_add_notice('error', esc_html__('File is too large. Maximum size is 5MB.', 'pricewise-calculator-pro'));
             return;
         }
         
         // Validate file extension
-$file_ext = isset($_FILES['import_file']['name']) ? strtolower(pathinfo(sanitize_file_name(wp_unslash($_FILES['import_file']['name'])), PATHINFO_EXTENSION)) : '';
+        $file_ext = strtolower(pathinfo($_FILES['import_file']['name'], PATHINFO_EXTENSION));
         if ($file_ext !== 'json') {
             $this->pwcp_add_notice('error', esc_html__('Invalid file type. Only JSON files are allowed.', 'pricewise-calculator-pro'));
             return;
@@ -539,7 +530,7 @@ $file_ext = isset($_FILES['import_file']['name']) ? strtolower(pathinfo(sanitize
         // Validate MIME type with fallback
         if (function_exists('finfo_open')) {
             $finfo = finfo_open(FILEINFO_MIME_TYPE);
-$mime_type = isset($_FILES['import_file']['tmp_name']) ? finfo_file($finfo, sanitize_text_field(wp_unslash($_FILES['import_file']['tmp_name']))) : '';
+            $mime_type = finfo_file($finfo, $_FILES['import_file']['tmp_name']);
             finfo_close($finfo);
             
             $allowed_mimes = array('application/json', 'text/plain');
@@ -550,7 +541,7 @@ $mime_type = isset($_FILES['import_file']['tmp_name']) ? finfo_file($finfo, sani
         }
         
         // Read and validate file
-$file_content = isset($_FILES['import_file']['tmp_name']) ? file_get_contents(sanitize_text_field(wp_unslash($_FILES['import_file']['tmp_name']))) : false;
+        $file_content = file_get_contents($_FILES['import_file']['tmp_name']);
         
         if ($file_content === false) {
             $this->pwcp_add_notice('error', esc_html__('Failed to read the uploaded file.', 'pricewise-calculator-pro'));
@@ -571,7 +562,7 @@ $file_content = isset($_FILES['import_file']['tmp_name']) ? file_get_contents(sa
         }
         
         // Get import type
-$import_type = isset($_POST['import_type']) ? sanitize_text_field(wp_unslash($_POST['import_type'])) : 'auto';
+        $import_type = isset($_POST['import_type']) ? sanitize_text_field($_POST['import_type']) : 'auto';
         
         // Determine what to import
         $import_calculators = false;
@@ -616,13 +607,12 @@ $import_type = isset($_POST['import_type']) ? sanitize_text_field(wp_unslash($_P
         // Generate success message
         $messages = array();
         
-if ($results['calculators_imported'] > 0) {
-    $messages[] = sprintf(
-        // translators: %d: Number of calculators imported
-        esc_html__('Successfully imported %d calculator(s).', 'pricewise-calculator-pro'),
-        $results['calculators_imported']
-    );
-}
+        if ($results['calculators_imported'] > 0) {
+            $messages[] = sprintf(
+                esc_html__('Successfully imported %d calculator(s).', 'pricewise-calculator-pro'),
+                $results['calculators_imported']
+            );
+        }
         
         if ($results['settings_imported']) {
             $messages[] = esc_html__('Successfully imported plugin settings.', 'pricewise-calculator-pro');
@@ -646,17 +636,12 @@ if ($results['calculators_imported'] > 0) {
         
         $table_name = $wpdb->prefix . 'pwcp_calculators';
         
-// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from $wpdb->prefix
-$calculators = $wpdb->get_results(
-    $wpdb->prepare(
-        "SELECT id, name, description, formula, settings, status, assignment_type, assignment_ids, priority, created_at, updated_at 
-         FROM `" . esc_sql( $table_name ) . "` 
-         WHERE 1=%d
-         ORDER BY id ASC",
-        1
-    ),
-    ARRAY_A
-);
+        $calculators = $wpdb->get_results(
+            "SELECT id, name, description, formula, settings, status, assignment_type, assignment_ids, priority, created_at, updated_at 
+             FROM {$table_name} 
+             ORDER BY id ASC",
+            ARRAY_A
+        );
         
         if (!$calculators) {
             return array();
@@ -665,18 +650,18 @@ $calculators = $wpdb->get_results(
         $fields_table = $wpdb->prefix . 'pwcp_calculator_fields';
         
         foreach ($calculators as &$calculator) {
-    $fields = $wpdb->get_results(
-    $wpdb->prepare(
-        "SELECT id, calculator_id, field_key, field_label, field_type, field_options, 
-                field_validation, field_default, field_required, field_order, 
-                created_at, updated_at 
-         FROM `" . esc_sql($fields_table) . "` 
-         WHERE calculator_id = %d 
-         ORDER BY field_order ASC",
-        $calculator['id']
-    ),
-    ARRAY_A
-);
+            $fields = $wpdb->get_results(
+                $wpdb->prepare(
+                    "SELECT id, calculator_id, field_key, field_label, field_type, field_options, 
+                            field_validation, field_default, field_required, field_order, 
+                            created_at, updated_at 
+                     FROM {$fields_table} 
+                     WHERE calculator_id = %d 
+                     ORDER BY field_order ASC",
+                    $calculator['id']
+                ),
+                ARRAY_A
+            );
             
             $calculator['fields'] = $fields ? $fields : array();
         }
@@ -758,18 +743,18 @@ $calculators = $wpdb->get_results(
         global $wpdb;
         
         $imported_count = 0;
-$overwrite = isset($_POST['overwrite_existing']) && !empty($_POST['overwrite_existing']);
+        $overwrite = !empty($_POST['overwrite_existing']);
         $table_name = $wpdb->prefix . 'pwcp_calculators';
         
         foreach ($data['calculators'] as $calculator_data) {
             $existing_id = null;
             if ($overwrite) {
-              $existing_id = $wpdb->get_var(
-    $wpdb->prepare(
-        "SELECT id FROM `" . esc_sql($table_name) . "` WHERE name = %s",
-        $calculator_data['name']
-    )
-);
+                $existing_id = $wpdb->get_var(
+                    $wpdb->prepare(
+                        "SELECT id FROM {$table_name} WHERE name = %s",
+                        $calculator_data['name']
+                    )
+                );
             }
             
             // Sanitize calculator settings
@@ -788,13 +773,19 @@ $overwrite = isset($_POST['overwrite_existing']) && !empty($_POST['overwrite_exi
                 $settings_sanitized = '';
             }
             
+            // Free version: imported calculators can only use global assignment.
+            $pwcp_assignment_type = sanitize_text_field($calculator_data['assignment_type'] ?? 'global');
+            if (class_exists('PWCP_Premium_Helper') && !PWCP_Premium_Helper::is_assignment_type_available($pwcp_assignment_type)) {
+                $pwcp_assignment_type = 'global';
+            }
+
             $calculator_insert_data = array(
                 'name' => sanitize_text_field($calculator_data['name']),
                 'description' => sanitize_textarea_field($calculator_data['description'] ?? ''),
                 'formula' => sanitize_textarea_field($calculator_data['formula']),
                 'settings' => $settings_sanitized,
                 'status' => sanitize_text_field($calculator_data['status'] ?? 'active'),
-                'assignment_type' => sanitize_text_field($calculator_data['assignment_type'] ?? 'global'),
+                'assignment_type' => $pwcp_assignment_type,
                 'assignment_ids' => sanitize_text_field($calculator_data['assignment_ids'] ?? ''),
                 'priority' => absint($calculator_data['priority'] ?? 1),
                 'updated_at' => current_time('mysql')
@@ -876,6 +867,11 @@ $overwrite = isset($_POST['overwrite_existing']) && !empty($_POST['overwrite_exi
             $field_type = '';
             if (!empty($field['field_type'])) {
                 $field_type = $field['field_type'];
+            }
+
+            // Free version: imported fields can only be number fields.
+            if (class_exists('PWCP_Premium_Helper') && '' !== $field_type && !PWCP_Premium_Helper::is_field_type_available($field_type)) {
+                $field_type = 'number';
             }
             
             if (empty($field_label) || empty($field_type)) {

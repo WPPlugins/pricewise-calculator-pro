@@ -167,16 +167,13 @@ class PWCP_Enhanced_Color_Picker {
             </label>
             
             <div class="pwcp-enhanced-color-picker" data-field="<?php echo esc_attr($field_id); ?>">
-           <input type="color" 
-       id="<?php echo esc_attr($field_id); ?>_visual" 
-       value="<?php echo esc_attr($current_value); ?>" 
-       class="pwcp-visual-picker"
-       data-target="<?php echo esc_attr($field_id); ?>_text"
-       aria-label="<?php echo esc_attr(sprintf(
-           /* translators: %s: Field label */
-           __('Visual picker for %s', 'pricewise-calculator-pro'), 
-           $label
-       )); ?>">
+                <input type="color" 
+                       id="<?php echo esc_attr($field_id); ?>_visual" 
+                       value="<?php echo esc_attr($current_value); ?>" 
+                       class="pwcp-visual-picker"
+                       data-target="<?php echo esc_attr($field_id); ?>_text"
+                       aria-label="<?php echo esc_attr(sprintf(__('Visual picker for %s', 'pricewise-calculator-pro'), $label)); ?>">
+                       
                 <input type="text" 
                        name="<?php echo esc_attr($option_group); ?>[<?php echo esc_attr($field_name); ?>]" 
                        id="<?php echo esc_attr($field_id); ?>_text"
@@ -192,18 +189,14 @@ class PWCP_Enhanced_Color_Picker {
                       data-color="<?php echo esc_attr($current_value); ?>" 
                       aria-hidden="true"></span>
                       
-         <button type="button" 
-        class="pwcp-color-reset" 
-        data-target="<?php echo esc_attr($field_id); ?>"
-        data-default="<?php echo esc_attr($default_value); ?>"
-        title="<?php echo esc_attr__('Reset to default', 'pricewise-calculator-pro'); ?>"
-        aria-label="<?php echo esc_attr(sprintf(
-            /* translators: %s: Field label */
-            __('Reset %s to default color', 'pricewise-calculator-pro'), 
-            $label
-        )); ?>">
-    ↺
-</button>
+                <button type="button" 
+                        class="pwcp-color-reset" 
+                        data-target="<?php echo esc_attr($field_id); ?>"
+                        data-default="<?php echo esc_attr($default_value); ?>"
+                        title="<?php echo esc_attr__('Reset to default', 'pricewise-calculator-pro'); ?>"
+                        aria-label="<?php echo esc_attr(sprintf(__('Reset %s to default color', 'pricewise-calculator-pro'), $label)); ?>">
+                    ↺
+                </button>
             </div>
             
             <?php if ($has_desc): ?>

@@ -37,12 +37,6 @@ class PWCP_Field_Manager {
             $errors[] = __('Field label and key are required.', 'pricewise-calculator-pro');
         }
         
-        // FREE VERSION: Only allow number field type
-        $field_type = isset($field_data['type']) ? $field_data['type'] : 'number';
-        if ($field_type !== 'number') {
-            $errors[] = __('Only Number field type is available in the free version. Visit devtonicstudios.com for premium version.', 'pricewise-calculator-pro');
-        }
-        
         // Key format validation
         $field_key = sanitize_key($field_data['key']);
         if (!preg_match('/^[a-z0-9_]+$/', $field_key)) {
@@ -54,20 +48,22 @@ class PWCP_Field_Manager {
             $errors[] = __('A field with this key already exists.', 'pricewise-calculator-pro');
         }
         
+        $field_type = isset($field_data['type']) ? $field_data['type'] : 'text';
+
         // Type-specific validation for numeric fields
-        if (in_array($field_type, array('number', 'slider'), true)) {
-            $min = isset($field_data['validation_rules']['min']) 
-                ? (float) $field_data['validation_rules']['min'] 
+        if (in_array($field_type, array('number'), true)) {
+            $min = isset($field_data['validation_rules']['min'])
+                ? (float) $field_data['validation_rules']['min']
                 : null;
-            $max = isset($field_data['validation_rules']['max']) 
-                ? (float) $field_data['validation_rules']['max'] 
+            $max = isset($field_data['validation_rules']['max'])
+                ? (float) $field_data['validation_rules']['max']
                 : null;
-            
+
             if ($min !== null && $max !== null && $min >= $max) {
                 $errors[] = __('Minimum value must be less than maximum value.', 'pricewise-calculator-pro');
             }
         }
-        
+
         return array(
             'is_valid' => empty($errors),
             'errors' => $errors
@@ -115,30 +111,43 @@ class PWCP_Field_Manager {
      * @return array Sanitized field data
      */
     public function sanitize_field_data($field_data_raw) {
-        // FREE VERSION: Force field type to number
         $field_data = array(
             'key' => sanitize_key($field_data_raw['key'] ?? ''),
             'label' => sanitize_text_field($field_data_raw['label'] ?? ''),
-            'type' => 'number', // FORCED TO NUMBER IN FREE VERSION
+            'type' => sanitize_text_field($field_data_raw['type'] ?? 'text'),
             'required' => !empty($field_data_raw['required']) ? 1 : 0,
             'default_value' => sanitize_text_field($field_data_raw['default_value'] ?? ''),
-            'options' => '' // No options needed for number field
+            'options' => sanitize_textarea_field($field_data_raw['options'] ?? '')
         );
+
+        // Free version: only the number field type is free. Coerce any premium type
+        // to number here so it cannot be saved through the builder or a crafted request.
+        if (class_exists('PWCP_Premium_Helper') && !PWCP_Premium_Helper::is_field_type_available($field_data['type'])) {
+            $field_data['type'] = 'number';
+        }
         
-        // Build validation rules for number field
+        // Build validation rules based on field type
         $validation_rules = array();
-        if (isset($field_data_raw['min']) && $field_data_raw['min'] !== '') {
-            $validation_rules['min'] = floatval($field_data_raw['min']);
+        if (in_array($field_data['type'], array('number'), true)) {
+            if (isset($field_data_raw['min']) && $field_data_raw['min'] !== '') {
+                $validation_rules['min'] = floatval($field_data_raw['min']);
+            }
+            if (isset($field_data_raw['max']) && $field_data_raw['max'] !== '') {
+                $validation_rules['max'] = floatval($field_data_raw['max']);
+            }
+            if (isset($field_data_raw['step']) && $field_data_raw['step'] !== '') {
+                $validation_rules['step'] = floatval($field_data_raw['step']);
+            }
         }
-        if (isset($field_data_raw['max']) && $field_data_raw['max'] !== '') {
-            $validation_rules['max'] = floatval($field_data_raw['max']);
+
+        // Field width for the grid layout (full / half / third)
+        if (isset($field_data_raw['width'])) {
+            $pwcp_w = sanitize_text_field($field_data_raw['width']);
+            $validation_rules['width'] = in_array($pwcp_w, array('full', 'half', 'third'), true) ? $pwcp_w : 'full';
         }
-        if (isset($field_data_raw['step']) && $field_data_raw['step'] !== '') {
-            $validation_rules['step'] = floatval($field_data_raw['step']);
-        }
-        
+
         $field_data['validation_rules'] = $validation_rules;
-        
+
         return $field_data;
     }
     
@@ -150,6 +159,10 @@ class PWCP_Field_Manager {
      * @return int|false New field ID or false on failure
      */
     public function create_field($calculator_id, $field_data) {
+        // Free version safety net: never write a premium field type to the database.
+        if (class_exists('PWCP_Premium_Helper') && isset($field_data['type']) && !PWCP_Premium_Helper::is_field_type_available($field_data['type'])) {
+            $field_data['type'] = 'number';
+        }
         global $wpdb;
         $fields_table = $wpdb->prefix . 'pwcp_calculator_fields';
         
@@ -190,6 +203,10 @@ class PWCP_Field_Manager {
      * @return bool Success status
      */
     public function update_field($field_id, $calculator_id, $field_data) {
+        // Free version safety net: never write a premium field type to the database.
+        if (class_exists('PWCP_Premium_Helper') && isset($field_data['type']) && !PWCP_Premium_Helper::is_field_type_available($field_data['type'])) {
+            $field_data['type'] = 'number';
+        }
         global $wpdb;
         $fields_table = $wpdb->prefix . 'pwcp_calculator_fields';
         
@@ -222,9 +239,9 @@ class PWCP_Field_Manager {
         $result = $wpdb->update(
             $fields_table,
             $update_data,
-            array('id' => $field_id, 'calculator_id' => $calculator_id),
+            array('id' => $field_id),
             $format,
-            array('%d', '%d')
+            array('%d')
         );
         
         return $result !== false;
@@ -234,12 +251,25 @@ class PWCP_Field_Manager {
      * Delete field from database
      * 
      * @param int $field_id Field ID
-     * @param int $calculator_id Calculator ID (for security)
+     * @param int $calculator_id Calculator ID
      * @return bool Success status
      */
     public function delete_field($field_id, $calculator_id) {
         global $wpdb;
         $fields_table = $wpdb->prefix . 'pwcp_calculator_fields';
+        
+        // Verify field belongs to calculator before deletion
+        $field_exists = $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT COUNT(*) FROM `{$fields_table}` WHERE id = %d AND calculator_id = %d",
+                $field_id,
+                $calculator_id
+            )
+        );
+        
+        if (!$field_exists) {
+            return false;
+        }
         
         $result = $wpdb->delete(
             $fields_table,
@@ -254,10 +284,10 @@ class PWCP_Field_Manager {
     }
     
     /**
-     * Get next field order number
+     * Get next field order for calculator
      * 
      * @param int $calculator_id Calculator ID
-     * @return int Next order number
+     * @return int Next field order
      */
     private function get_next_field_order($calculator_id) {
         global $wpdb;
@@ -366,13 +396,16 @@ class PWCP_Field_Manager {
             return array();
         }
 
-        // Get existing field IDs
-        $existing_field_ids = $wpdb->get_col(
+        // Get existing field IDs. get_col() returns them as strings, so cast to
+        // integers — otherwise the strict in_array() check below never matches an
+        // (already integer) field id and every existing field is wrongly treated
+        // as new, skipping the UPDATE so edits like width never persist.
+        $existing_field_ids = array_map('intval', (array) $wpdb->get_col(
             $wpdb->prepare(
                 "SELECT id FROM `{$fields_table}` WHERE calculator_id = %d",
                 $calculator_id
             )
-        );
+        ));
 
         $processed_field_ids = array();
         $field_id_mappings = array();

@@ -56,10 +56,7 @@ class PWCP_Ajax_Handler extends PWCP_Base_Ajax_Handler {
         'pwcp_validate_field_key',
         'pwcp_analyze_formula',
         'pwcp_auto_fix_requirements',
-        'pwcp_generate_fields_from_formula',
-        'pwcp_get_category_assignments',
-        'pwcp_save_category_assignments',
-        'pwcp_get_woocommerce_categories'
+        'pwcp_generate_fields_from_formula'
     );
     
     /**
@@ -85,7 +82,7 @@ class PWCP_Ajax_Handler extends PWCP_Base_Ajax_Handler {
         add_action('wp_ajax_nopriv_pwcp_calculate_price', array($this, 'handle_calculate_price'));
         add_action('wp_ajax_pwcp_calculate_instant', array($this, 'handle_calculate_instant'));
         add_action('wp_ajax_nopriv_pwcp_calculate_instant', array($this, 'handle_calculate_instant'));
-        
+
         // Admin operations - Field related
         add_action('wp_ajax_pwcp_save_calculator_field', array($this, 'ajax_save_calculator_field'));
         add_action('wp_ajax_pwcp_update_calculator_field', array($this, 'ajax_update_calculator_field'));
@@ -100,9 +97,6 @@ class PWCP_Ajax_Handler extends PWCP_Base_Ajax_Handler {
         add_action('wp_ajax_pwcp_analyze_formula', array($this, 'handle_admin_request'));
         add_action('wp_ajax_pwcp_auto_fix_requirements', array($this, 'handle_admin_request'));
         add_action('wp_ajax_pwcp_generate_fields_from_formula', array($this, 'handle_admin_request'));
-        add_action('wp_ajax_pwcp_get_category_assignments', array($this, 'handle_admin_request'));
-        add_action('wp_ajax_pwcp_save_category_assignments', array($this, 'handle_admin_request'));
-        add_action('wp_ajax_pwcp_get_woocommerce_categories', array($this, 'ajax_get_woocommerce_categories'));
     }
     
     /**
@@ -332,7 +326,8 @@ class PWCP_Ajax_Handler extends PWCP_Base_Ajax_Handler {
         
         $frontend_calculator->pwcp_ajax_calculate_instant();
     }
-    
+
+
     /**
      * Route admin AJAX requests
      *
@@ -366,11 +361,6 @@ class PWCP_Ajax_Handler extends PWCP_Base_Ajax_Handler {
                 $this->handle_form_editor_request($action);
                 break;
                 
-            case 'pwcp_get_category_assignments':
-            case 'pwcp_save_category_assignments':
-                $this->handle_category_assignment_request($action);
-                break;
-                
             default:
                 PWCP_Response_Factory::generic_error(__('The requested action is not recognized.', 'pricewise-calculator-pro'));
                 break;
@@ -399,89 +389,6 @@ class PWCP_Ajax_Handler extends PWCP_Base_Ajax_Handler {
         $form_editor->$method_name();
     }
     
-    /**
-     * Handle category assignment requests
-     *
-     * @since 1.0.0
-     * @param string $action Action to perform
-     * @return void
-     */
-    private function handle_category_assignment_request($action) {
-        if (!class_exists('PWCP_Category_Assignment')) {
-            PWCP_Response_Factory::generic_error(__('Category management service is not available.', 'pricewise-calculator-pro'));
-        }
-        
-        if (!current_user_can('manage_product_terms')) {
-            PWCP_Response_Factory::permission_error(__('Insufficient permissions to manage categories.', 'pricewise-calculator-pro'));
-        }
-        
-        $category_assignment = new PWCP_Category_Assignment();
-        $method_name = 'ajax_' . str_replace('pwcp_', '', $action);
-        
-        if (!method_exists($category_assignment, $method_name)) {
-            PWCP_Response_Factory::generic_error(__('The requested category function is not available.', 'pricewise-calculator-pro'));
-        }
-        
-        $category_assignment->$method_name();
-    }
-    
-    /**
-     * Get WooCommerce product categories
-     *
-     * @since 1.0.0
-     * @return void
-     */
-    public function ajax_get_woocommerce_categories() {
-        $this->verify_admin_ajax_security('manage_product_terms', 'pwcp_calculator_action', 'pwcp_nonce');
-        
-        if (!current_user_can('manage_product_terms')) {
-            PWCP_Response_Factory::permission_error(__('Insufficient permissions to manage categories.', 'pricewise-calculator-pro'));
-        }
-        
-        if (!class_exists('WooCommerce')) {
-            PWCP_Response_Factory::generic_error(__('WooCommerce is not active.', 'pricewise-calculator-pro'));
-        }
-        
-        try {
-            $categories = get_terms(array(
-                'taxonomy' => 'product_cat',
-                'hide_empty' => false,
-                'orderby' => 'name',
-                'order' => 'ASC',
-                'number' => 1000
-            ));
-            
-            if (is_wp_error($categories)) {
-                error_log('PWCP Get Categories Error: ' . $categories->get_error_message());
-                PWCP_Response_Factory::generic_error(__('Error loading categories. Please try again.', 'pricewise-calculator-pro'));
-            }
-            
-            $formatted_categories = array();
-            if (is_array($categories) && !empty($categories)) {
-                foreach ($categories as $category) {
-                    if (!is_object($category) || !isset($category->term_id)) {
-                        continue;
-                    }
-                    
-                    $formatted_categories[] = array(
-                        'id' => absint($category->term_id),
-                        'name' => sanitize_text_field($category->name ?? ''),
-                        'count' => absint($category->count ?? 0),
-                        'slug' => sanitize_title($category->slug ?? '')
-                    );
-                }
-            }
-            
-            $this->send_success_response(__('Categories loaded successfully', 'pricewise-calculator-pro'), array(
-                'categories' => $formatted_categories,
-                'total' => count($formatted_categories)
-            ));
-            
-        } catch (Exception $e) {
-            error_log('PWCP Get Categories Error: ' . $e->getMessage());
-            PWCP_Response_Factory::generic_error(__('Error loading categories. Please try again.', 'pricewise-calculator-pro'));
-        }
-    }
 }
 
 // Initialize the AJAX handler

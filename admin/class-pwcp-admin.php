@@ -90,14 +90,12 @@ class PWCP_Admin extends PWCP_Base_Ajax_Handler {
     /**
      * Handle admin actions
      */
-  private function handle_admin_actions() {
-    // phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce is verified via verify_calculator_nonce() method
-    if (!isset($_POST['pwcp_nonce']) || !$this->verify_calculator_nonce()) {
-        return;
-    }
+    private function handle_admin_actions() {
+        if (!isset($_POST['pwcp_nonce']) || !$this->verify_calculator_nonce()) {
+            return;
+        }
 
-    $action = $this->get_post_data('action', 'text');
-    // phpcs:enable WordPress.Security.NonceVerification.Missing
+        $action = $this->get_post_data('action', 'text');
 
         $action_handlers = array(
             'save_calculator'      => 'handle_save_calculator',
@@ -126,82 +124,59 @@ class PWCP_Admin extends PWCP_Base_Ajax_Handler {
      * Enqueue admin assets
      */
     private function enqueue_admin_assets() {
-        wp_enqueue_style(
-            'pwcp-admin-styles',
-            PWCP_ASSETS_URL . 'css/admin.css',
-            array(),
-            PWCP_PLUGIN_VERSION
-        );
-
-        wp_enqueue_script(
-            'pwcp-admin-scripts',
-            PWCP_ASSETS_URL . 'js/admin.js',
-            array('jquery', 'jquery-ui-sortable'),
-            PWCP_PLUGIN_VERSION,
-            true
-        );
-
-        if (function_exists('wp_set_script_translations')) {
-            wp_set_script_translations(
-                'pwcp-admin-scripts',
-                'pricewise-calculator-pro',
-                PWCP_PLUGIN_DIR . 'languages'
-            );
-        }
+        // Admin CSS/JS are enqueued per-screen by their own classes (calculator
+        // list, settings, form editor, dashboard, menus, category assignment).
+        // The old consolidated assets/css/admin.css and assets/js/admin.js were
+        // removed when assets were split into all-admin-css/ and all-admin-js/,
+        // so there is nothing global to load here. Enqueuing them caused 404s.
     }
 
     /**
      * Localize admin scripts
      */
     private function localize_admin_scripts() {
-        wp_localize_script('pwcp-admin-scripts', 'pwcp_admin', array(
-            'ajax_url'    => admin_url('admin-ajax.php'),
-            'nonce'       => wp_create_nonce('pwcp_admin_nonce'),
-            'text_domain' => PWCP_TEXT_DOMAIN,
-            'strings'     => array(
-                'confirm_delete' => esc_html__('Are you sure you want to delete this calculator?', 'pricewise-calculator-pro'),
-                'saving'         => esc_html__('Saving...', 'pricewise-calculator-pro'),
-                'saved'          => esc_html__('Saved successfully!', 'pricewise-calculator-pro'),
-                'error'          => esc_html__('An error occurred. Please try again.', 'pricewise-calculator-pro'),
-            ),
-        ));
+        // The previous pwcp_admin object was attached to the removed
+        // pwcp-admin-scripts handle and is not referenced by any script — each
+        // screen localizes its own data (pwcpCalculatorForm, pwcpCategoryAssignment,
+        // etc.). Nothing to localize globally.
     }
 
     /**
      * Display admin notices
      */
-  public function pwcp_admin_notices() {
-    // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only GET parameter for displaying admin notice
-    if (isset($_GET['pwcp_message'])) {
-        $message_type = sanitize_text_field(wp_unslash($_GET['pwcp_message']));
-        $this->display_admin_notice($message_type);
+    public function pwcp_admin_notices() {
+        if (isset($_GET['pwcp_message'])) {
+            $message_type = sanitize_text_field($_GET['pwcp_message']);
+            $this->display_admin_notice($message_type);
+        }
+
+        if (!class_exists('WooCommerce')) {
+            $this->display_woocommerce_notice();
+        }
     }
-    // phpcs:enable WordPress.Security.NonceVerification.Recommended
 
-    if (!class_exists('WooCommerce')) {
-        $this->display_woocommerce_notice();
+    /**
+     * Display specific admin notice
+     */
+    private function display_admin_notice($message_type) {
+        $messages = array(
+            'calculator_saved'      => array('type' => 'success', 'text' => 'Calculator saved successfully!'),
+            'calculator_deleted'    => array('type' => 'success', 'text' => 'Calculator deleted successfully!'),
+            'calculator_duplicated' => array('type' => 'success', 'text' => 'Calculator duplicated successfully!'),
+            'settings_saved'        => array('type' => 'success', 'text' => 'Settings saved successfully!'),
+            'error'                 => array('type' => 'error',   'text' => 'An error occurred. Please try again.'),
+            'permission_error'      => array('type' => 'error',   'text' => 'You do not have permission to perform this action.'),
+        );
+
+        if (isset($messages[$message_type])) {
+            $message = $messages[$message_type];
+            printf(
+                '<div class="notice notice-%s is-dismissible"><p>%s</p></div>',
+                esc_attr($message['type']),
+                esc_html__($message['text'], 'pricewise-calculator-pro')
+            );
+        }
     }
-}
-
-private function display_admin_notice($message_type) {
-    $messages = array(
-        'calculator_saved'      => array('type' => 'success', 'text' => esc_html__('Calculator saved successfully!', 'pricewise-calculator-pro')),
-        'calculator_deleted'    => array('type' => 'success', 'text' => esc_html__('Calculator deleted successfully!', 'pricewise-calculator-pro')),
-        'calculator_duplicated' => array('type' => 'success', 'text' => esc_html__('Calculator duplicated successfully!', 'pricewise-calculator-pro')),
-        'settings_saved'        => array('type' => 'success', 'text' => esc_html__('Settings saved successfully!', 'pricewise-calculator-pro')),
-        'error'                 => array('type' => 'error',   'text' => esc_html__('An error occurred. Please try again.', 'pricewise-calculator-pro')),
-        'permission_error'      => array('type' => 'error',   'text' => esc_html__('You do not have permission to perform this action.', 'pricewise-calculator-pro')),
-    );
-
-if (isset($messages[$message_type])) {
-    $message = $messages[$message_type];
-    printf(
-        '<div class="notice notice-%s is-dismissible"><p>%s</p></div>',
-        esc_attr($message['type']),
-        wp_kses_post($message['text'])  // Escape at point of output
-    );
-}
-}
 
     /**
      * Display WooCommerce requirement notice
@@ -213,61 +188,95 @@ if (isset($messages[$message_type])) {
             return;
         }
 
-    printf(
-    '<div class="notice notice-warning"><p>%s</p></div>',
-    wp_kses_post(
-        sprintf(
-            /* translators: %s: WooCommerce plugin name */
-            __('PriceWise Calculator Pro requires %s to be installed and active for full functionality.', 'pricewise-calculator-pro'),
-            '<strong>WooCommerce</strong>'
-        )
-    )
-);
+        printf(
+            '<div class="notice notice-warning"><p>%s</p></div>',
+            wp_kses_post(
+                sprintf(
+                    __('PriceWise Calculator Pro requires %s to be installed and active for full functionality.', 'pricewise-calculator-pro'),
+                    '<strong>WooCommerce</strong>'
+                )
+            )
+        );
     }
 
     /**
      * Get active calculators
      */
-private function get_active_calculators() {
-    global $wpdb;
+    private function get_active_calculators() {
+        global $wpdb;
 
-    $table = $wpdb->prefix . 'pwcp_calculators';
+        $table = $wpdb->prefix . 'pwcp_calculators';
+        $sql   = "SELECT id, name FROM {$table} WHERE status = %s ORDER BY name ASC";
 
-    return $wpdb->get_results(
-        $wpdb->prepare(
-            "SELECT id, name FROM `" . esc_sql($table) . "` WHERE status = %s ORDER BY name ASC",
-            'active'
-        )
-    );
-}
+        return $wpdb->get_results( $wpdb->prepare($sql, 'active') );
+    }
 
     /**
      * Save product meta data
      */
-public function pwcp_save_product_meta($post_id) {
-    // Product-specific assignment disabled in free version
-    // Premium feature available at devtonicstudios.com
-    return;
-}
+    public function pwcp_save_product_meta($post_id) {
+        if (wp_is_post_autosave($post_id) || wp_is_post_revision($post_id)) {
+            return;
+        }
+
+        if (!$this->verify_form_security('pwcp_product_meta_nonce', 'pwcp_product_meta')) {
+            return;
+        }
+
+        if (!current_user_can('edit_post', $post_id) || !current_user_can('edit_pwcp_calculators')) {
+            return;
+        }
+
+        if (get_post_type($post_id) !== 'product') {
+            return;
+        }
+
+        $assigned_calculators = isset($_POST['pwcp_assigned_calculators']) && is_array($_POST['pwcp_assigned_calculators'])
+            ? array_map('absint', $_POST['pwcp_assigned_calculators'])
+            : array();
+
+        update_post_meta($post_id, '_pwcp_assigned_calculators', $assigned_calculators);
+        $this->update_calculator_assignments($post_id, $assigned_calculators);
+    }
+
     /**
      * Update calculator assignments in database
      */
-private function update_calculator_assignments($product_id, $calculator_ids) {
-    // Product-specific assignment disabled in free version
-    return;
-}
+    private function update_calculator_assignments($product_id, $calculator_ids) {
+        global $wpdb;
+        $assignments_table = $wpdb->prefix . 'pwcp_calculator_assignments';
+
+        $wpdb->delete(
+            $assignments_table,
+            array(
+                'assignment_type' => 'product',
+                'assignment_id'   => $product_id,
+            ),
+            array('%s', '%d')
+        );
+
+        foreach ($calculator_ids as $calculator_id) {
+            $wpdb->insert(
+                $assignments_table,
+                array(
+                    'calculator_id'   => $calculator_id,
+                    'assignment_type' => 'product',
+                    'assignment_id'   => $product_id,
+                    'priority'        => 1,
+                    'created_at'      => current_time('mysql'),
+                ),
+                array('%d', '%s', '%d', '%d', '%s')
+            );
+        }
+    }
 
     /**
      * Handle save calculator AJAX request
      */
-  public function pwcp_ajax_save_calculator() {
-    $this->verify_admin_ajax_security('edit_pwcp_calculators', 'pwcp_admin_nonce', 'nonce');
+    public function pwcp_ajax_save_calculator() {
+        $this->verify_admin_ajax_security('edit_pwcp_calculators', 'pwcp_admin_nonce', 'nonce');
 
-    // phpcs:disable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput -- Security verified via verify_admin_ajax_security(), data sanitized via PWCP_Input_Sanitizer
-    $calculator_data = PWCP_Input_Sanitizer::sanitize_calculator_data(
-        isset($_POST['calculator']) ? wp_unslash($_POST['calculator']) : array()
-    );
-    // phpcs:enable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput
+        $calculator_data = PWCP_Input_Sanitizer::sanitize_calculator_data($_POST['calculator'] ?? array());
 
         if (empty($calculator_data['name'])) {
             PWCP_Response_Factory::validation_error(__('Calculator name is required.', 'pricewise-calculator-pro'));

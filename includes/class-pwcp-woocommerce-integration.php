@@ -23,6 +23,7 @@ if (!defined('ABSPATH')) {
 class PWCP_WooCommerce_Integration {
 	
 	private $cache_group = 'pwcp_woocommerce';
+	private $buy_mode_cache = array();
 	
 	public function __construct() {
 		if (!class_exists('WooCommerce')) {
@@ -84,16 +85,15 @@ class PWCP_WooCommerce_Integration {
 		add_filter('woocommerce_get_item_data', array($this, 'pwcp_display_calculator_data_in_cart'), 10, 2);
 		add_filter('woocommerce_loop_add_to_cart_link', array($this, 'pwcp_filter_add_to_cart_button'), 10, 3);
 
+		// "Buy now" mode: after the configured item is added, go straight to checkout.
+		add_filter('woocommerce_add_to_cart_redirect', array($this, 'pwcp_buy_now_redirect'), 20);
+
 		// Order integration
 		add_action('woocommerce_checkout_create_order_line_item', array($this, 'pwcp_save_calculator_data_to_order'), 10, 4);
 		add_filter('woocommerce_order_item_display_meta_key', array($this, 'pwcp_format_order_meta_key'), 10, 3);
 		add_filter('woocommerce_order_item_display_meta_value', array($this, 'pwcp_format_order_meta_value'), 10, 3);
-		
-		// Product admin
-		add_filter('woocommerce_product_data_tabs', array($this, 'pwcp_add_product_data_tab'));
-		add_action('woocommerce_product_data_panels', array($this, 'pwcp_product_data_panel'));
-		add_action('woocommerce_process_product_meta', array($this, 'pwcp_save_product_calculator_settings'));
-		
+		add_filter('woocommerce_hidden_order_itemmeta', array($this, 'pwcp_hide_admin_order_itemmeta'));
+
 		// Add hidden fields for cart integration
 		add_action('woocommerce_before_add_to_cart_button', array($this, 'pwcp_add_calculated_price_field'));
 		
@@ -166,9 +166,9 @@ public function pwcp_enqueue_frontend_styles() {
 	 */
 	public function pwcp_custom_add_to_cart_text($text, $product) {
 		// Don't change text in admin
-		if (is_admin() && !(function_exists('wp_doing_ajax') ? wp_doing_ajax() : (defined('DOING_AJAX') && DOING_AJAX))) {
-    return $text;
-}
+		if (is_admin()) {
+			return $text;
+		}
 		
 		if (!$product) {
 			return $text;
@@ -181,7 +181,13 @@ public function pwcp_enqueue_frontend_styles() {
 		if (!$calculator) {
 			return $text;
 		}
-		
+
+		// Buy now mode: the single button takes the shopper straight to checkout, so
+		// label it accordingly (overrides the generic custom text below).
+		if ('buy_now' === $this->pwcp_calculator_buy_mode($calculator)) {
+			return esc_html__('Buy Now', 'pricewise-calculator-pro');
+		}
+
 		// Get custom button text from settings
 		$general_settings = get_option('pwcp_general_settings', array());
 		$custom_text = isset($general_settings['add_to_cart_text']) ? trim($general_settings['add_to_cart_text']) : '';
@@ -395,9 +401,9 @@ public function pwcp_add_hidden_quantity_input() {
 	 * Filter price HTML for all contexts
 	 */
 	public function pwcp_filter_price_html($price_html, $product) {
-if (is_admin() && !(function_exists('wp_doing_ajax') ? wp_doing_ajax() : (defined('DOING_AJAX') && DOING_AJAX))) {
-    return $price_html;
-}
+    if (is_admin()) {
+        return $price_html;
+    }
     
     if (!$product || !is_object($product) || !($product instanceof WC_Product)) {
         return $price_html;
@@ -519,19 +525,13 @@ private function pwcp_lighten_color($hex, $percent) {
 		}
 		
 		$all_calculators = array();
-		
-		$product_calculators = $this->pwcp_get_product_specific_calculators($product_id);
-		
-		$category_calculators = $this->pwcp_get_category_assigned_calculators($product_id);
-		
+
+		// Free build: only global calculators are supported. Product-specific and
+		// category assignment are premium features (their getters were removed).
 		$global_calculators = $this->pwcp_get_global_calculators();
-		
-		$all_calculators = array_merge(
-			$this->pwcp_add_type_priority($product_calculators, 'product'),
-			$this->pwcp_add_type_priority($category_calculators, 'category'), 
-			$this->pwcp_add_type_priority($global_calculators, 'global')
-		);
-		
+
+		$all_calculators = $this->pwcp_add_type_priority($global_calculators, 'global');
+
 		if (!empty($all_calculators)) {
 			usort($all_calculators, function($a, $b) {
 				if ($a->type_priority !== $b->type_priority) {
@@ -560,28 +560,7 @@ private function pwcp_lighten_color($hex, $percent) {
 		
 		return $calculators[0];
 	}
-	
-	/**
-	 * Get product-specific calculators
-	 */
-	private function pwcp_get_product_specific_calculators($product_id) {
-		$assigned_calculators = get_post_meta($product_id, '_pwcp_assigned_calculators', true);
-		$calculators = array();
-		
-		if (is_array($assigned_calculators) && !empty($assigned_calculators)) {
-			if (class_exists('PWCP_Database')) {
-				foreach ($assigned_calculators as $calc_id) {
-					$calculator = PWCP_Database::pwcp_get_calculator(absint($calc_id));
-					if ($calculator && $calculator->status === 'active' && $calculator->assignment_type === 'product') {
-						$calculators[] = $calculator;
-					}
-				}
-			}
-		}
-		
-		return $calculators;
-	}
-	
+
 	/**
  * Get global calculators - FIXED SQL with description
  */
@@ -607,49 +586,7 @@ private function pwcp_get_global_calculators() {
     
     return $calculators;
 }
-/**
- * Get calculators assigned to product categories - FIXED SQL with description
- */
-private function pwcp_get_category_assigned_calculators($product_id) {
-    $product_categories = wp_get_post_terms($product_id, 'product_cat', array('fields' => 'ids'));
-    
-    if (is_wp_error($product_categories) || empty($product_categories)) {
-        return array();
-    }
-    
-    $calculators = array();
-    
-    if (class_exists('PWCP_Database')) {
-        global $wpdb;
-        $calculators_table = $wpdb->prefix . 'pwcp_calculators';
-        
-        $category_calculators = $wpdb->get_results(
-            $wpdb->prepare(
-                "SELECT id, name, status, assignment_type, priority, hide_quantity_selector, description FROM `{$calculators_table}` WHERE status = %s AND assignment_type = %s ORDER BY priority DESC",
-                'active',
-                'category'
-            )
-        );
-        
-        if (!empty($category_calculators)) {
-            foreach ($category_calculators as $calculator) {
-                $assigned_categories = $this->pwcp_get_calculator_assigned_categories($calculator->id);
-                
-                if (!empty($assigned_categories)) {
-                    $assigned_category_ids = array_column($assigned_categories, 'id');
-                    $matching_categories = array_intersect($product_categories, $assigned_category_ids);
-                    
-                    if (!empty($matching_categories)) {
-                        $calculators[] = $calculator;
-                    }
-                }
-            }
-        }
-    }
-    
-    return $calculators;
-}
-	
+
 	/**
 	 * Add type priority to calculators
 	 */
@@ -667,30 +604,7 @@ private function pwcp_get_category_assigned_calculators($product_id) {
 		
 		return $calculators;
 	}
-	
-	/**
-	 * Get categories assigned to a calculator
-	 */
-	private function pwcp_get_calculator_assigned_categories($calculator_id) {
-		$assignments = get_option('pwcp_category_assignments_' . $calculator_id, array());
-		
-		if (!is_array($assignments)) {
-			$assignments = array();
-		}
-		
-		$sanitized_assignments = array();
-		foreach ($assignments as $assignment) {
-			if (isset($assignment['id']) && isset($assignment['name'])) {
-				$sanitized_assignments[] = array(
-					'id' => absint($assignment['id']),
-					'name' => sanitize_text_field($assignment['name'])
-				);
-			}
-		}
-		
-		return $sanitized_assignments;
-	}
-	
+
 	/**
 	 * Display product calculator
 	 */
@@ -714,13 +628,75 @@ private function pwcp_get_category_assigned_calculators($product_id) {
     if (!$calculator) {
         return;
     }
-    
+
+    // Load the full calculator row so the renderer has the settings (display style)
+    // and formula. The global/category lookups select a trimmed set of columns.
+    if (class_exists('PWCP_Database') && !empty($calculator->id)) {
+        $full_calculator = PWCP_Database::pwcp_get_calculator($calculator->id);
+        if ($full_calculator) {
+            $calculator = $full_calculator;
+        }
+    }
+
     if (class_exists('PWCP_Frontend_Calculator')) {
         $frontend_calculator = new PWCP_Frontend_Calculator();
         $frontend_calculator->pwcp_render_calculator($calculator, $product);
     }
 }
 	
+	/**
+	 * The purchase-button mode for a calculator: 'add_to_cart' (default) or 'buy_now'.
+	 *
+	 * @param object $calculator Calculator row.
+	 * @return string
+	 */
+	private function pwcp_calculator_buy_mode($calculator) {
+		if (!$calculator || empty($calculator->id)) {
+			return 'add_to_cart';
+		}
+
+		$calc_id = absint($calculator->id);
+		if (isset($this->buy_mode_cache[$calc_id])) {
+			return $this->buy_mode_cache[$calc_id];
+		}
+
+		// The lightweight product/global calculator getters don't select the settings
+		// column, so re-fetch the full row when settings aren't already present.
+		$settings_json = isset($calculator->settings) ? $calculator->settings : '';
+		if (empty($settings_json) && class_exists('PWCP_Database')) {
+			$full = PWCP_Database::pwcp_get_calculator($calc_id);
+			if ($full && !empty($full->settings)) {
+				$settings_json = $full->settings;
+			}
+		}
+
+		$mode = 'add_to_cart';
+		if (!empty($settings_json)) {
+			$settings = json_decode($settings_json, true);
+			if (is_array($settings) && !empty($settings['buy_button_mode']) && 'buy_now' === $settings['buy_button_mode']) {
+				$mode = 'buy_now';
+			}
+		}
+
+		$this->buy_mode_cache[$calc_id] = $mode;
+		return $mode;
+	}
+
+	/**
+	 * Send the shopper straight to checkout after a "Buy now" add. Only fires when the
+	 * product's calculator is in Buy now mode (its form submits pwcp_buy_now=1), so the
+	 * normal Add to cart flow and every other product are untouched.
+	 *
+	 * @param string $url Default post-add redirect URL.
+	 * @return string
+	 */
+	public function pwcp_buy_now_redirect($url) {
+		if (!empty($_REQUEST['pwcp_buy_now']) && function_exists('wc_get_checkout_url')) {
+			return wc_get_checkout_url();
+		}
+		return $url;
+	}
+
 	/**
 	 * Add hidden field to store calculated price
 	 */
@@ -741,6 +717,9 @@ private function pwcp_get_category_assigned_calculators($product_id) {
 		<input type="hidden" id="pwcp_calculator_id_input" name="pwcp_calculator_id" value="<?php echo esc_attr($calculator->id); ?>">
 		<input type="hidden" id="pwcp_field_values_input" name="pwcp_field_values" value="">
 		<input type="hidden" id="pwcp_nonce_input" name="pwcp_nonce" value="<?php echo esc_attr(wp_create_nonce('pwcp_calculator_action')); ?>">
+		<?php if ('buy_now' === $this->pwcp_calculator_buy_mode($calculator)) : ?>
+		<input type="hidden" name="pwcp_buy_now" value="1">
+		<?php endif; ?>
 		<?php
 	}
 
@@ -748,9 +727,9 @@ private function pwcp_get_category_assigned_calculators($product_id) {
 	 * Filter add to cart button on shop pages
 	 */
 	public function pwcp_filter_add_to_cart_button($button, $product, $args) {
-	if (is_admin() && !(function_exists('wp_doing_ajax') ? wp_doing_ajax() : (defined('DOING_AJAX') && DOING_AJAX))) {
-    return $button;
-}
+		if (is_admin()) {
+			return $button;
+		}
 
 		if (!$product instanceof WC_Product) {
 			return $button;
@@ -768,6 +747,26 @@ private function pwcp_get_category_assigned_calculators($product_id) {
 	/**
 	 * Add calculator data to cart - FIXED: Correct calculator_id assignment
 	 */
+	/**
+	 * Get the "base price" the calculator builds on: the selected variation's price
+	 * for a variable product, or the product's own price for a simple product.
+	 *
+	 * @param int $product_id   Parent/product ID.
+	 * @param int $variation_id Selected variation ID (0 when none / simple product).
+	 * @return float
+	 */
+	private function pwcp_get_base_price($product_id, $variation_id = 0) {
+		if (!function_exists('wc_get_product')) {
+			return 0.0;
+		}
+		$lookup_id = $variation_id ? absint($variation_id) : absint($product_id);
+		if (!$lookup_id) {
+			return 0.0;
+		}
+		$product = wc_get_product($lookup_id);
+		return ($product && is_a($product, 'WC_Product')) ? (float) $product->get_price() : 0.0;
+	}
+
 	public function pwcp_add_calculator_data_to_cart($cart_item_data, $product_id, $variation_id) {
 		if (!isset($_POST['pwcp_calculated_price']) || !isset($_POST['pwcp_calculator_id'])) {
 			return $cart_item_data;
@@ -778,8 +777,8 @@ private function pwcp_get_category_assigned_calculators($product_id) {
 		$calculated_price = floatval($_POST['pwcp_calculated_price']);
 		
 		// FIXED: Proper JSON handling without corrupting data
-$field_values_json = isset($_POST['pwcp_field_values']) ? sanitize_text_field(wp_unslash($_POST['pwcp_field_values'])) : '';
-		$nonce = isset($_POST['pwcp_nonce']) ? sanitize_text_field(wp_unslash($_POST['pwcp_nonce'])) : '';
+		$field_values_json = isset($_POST['pwcp_field_values']) ? wp_unslash($_POST['pwcp_field_values']) : '';
+		$nonce = isset($_POST['pwcp_nonce']) ? sanitize_text_field($_POST['pwcp_nonce']) : '';
 		
 		if (!wp_verify_nonce($nonce, 'pwcp_calculator_action')) {
 			return $cart_item_data;
@@ -814,13 +813,30 @@ $field_values_json = isset($_POST['pwcp_field_values']) ? sanitize_text_field(wp
 		} else {
 			return $cart_item_data;
 		}
-		
+
+		// SECURITY: never trust the browser-submitted price. Recompute the formula
+		// server-side from the submitted field values and use that as the
+		// authoritative line price. The client value is only a display hint.
+		// $base_price is the selected variation's price (0 for simple products);
+		// how it combines with the calculator is set per calculator (replace/add/formula).
+		$base_price   = $this->pwcp_get_base_price($product_id, $variation_id);
+		$server_price = $calculated_price;
+		if (class_exists('PWCP_Formula_Engine')) {
+			$calculator_fields = PWCP_Database::pwcp_get_calculator_fields($calculator_id);
+			$server_price = (float) PWCP_Formula_Engine::compute_total($calculator, $field_values, $calculator_fields, $base_price);
+		}
+		$server_price = max(0, round($server_price, 2));
+
+		if ($server_price <= 0) {
+			return $cart_item_data;
+		}
+
 		$cart_item_data['pwcp_calculator_data'] = array(
 			'calculator_id' => $calculator_id,
 			'calculator_name' => sanitize_text_field($calculator->name ?? ''),
-			'calculated_price' => $calculated_price,
+			'calculated_price' => $server_price,
 			'field_values' => $field_values,
-			'original_price' => floatval(get_post_meta($product_id, '_price', true)),
+			'original_price' => $base_price,
 			'calculation_time' => current_time('mysql')
 		);
 		
@@ -886,23 +902,23 @@ $field_values_json = isset($_POST['pwcp_field_values']) ? sanitize_text_field(wp
 			foreach ($calculator_data['field_values'] as $key => $value) {
 				$label = isset($field_labels[$key]) ? $field_labels[$key] : ucwords(str_replace('_', ' ', $key));
 				
-				if (is_array($value)) {
-					$value = implode(', ', array_map('sanitize_text_field', $value));
-				} else {
-					$value = sanitize_text_field($value);
-				}
+				$value = $this->pwcp_label_for_value($value, $key, $calculator_data['calculator_id']);
 				
 				$item_data[] = array(
 					'key' => $label,
 					'value' => $value,
-					'display' => ''
+					'display' => $this->pwcp_is_uploaded_file_url($value) ? $this->pwcp_file_link_html($value) : ''
 				);
 			}
 		}
-		
+
+		// Note: block cart/checkout get the "Edit options" link from the Store API
+		// edit_url field + block-cart-edit.js, since the block strips <a> tags out of
+		// item meta. The classic cart uses the woocommerce_after_cart_item_name hook.
+
 		return $item_data;
 	}
-	
+
 	/**
 	 * Save calculator data to order
 	 */
@@ -929,17 +945,77 @@ $field_values_json = isset($_POST['pwcp_field_values']) ? sanitize_text_field(wp
 			foreach ($calculator_data['field_values'] as $key => $value) {
 				$label = isset($field_labels[$key]) ? $field_labels[$key] : ucwords(str_replace('_', ' ', $key));
 				
-				if (is_array($value)) {
-					$value = implode(', ', array_map('sanitize_text_field', $value));
-				} else {
-					$value = sanitize_text_field($value);
-				}
+				$value = $this->pwcp_label_for_value($value, $key, $calculator_data['calculator_id']);
 				
 				$item->add_meta_data($label, $value, true);
 			}
 		}
 		
 		$this->pwcp_log_order_calculation($order->get_id(), $item->get_id(), $calculator_data);
+	}
+
+	/**
+	 * Resolve a stored field value to a human-readable string for the cart and order.
+	 * Choice + add-on selections are stored as "opt_0", "opt_1", … (the option's
+	 * index); map those back to the option label ("Red", "Gift wrap"). Everything
+	 * else (measurements, dates, grid labels, slider values) is shown as-is.
+	 */
+	private function pwcp_label_for_value($value, $field_key, $calculator_id) {
+		$opt_labels = array();
+		foreach ($this->pwcp_get_calculator_fields($calculator_id) as $f) {
+			if (sanitize_key($f->field_key ?? '') !== $field_key) {
+				continue;
+			}
+			$lines = preg_split('/\r\n|\r|\n/', (string) ($f->field_options ?? ''));
+			foreach ($lines as $line) {
+				$line = trim($line);
+				if ('' === $line) {
+					continue;
+				}
+				$parts = explode('|', $line);
+				$opt_labels[] = trim($parts[0]);
+			}
+			break;
+		}
+
+		$map = function ($v) use ($opt_labels) {
+			$v = (string) $v;
+			if (preg_match('/^opt_(\d+)$/', $v, $m) && isset($opt_labels[(int) $m[1]])) {
+				return $opt_labels[(int) $m[1]];
+			}
+			return sanitize_text_field($v);
+		};
+
+		if (is_array($value)) {
+			return implode(', ', array_map($map, $value));
+		}
+		return $map($value);
+	}
+
+	/**
+	 * Is this stored value a file uploaded through the calculator's upload field?
+	 * Those files live in /wp-content/uploads/pwcp-uploads/ and are stored as a
+	 * full URL, so we can turn them into a clickable link in the cart and order.
+	 *
+	 * @param mixed $value Stored field value.
+	 * @return bool
+	 */
+	private function pwcp_is_uploaded_file_url($value) {
+		return is_string($value)
+			&& preg_match('#^https?://#i', $value)
+			&& false !== strpos($value, '/pwcp-uploads/');
+	}
+
+	/**
+	 * Render an uploaded file as a link whose visible text is the file name.
+	 *
+	 * @param string $url File URL.
+	 * @return string Safe HTML anchor.
+	 */
+	private function pwcp_file_link_html($url) {
+		$path = wp_parse_url($url, PHP_URL_PATH);
+		$name = $path ? rawurldecode(basename($path)) : $url;
+		return '<a href="' . esc_url($url) . '" target="_blank" rel="noopener nofollow">' . esc_html($name) . '</a>';
 	}
 	
 	/**
@@ -967,6 +1043,10 @@ $field_values_json = isset($_POST['pwcp_field_values']) ? sanitize_text_field(wp
 	 * Format order meta value display
 	 */
 	public function pwcp_format_order_meta_value($display_value, $meta, $item) {
+		if ($this->pwcp_is_uploaded_file_url($meta->value)) {
+			return $this->pwcp_file_link_html($meta->value);
+		}
+
 		if ($meta->key === '_pwcp_calculator_name' && is_admin()) {
 			$calculator_id = $item->get_meta('_pwcp_calculator_id');
 			if ($calculator_id) {
@@ -976,6 +1056,23 @@ $field_values_json = isset($_POST['pwcp_field_values']) ? sanitize_text_field(wp
 		}
 		
 		return $display_value;
+	}
+
+	/**
+	 * Hide PriceWise's internal item meta on the admin order screen.
+	 * That screen lists every item meta key (including the underscore-prefixed
+	 * "hidden" ones), so without this the calculator id, the stored price and
+	 * the calculation timestamp each show up as a blank-label row. We keep
+	 * _pwcp_calculator_name visible - it renders as the "Calculator Used" link.
+	 *
+	 * @param array $keys Meta keys WooCommerce hides on the order screen.
+	 * @return array
+	 */
+	public function pwcp_hide_admin_order_itemmeta($keys) {
+		$keys[] = '_pwcp_calculator_id';
+		$keys[] = '_pwcp_calculated_price';
+		$keys[] = '_pwcp_calculation_time';
+		return $keys;
 	}
 	
 	/**
@@ -1006,109 +1103,6 @@ $field_values_json = isset($_POST['pwcp_field_values']) ? sanitize_text_field(wp
 		);
 		
 		PWCP_Database::pwcp_save_calculation_log($log_data);
-	}
-	
-	/**
-	 * Add product data tab
-	 */
-	public function pwcp_add_product_data_tab($tabs) {
-		$tabs['pwcp_calculator'] = array(
-			'label' => esc_html__('Calculator', 'pricewise-calculator-pro'),
-			'target' => 'pwcp_calculator_product_data',
-			'class' => array('show_if_simple', 'show_if_variable'),
-			'priority' => 80
-		);
-		
-		return $tabs;
-	}
-	
-	/**
-	 * Display product data panel - FIXED: No inline styles
-	 */
-	public function pwcp_product_data_panel() {
-		global $post;
-		
-		if (!$post) {
-			return;
-		}
-		
-		$product_id = $post->ID;
-		$assigned_calculators = get_post_meta($product_id, '_pwcp_assigned_calculators', true);
-		
-		if (!is_array($assigned_calculators)) {
-			$assigned_calculators = array();
-		}
-		
-		global $wpdb;
-		$table = $wpdb->prefix . 'pwcp_calculators';
-		
-		$calculators = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT id, name, status, assignment_type FROM `{$table}` WHERE status = %s AND assignment_type = %s ORDER BY name ASC",
-				'active',
-				'product'
-			)
-		);
-		
-		?>
-		<div id="pwcp_calculator_product_data" class="panel woocommerce_options_panel">
-			<div class="options_group">
-				<p class="form-field">
-					<label for="pwcp_assigned_calculators"><?php esc_html_e('Assigned Product-Specific Calculators', 'pricewise-calculator-pro'); ?></label>
-					<select id="pwcp_assigned_calculators" name="pwcp_assigned_calculators[]" class="wc-enhanced-select" multiple="multiple">
-						<?php foreach ($calculators as $calculator): ?>
-							<option value="<?php echo absint($calculator->id); ?>" <?php selected(in_array($calculator->id, $assigned_calculators)); ?>>
-								<?php echo esc_html($calculator->name); ?>
-							</option>
-						<?php endforeach; ?>
-					</select>
-				</p>
-				<p class="form-field pwcp-calculator-description">
-					<span class="description">
-						<?php esc_html_e('Select product-specific calculators for this product. Note: Global and category calculators are applied automatically.', 'pricewise-calculator-pro'); ?>
-					</span>
-				</p>
-				<div class="pwcp-calculator-info">
-					<h4><?php esc_html_e('Calculator Priority System', 'pricewise-calculator-pro'); ?></h4>
-					<p><?php esc_html_e('This product may have calculators from multiple sources:', 'pricewise-calculator-pro'); ?></p>
-					<ol>
-						<li><strong><?php esc_html_e('Product-Specific', 'pricewise-calculator-pro'); ?></strong>: <?php esc_html_e('Calculators assigned above (highest priority)', 'pricewise-calculator-pro'); ?></li>
-						<li><strong><?php esc_html_e('Category-Based', 'pricewise-calculator-pro'); ?></strong>: <?php esc_html_e('Calculators assigned to this product\'s categories', 'pricewise-calculator-pro'); ?></li>
-						<li><strong><?php esc_html_e('Global', 'pricewise-calculator-pro'); ?></strong>: <?php esc_html_e('Calculators set to appear on all products (lowest priority)', 'pricewise-calculator-pro'); ?></li>
-					</ol>
-					<p><em><?php esc_html_e('The highest priority calculator will be displayed. Within each type, admin priority numbers determine order.', 'pricewise-calculator-pro'); ?></em></p>
-				</div>
-			</div>
-		</div>
-		<?php
-	}
-	
-	/**
-	 * Save product calculator settings - FIXED: Added nonce verification
-	 */
-	public function pwcp_save_product_calculator_settings($post_id) {
-		// Verify nonce for CSRF protection
-if (!isset($_POST['woocommerce_meta_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['woocommerce_meta_nonce'])), 'woocommerce_save_data')) {
-				return;
-		}
-		
-		// Check user capabilities
-		if (!current_user_can('edit_post', $post_id)) {
-			return;
-		}
-		
-		// Check if this is an autosave
-		if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
-			return;
-		}
-		
-		$assigned_calculators = isset($_POST['pwcp_assigned_calculators']) ? 
-			array_map('absint', (array) $_POST['pwcp_assigned_calculators']) : array();
-		update_post_meta($post_id, '_pwcp_assigned_calculators', $assigned_calculators);
-
-		
-		// Clear cache when settings change
-		wp_cache_delete('product_calculators_' . $post_id, $this->cache_group);
 	}
 }
 

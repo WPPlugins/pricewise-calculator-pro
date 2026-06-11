@@ -1,40 +1,19 @@
 <?php
-/**
- * Admin Menus Manager
- *
- * Handles all admin menu registration and navigation
- *
- * @package PriceWise_Calculator_Pro
- * @since 1.0.0
- */
-
 if (!defined('ABSPATH')) {
     exit;
 }
 
-/**
- * PWCP Admin Menus Class
- *
- * @since 1.0.0
- */
 class PWCP_Admin_Menus {
 
-    /**
-     * Constructor
-     */
     public function __construct() {
         $this->pwcp_init_menu_hooks();
     }
 
-    /**
-     * Initialize menu hooks
-     */
     private function pwcp_init_menu_hooks() {
         add_action('admin_menu', array($this, 'pwcp_register_admin_menus'));
         add_action('admin_init', array($this, 'pwcp_handle_menu_redirects'));
         add_filter('submenu_file', array($this, 'pwcp_highlight_menu_items'), 10, 2);
         add_filter('parent_file', array($this, 'pwcp_fix_parent_menu_highlight'));
-        add_action('admin_head', array($this, 'pwcp_add_menu_styles'));
     }
 
     /**
@@ -104,84 +83,66 @@ class PWCP_Admin_Menus {
         add_action('admin_bar_menu', array($this, 'pwcp_add_admin_bar_menu'), 100);
     }
 
-    /**
-     * Get menu icon
-     */
     private function pwcp_get_menu_icon() {
         return 'dashicons-calculator';
     }
 
- /**
- * Handle menu redirects
- */
-public function pwcp_handle_menu_redirects() {
-    if (defined('DOING_AJAX') && DOING_AJAX) {
-        return;
-    }
-
-    if (!is_admin()) {
-        return;
-    }
-
-    // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only GET parameter check for page redirect
-    if (isset($_GET['page']) && sanitize_text_field(wp_unslash($_GET['page'])) === 'pwcp-edit-calculator') {
-        $calculator_id = isset($_GET['calculator_id']) ? absint(wp_unslash($_GET['calculator_id'])) : 0;
-
-        if ($calculator_id) {
-            wp_safe_redirect(esc_url_raw(admin_url(add_query_arg(array(
-                'page'          => 'pwcp-add-calculator',
-                'action'        => 'edit',
-                'calculator_id' => $calculator_id,
-            ), 'admin.php'))));
-            exit;
+    public function pwcp_handle_menu_redirects() {
+        if (defined('DOING_AJAX') && DOING_AJAX) {
+            return;
         }
-    }
-    // phpcs:enable WordPress.Security.NonceVerification.Recommended
-}
 
-/**
- * Highlight correct menu items
- */
-public function pwcp_highlight_menu_items($submenu_file, $parent_file) {
-    global $pagenow;
+        if (!is_admin()) {
+            return;
+        }
 
-    // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only GET parameter check for menu highlighting
-    if ($pagenow === 'admin.php' && isset($_GET['page'])) {
-        $current_page = sanitize_text_field(wp_unslash($_GET['page']));
+        if (isset($_GET['page']) && $_GET['page'] === 'pwcp-edit-calculator') {
+            $calculator_id = absint($_GET['calculator_id'] ?? 0);
 
-        if ($current_page === 'pwcp-add-calculator') {
-            $action = isset($_GET['action']) ? sanitize_text_field(wp_unslash($_GET['action'])) : 'add';
-
-            if ($action === 'edit' && isset($_GET['calculator_id'])) {
-                $submenu_file = 'pwcp-calculators';
-            } else {
-                $submenu_file = 'pwcp-add-calculator';
+            if ($calculator_id) {
+                wp_safe_redirect(esc_url_raw(admin_url(add_query_arg(array(
+                    'page'          => 'pwcp-add-calculator',
+                    'action'        => 'edit',
+                    'calculator_id' => $calculator_id,
+                ), 'admin.php'))));
+                exit;
             }
         }
     }
-    // phpcs:enable WordPress.Security.NonceVerification.Recommended
 
-    return $submenu_file;
-}
+    public function pwcp_highlight_menu_items($submenu_file, $parent_file) {
+        global $pagenow;
 
-/**
- * Fix parent menu highlighting
- */
-public function pwcp_fix_parent_menu_highlight($parent_file) {
-    global $pagenow;
+        if ($pagenow === 'admin.php' && isset($_GET['page'])) {
+            $current_page = sanitize_text_field($_GET['page']);
 
-    // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only GET parameter check for menu highlighting
-    if ($pagenow === 'admin.php' && isset($_GET['page'])) {
-        $current_page = sanitize_text_field(wp_unslash($_GET['page']));
+            if ($current_page === 'pwcp-add-calculator') {
+                $action = isset($_GET['action']) ? sanitize_text_field($_GET['action']) : 'add';
 
-        if (strpos($current_page, 'pwcp-') === 0) {
-            $parent_file = 'pwcp-dashboard';
+                if ($action === 'edit' && isset($_GET['calculator_id'])) {
+                    $submenu_file = 'pwcp-calculators';
+                } else {
+                    $submenu_file = 'pwcp-add-calculator';
+                }
+            }
         }
-    }
-    // phpcs:enable WordPress.Security.NonceVerification.Recommended
 
-    return $parent_file;
-}
+        return $submenu_file;
+    }
+
+    public function pwcp_fix_parent_menu_highlight($parent_file) {
+        global $pagenow;
+
+        if ($pagenow === 'admin.php' && isset($_GET['page'])) {
+            $current_page = sanitize_text_field($_GET['page']);
+
+            if (strpos($current_page, 'pwcp-') === 0) {
+                $parent_file = 'pwcp-dashboard';
+            }
+        }
+
+        return $parent_file;
+    }
 
     /**
      * Add admin bar menu
@@ -229,38 +190,25 @@ public function pwcp_fix_parent_menu_highlight($parent_file) {
         ));
     }
 
-    /**
-     * Add menu styles
-     */
-public function pwcp_add_menu_styles() {
-    $screen = get_current_screen();
-    if (!$screen || strpos($screen->id, 'pwcp-') === false) {
-        return;
-    }
-    
-    wp_register_style('pwcp-menu-inline', false);
-    wp_enqueue_style('pwcp-menu-inline');
-    
-    $custom_css = '.pwcp-admin-menu { /* Menu customization */ }';
-    wp_add_inline_style('pwcp-menu-inline', $custom_css);
-}
-
-    /**
-     * Enqueue admin styles
-     */
     public function pwcp_enqueue_admin_styles() {
-        wp_enqueue_style(
-            'pwcp-admin-menu-styles',
-            PWCP_ASSETS_URL . 'css/all-admin-css/admin-menu.css',
-            array(),
-            PWCP_PLUGIN_VERSION
-        );
+        if (file_exists(PWCP_PLUGIN_DIR . 'assets/css/all-admin-css/admin-menu.css')) {
+            wp_enqueue_style(
+                'pwcp-admin-menu-styles',
+                PWCP_ASSETS_URL . 'css/all-admin-css/admin-menu.css',
+                array(),
+                PWCP_PLUGIN_VERSION
+            );
+        }
     }
 
     /**
      * Render dashboard page
      */
     public function pwcp_render_dashboard_page() {
+        if (!$this->pwcp_verify_access()) {
+            return;
+        }
+
         if ($this->pwcp_load_admin_class('PWCP_Admin_Dashboard', 'class-pwcp-admin-dashboard.php')) {
             $dashboard = new PWCP_Admin_Dashboard();
             $dashboard->pwcp_render();
@@ -273,6 +221,10 @@ public function pwcp_add_menu_styles() {
      * Render calculators list page
      */
     public function pwcp_render_calculators_page() {
+        if (!$this->pwcp_verify_access()) {
+            return;
+        }
+
         if ($this->pwcp_load_admin_class('PWCP_Admin_Calculator_List', 'class-pwcp-admin-calculator-list.php')) {
             $calculator_list = new PWCP_Admin_Calculator_List();
             $calculator_list->pwcp_render_list_page();
@@ -285,9 +237,6 @@ public function pwcp_add_menu_styles() {
         }
     }
 
-    /**
-     * Render simple calculator list
-     */
     private function pwcp_render_simple_calculator_list() {
         $manager     = new PWCP_Admin_Calculator_Manager();
         $calculators = $manager->pwcp_get_calculators_list();
@@ -300,17 +249,13 @@ public function pwcp_add_menu_styles() {
             </a>
             <hr class="wp-header-end">
 
-            <?php 
-            if (isset($_GET['message'])): ?>
+            <?php if (isset($_GET['message'])): ?>
                 <?php $this->pwcp_display_list_notices(); ?>
             <?php endif; ?>
 
             <div class="pwcp-calculator-stats">
-    <p><?php 
-    /* translators: %d: Number of calculators */
-    printf(esc_html__('Total: %d calculators', 'pricewise-calculator-pro'), absint($total_count)); 
-    ?></p>
-</div>
+                <p><?php printf(esc_html__('Total: %d calculators', 'pricewise-calculator-pro'), $total_count); ?></p>
+            </div>
 
             <?php if (!empty($calculators)): ?>
                 <table class="wp-list-table widefat fixed striped">
@@ -362,61 +307,50 @@ public function pwcp_add_menu_styles() {
                     </p>
                 </div>
             <?php endif; ?>
-     </div>
-<?php
-// Add inline styles for calculator list
-wp_register_style('pwcp-calculator-list-inline', false);
-wp_enqueue_style('pwcp-calculator-list-inline');
-
-$list_css = '
-.status-active { color: #46b450; font-weight: bold; }
-.status-inactive { color: #dc3232; }
-.pwcp-calculator-stats { margin: 10px 0; }
-';
-wp_add_inline_style('pwcp-calculator-list-inline', $list_css);
-?>
-<?php
+        </div>
+        <style>
+        .status-active { color: #46b450; font-weight: bold; }
+        .status-inactive { color: #dc3232; }
+        .pwcp-calculator-stats { margin: 10px 0; }
+        </style>
+        <?php
     }
 
-    /**
-     * Display list page notices
-     */
-private function pwcp_display_list_notices() {
-    // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only GET parameter for displaying notice
-    if (!isset($_GET['message'])) {
-        return;
-    }
+    private function pwcp_display_list_notices() {
+        if (!isset($_GET['message'])) {
+            return;
+        }
 
-    $message = sanitize_text_field(wp_unslash($_GET['message']));
-    // phpcs:enable WordPress.Security.NonceVerification.Recommended
-    
-    $notices = array(
-        'deleted'         => array('type' => 'success', 'text' => esc_html__('Calculator deleted successfully!', 'pricewise-calculator-pro')),
-        'duplicated'      => array('type' => 'success', 'text' => esc_html__('Calculator duplicated successfully!', 'pricewise-calculator-pro')),
-        'bulk_delete'     => array('type' => 'success', 'text' => esc_html__('Selected calculators deleted successfully!', 'pricewise-calculator-pro')),
-        'bulk_activate'   => array('type' => 'success', 'text' => esc_html__('Selected calculators activated successfully!', 'pricewise-calculator-pro')),
-        'bulk_deactivate' => array('type' => 'success', 'text' => esc_html__('Selected calculators deactivated successfully!', 'pricewise-calculator-pro')),
-        'error'           => array('type' => 'error',   'text' => esc_html__('An error occurred. Please try again.', 'pricewise-calculator-pro')),
-    );
-
-    if (isset($notices[$message])) {
-        $notice = $notices[$message];
-        printf(
-            '<div class="notice notice-%1$s is-dismissible"><p>%2$s</p></div>',
-            esc_attr($notice['type']),
-            wp_kses_post($notice['text'])
+        $message = sanitize_text_field($_GET['message']);
+        $notices = array(
+            'deleted'         => array('type' => 'success', 'text' => esc_html__('Calculator deleted successfully!', 'pricewise-calculator-pro')),
+            'duplicated'      => array('type' => 'success', 'text' => esc_html__('Calculator duplicated successfully!', 'pricewise-calculator-pro')),
+            'bulk_delete'     => array('type' => 'success', 'text' => esc_html__('Selected calculators deleted successfully!', 'pricewise-calculator-pro')),
+            'bulk_activate'   => array('type' => 'success', 'text' => esc_html__('Selected calculators activated successfully!', 'pricewise-calculator-pro')),
+            'bulk_deactivate' => array('type' => 'success', 'text' => esc_html__('Selected calculators deactivated successfully!', 'pricewise-calculator-pro')),
+            'error'           => array('type' => 'error',   'text' => esc_html__('An error occurred. Please try again.', 'pricewise-calculator-pro')),
         );
+
+        if (isset($notices[$message])) {
+            $notice = $notices[$message];
+            printf(
+                '<div class="notice notice-%1$s is-dismissible"><p>%2$s</p></div>',
+                esc_attr($notice['type']),
+                $notice['text']
+            );
+        }
     }
-}
 
     /**
      * Render add/edit calculator page
      */
-public function pwcp_render_add_calculator_page() {
-    // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only GET parameters for page display
-    $action        = isset($_GET['action']) ? sanitize_text_field(wp_unslash($_GET['action'])) : 'add';
-    $calculator_id = isset($_GET['calculator_id']) ? absint(wp_unslash($_GET['calculator_id'])) : 0;
-    // phpcs:enable WordPress.Security.NonceVerification.Recommended
+    public function pwcp_render_add_calculator_page() {
+        if (!$this->pwcp_verify_access()) {
+            return;
+        }
+
+        $action        = isset($_GET['action']) ? sanitize_text_field($_GET['action']) : 'add';
+        $calculator_id = isset($_GET['calculator_id']) ? absint($_GET['calculator_id']) : 0;
 
         $valid_actions = array('add', 'edit');
         if (!in_array($action, $valid_actions, true)) {
@@ -467,9 +401,6 @@ public function pwcp_render_add_calculator_page() {
         }
     }
 
-    /**
-     * Validate calculator access
-     */
     private function pwcp_validate_calculator_access($calculator_id, $action = 'edit') {
         if (!current_user_can('edit_pwcp_calculators')) {
             return false;
@@ -498,6 +429,10 @@ public function pwcp_render_add_calculator_page() {
      * Render settings page
      */
     public function pwcp_render_settings_page() {
+        if (!$this->pwcp_verify_access()) {
+            return;
+        }
+
         if ($this->pwcp_load_admin_class('PWCP_Admin_Settings', 'class-pwcp-admin-settings.php')) {
             $settings = new PWCP_Admin_Settings();
             $settings->pwcp_render();
@@ -510,6 +445,10 @@ public function pwcp_render_add_calculator_page() {
      * Render import/export page
      */
     public function pwcp_render_import_export_page() {
+        if (!$this->pwcp_verify_access()) {
+            return;
+        }
+
         if ($this->pwcp_load_admin_class('PWCP_Admin_Import_Export', 'class-pwcp-admin-import-export.php')) {
             $import_export = new PWCP_Admin_Import_Export();
             $import_export->pwcp_render();
@@ -518,9 +457,12 @@ public function pwcp_render_add_calculator_page() {
         }
     }
 
-    /**
-     * Load admin class safely
-     */
+    private function pwcp_verify_access() {
+        // Free version: page access is governed by WordPress capabilities on the
+        // menu registration above. No license gate.
+        return true;
+    }
+
     private function pwcp_load_admin_class($class_name, $filename) {
         if (class_exists($class_name)) {
             return true;
@@ -541,9 +483,6 @@ public function pwcp_render_add_calculator_page() {
         return false;
     }
 
-    /**
-     * Render missing class page
-     */
     private function pwcp_render_missing_class_page($feature_name) {
         ?>
         <div class="wrap">
@@ -551,15 +490,14 @@ public function pwcp_render_add_calculator_page() {
 
             <div class="notice notice-error">
                 <h3><?php esc_html_e('Component Not Available', 'pricewise-calculator-pro'); ?></h3>
-          <p>
-    <?php
-    printf(
-        /* translators: %s: Component name */
-        esc_html__('The %s component could not be loaded. This may be due to a file permission issue or incomplete installation.', 'pricewise-calculator-pro'),
-        '<strong>' . esc_html($feature_name) . '</strong>'
-    );
-    ?>
-</p>
+                <p>
+                    <?php
+                    printf(
+                        esc_html__('The %s component could not be loaded. This may be due to a file permission issue or incomplete installation.', 'pricewise-calculator-pro'),
+                        '<strong>' . esc_html($feature_name) . '</strong>'
+                    );
+                    ?>
+                </p>
             </div>
 
             <div class="card">
@@ -583,16 +521,10 @@ public function pwcp_render_add_calculator_page() {
         <?php
     }
 
-    /**
-     * Get current admin page
-     */
     public function pwcp_get_current_page() {
-        return isset($_GET['page']) ? sanitize_text_field(wp_unslash($_GET['page'])) : '';
+        return sanitize_text_field($_GET['page'] ?? '');
     }
 
-    /**
-     * Get admin page URL
-     */
     public function pwcp_get_admin_url($page, $args = array()) {
         $base_url = admin_url('admin.php?page=' . $page);
 

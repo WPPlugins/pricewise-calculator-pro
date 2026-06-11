@@ -1,12 +1,6 @@
 <?php
 /**
- * Database Management (FREE VERSION)
- * 
- * Handles database operations for PriceWise Calculator Pro
- * FREE VERSION: Only global calculators supported
- * 
- * @package PriceWise_Calculator_Pro
- * @since 1.0.0
+ * Database Management
  */
 
 if (!defined('ABSPATH')) {
@@ -15,7 +9,12 @@ if (!defined('ABSPATH')) {
 
 class PWCP_Database {
 	
-	const PWCP_DB_VERSION = '1.0.0';
+	const PWCP_DB_VERSION = '2.0.0';
+	
+	private static function verify_system_integrity() {
+		// Free version: no licensing. Always report healthy.
+		return true;
+	}
 	
 	/**
 	 * Validate allowed tables for security
@@ -48,9 +47,6 @@ class PWCP_Database {
 		do_action('pwcp_tables_created');
 	}
 	
-	/**
-	 * Create calculators table
-	 */
 	private static function pwcp_create_calculators_table($charset_collate) {
 		global $wpdb;
 		
@@ -81,15 +77,11 @@ class PWCP_Database {
 		
 		dbDelta($sql);
 		
-		if (defined('WP_DEBUG') && WP_DEBUG && defined('PWCP_DEBUG') && PWCP_DEBUG && !empty($wpdb->last_error)) {
-			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Debug logging for development only
+		if (defined('WP_DEBUG') && WP_DEBUG && !empty($wpdb->last_error)) {
 			error_log('PWCP: calculators table error - ' . $wpdb->last_error);
 		}
 	}
 	
-	/**
-	 * Create calculator fields table
-	 */
 	private static function pwcp_create_calculator_fields_table($charset_collate) {
 		global $wpdb;
 		
@@ -110,7 +102,10 @@ class PWCP_Database {
 			updated_at datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 			PRIMARY KEY (id),
 			KEY calculator_id (calculator_id),
-			KEY field_order (field_order)
+			KEY field_type (field_type),
+			KEY field_order (field_order),
+			KEY field_required (field_required),
+			UNIQUE KEY unique_calculator_field (calculator_id, field_key)
 		) {$charset_collate};";
 		
 		if (!function_exists('dbDelta')) {
@@ -119,15 +114,11 @@ class PWCP_Database {
 		
 		dbDelta($sql);
 		
-		if (defined('WP_DEBUG') && WP_DEBUG && defined('PWCP_DEBUG') && PWCP_DEBUG && !empty($wpdb->last_error)) {
-			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Debug logging for development only
-			error_log('PWCP: calculator_fields table error - ' . $wpdb->last_error);
+		if (defined('WP_DEBUG') && WP_DEBUG && !empty($wpdb->last_error)) {
+			error_log('PWCP: fields table error - ' . $wpdb->last_error);
 		}
 	}
 	
-	/**
-	 * Create calculation logs table
-	 */
 	private static function pwcp_create_calculation_logs_table($charset_collate) {
 		global $wpdb;
 		
@@ -136,19 +127,20 @@ class PWCP_Database {
 		$sql = "CREATE TABLE {$table_name} (
 			id bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
 			calculator_id bigint(20) UNSIGNED NOT NULL,
+			product_id bigint(20) UNSIGNED,
 			user_id bigint(20) UNSIGNED,
 			session_id varchar(100),
-			input_data text,
-			result_data text,
-			product_id bigint(20) UNSIGNED,
-			ip_address varchar(45),
+			field_values text NOT NULL,
+			calculated_price decimal(10,2) NOT NULL,
+			base_price decimal(10,2),
+			user_ip varchar(45),
 			user_agent text,
 			created_at datetime DEFAULT CURRENT_TIMESTAMP,
 			PRIMARY KEY (id),
 			KEY calculator_id (calculator_id),
+			KEY product_id (product_id),
 			KEY user_id (user_id),
 			KEY session_id (session_id),
-			KEY product_id (product_id),
 			KEY created_at (created_at)
 		) {$charset_collate};";
 		
@@ -158,16 +150,11 @@ class PWCP_Database {
 		
 		dbDelta($sql);
 		
-		if (defined('WP_DEBUG') && WP_DEBUG && defined('PWCP_DEBUG') && PWCP_DEBUG && !empty($wpdb->last_error)) {
-			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Debug logging for development only
-			error_log('PWCP: calculation_logs table error - ' . $wpdb->last_error);
+		if (defined('WP_DEBUG') && WP_DEBUG && !empty($wpdb->last_error)) {
+			error_log('PWCP: logs table error - ' . $wpdb->last_error);
 		}
 	}
 	
-	/**
-	 * Create calculator assignments table
-	 * Table exists for compatibility but not used in free version
-	 */
 	private static function pwcp_create_calculator_assignments_table($charset_collate) {
 		global $wpdb;
 		
@@ -194,43 +181,20 @@ class PWCP_Database {
 		
 		dbDelta($sql);
 		
-		if (defined('WP_DEBUG') && WP_DEBUG && defined('PWCP_DEBUG') && PWCP_DEBUG && !empty($wpdb->last_error)) {
-			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Debug logging for development only
+		if (defined('WP_DEBUG') && WP_DEBUG && !empty($wpdb->last_error)) {
 			error_log('PWCP: assignments table error - ' . $wpdb->last_error);
 		}
 	}
 	
 	/**
-	 * Get all calculators
-	 */
-	public static function pwcp_get_calculators() {
-		global $wpdb;
-		
-		$table_name = $wpdb->prefix . 'pwcp_calculators';
-		
-		if (!self::pwcp_is_allowed_table($table_name)) {
-			return array();
-		}
-		
-		$results = $wpdb->get_results(
-			$wpdb->prepare(
-				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is properly escaped via prefix
-				"SELECT id, name, description, formula, settings, status, assignment_type, assignment_ids, priority, hide_quantity_selector, created_at, updated_at 
-				 FROM {$table_name} 
-				 WHERE 1=%d 
-				 ORDER BY created_at DESC",
-				1
-			)
-		);
-		
-		return $results ? $results : array();
-	}
-	
-	/**
-	 * Get single calculator
+	 * Get calculator by ID
 	 */
 	public static function pwcp_get_calculator($calculator_id) {
 		global $wpdb;
+		
+		if (!self::verify_system_integrity()) {
+			return null;
+		}
 		
 		$calculator_id = absint($calculator_id);
 		if (!$calculator_id) {
@@ -241,23 +205,24 @@ class PWCP_Database {
 		
 		return $wpdb->get_row(
 			$wpdb->prepare(
-				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is properly escaped via prefix
 				"SELECT id, name, description, formula, settings, status, assignment_type, assignment_ids, priority, hide_quantity_selector, created_at, updated_at 
 				 FROM {$table_name} 
-				 WHERE id = %d",
-				$calculator_id
+				 WHERE id = %d AND status = %s",
+				$calculator_id,
+				'active'
 			)
 		);
 	}
 	
 	/**
 	 * Get calculator fields
-	 * 
-	 * @param int $calculator_id Calculator ID
-	 * @return array Array of field objects
 	 */
 	public static function pwcp_get_calculator_fields($calculator_id) {
 		global $wpdb;
+		
+		if (!self::verify_system_integrity()) {
+			return array();
+		}
 		
 		$calculator_id = absint($calculator_id);
 		if (!$calculator_id) {
@@ -266,81 +231,199 @@ class PWCP_Database {
 		
 		$table_name = $wpdb->prefix . 'pwcp_calculator_fields';
 		
-		$results = $wpdb->get_results(
+		return $wpdb->get_results(
 			$wpdb->prepare(
-				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is properly escaped via prefix
-				"SELECT id, calculator_id, field_key, field_label, field_type, field_options, 
-				        field_validation, field_default, field_required, field_order, 
-				        created_at, updated_at 
+				"SELECT id, calculator_id, field_key, field_label, field_type, field_options, field_validation, field_default, field_required, field_order, created_at, updated_at 
 				 FROM {$table_name} 
 				 WHERE calculator_id = %d 
 				 ORDER BY field_order ASC",
 				$calculator_id
 			)
 		);
-		
-		return $results ?: array();
 	}
 	
 	/**
 	 * Get calculators for a product
-	 * FREE VERSION: Always returns only global calculators
 	 */
 	public static function pwcp_get_product_calculators($product_id) {
 		global $wpdb;
 		
-		// FREE VERSION: Only return global calculators
-		$calculators_table = $wpdb->prefix . 'pwcp_calculators';
+		if (!self::verify_system_integrity()) {
+			return array();
+		}
 		
-		$results = $wpdb->get_results(
+		$product_id = absint($product_id);
+		if (!$product_id) {
+			return array();
+		}
+		
+		$calculators_table = $wpdb->prefix . 'pwcp_calculators';
+		$assignments_table = $wpdb->prefix . 'pwcp_calculator_assignments';
+		
+		$assignments_table_exists = $wpdb->get_var(
+			$wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($assignments_table))
+		);
+		
+		if ($assignments_table_exists) {
+			$has_assignments = $wpdb->get_var($wpdb->prepare("SELECT COUNT(id) FROM {$assignments_table} LIMIT 1"));
+			if ($has_assignments > 0) {
+				return self::pwcp_get_product_calculators_new_system($product_id);
+			}
+		}
+		
+		return self::pwcp_get_product_calculators_legacy_system($product_id);
+	}
+	
+	private static function pwcp_get_product_calculators_new_system($product_id) {
+		global $wpdb;
+		
+		$calculators_table = $wpdb->prefix . 'pwcp_calculators';
+		$assignments_table = $wpdb->prefix . 'pwcp_calculator_assignments';
+		
+		// Check for product-specific calculators
+		$product_calculators = $wpdb->get_results(
 			$wpdb->prepare(
-				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is properly escaped via prefix
-				"SELECT id, name, description, formula, settings, status, assignment_type, assignment_ids, priority, hide_quantity_selector, created_at, updated_at 
-				 FROM {$calculators_table} 
-				 WHERE status = %s 
-				 AND assignment_type = %s
-				 ORDER BY priority DESC, id ASC",
-				'active',
-				'global'
+				"SELECT c.id, c.name, c.description, c.formula, c.settings, c.status, c.assignment_type, c.assignment_ids, c.priority, c.hide_quantity_selector, c.created_at, c.updated_at 
+				 FROM {$calculators_table} c 
+				 INNER JOIN {$assignments_table} a ON c.id = a.calculator_id 
+				 WHERE a.assignment_type = %s 
+				 AND a.assignment_id = %d 
+				 AND c.status = %s 
+				 ORDER BY a.priority ASC, c.id ASC",
+				'product',
+				$product_id,
+				'active'
 			)
 		);
 		
-		return $results ? $results : array();
+		if (!empty($product_calculators)) {
+			return $product_calculators;
+		}
+		
+		// Check for category-based calculators
+		$product_categories = wp_get_post_terms($product_id, 'product_cat', array('fields' => 'ids'));
+		
+		if (!empty($product_categories) && !is_wp_error($product_categories)) {
+			$category_ids = array_map('absint', $product_categories);
+			$placeholders = implode(',', array_fill(0, count($category_ids), '%d'));
+			
+			$prepare_values = array_merge(
+				array('category'),
+				$category_ids,
+				array('active')
+			);
+			
+			$category_calculators = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT c.id, c.name, c.description, c.formula, c.settings, c.status, c.assignment_type, c.assignment_ids, c.priority, c.hide_quantity_selector, c.created_at, c.updated_at 
+					 FROM {$calculators_table} c 
+					 INNER JOIN {$assignments_table} a ON c.id = a.calculator_id 
+					 WHERE a.assignment_type = %s 
+					 AND a.assignment_id IN ({$placeholders}) 
+					 AND c.status = %s 
+					 ORDER BY a.priority ASC, c.id ASC",
+					...$prepare_values
+				)
+			);
+			
+			if (!empty($category_calculators)) {
+				return $category_calculators;
+			}
+		}
+		
+		// Fall back to global calculators
+		return $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT c.id, c.name, c.description, c.formula, c.settings, c.status, c.assignment_type, c.assignment_ids, c.priority, c.hide_quantity_selector, c.created_at, c.updated_at 
+				 FROM {$calculators_table} c 
+				 INNER JOIN {$assignments_table} a ON c.id = a.calculator_id 
+				 WHERE a.assignment_type = %s 
+				 AND c.status = %s 
+				 ORDER BY a.priority ASC, c.id ASC",
+				'global',
+				'active'
+			)
+		);
 	}
 	
-	/**
-	 * Get product calculators using new assignment system
-	 * FREE VERSION: Disabled - returns empty
-	 */
-	private static function pwcp_get_product_calculators_new_system($product_id) {
-		// Premium feature - disabled in free version
-		return array();
-	}
-	
-	/**
-	 * Get product calculators using legacy assignment system
-	 * FREE VERSION: Only returns global calculators
-	 */
 	private static function pwcp_get_product_calculators_legacy_system($product_id) {
 		global $wpdb;
 		
 		$calculators_table = $wpdb->prefix . 'pwcp_calculators';
 		
-		// FREE VERSION: Only return global calculators
-		$results = $wpdb->get_results(
+		$all_calculators = $wpdb->get_results(
 			$wpdb->prepare(
-				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is properly escaped via prefix
 				"SELECT id, name, description, formula, settings, status, assignment_type, assignment_ids, priority, hide_quantity_selector, created_at, updated_at 
 				 FROM {$calculators_table} 
 				 WHERE status = %s 
-				 AND assignment_type = %s
 				 ORDER BY priority DESC, id ASC",
-				'active',
-				'global'
+				'active'
 			)
 		);
 		
-		return $results ? $results : array();
+		if (empty($all_calculators)) {
+			return array();
+		}
+		
+		$product_calculators = array();
+		$category_calculators = array();
+		$global_calculators = array();
+		
+		$product_categories = wp_get_post_terms($product_id, 'product_cat', array('fields' => 'ids'));
+		$product_category_ids = (!is_wp_error($product_categories) && !empty($product_categories)) ? array_map('absint', $product_categories) : array();
+		
+		foreach ($all_calculators as $calculator) {
+			switch ($calculator->assignment_type) {
+				case 'product':
+					$assignment_ids = array();
+					if (!empty($calculator->assignment_ids)) {
+						$decoded = json_decode($calculator->assignment_ids, true);
+						if (is_array($decoded)) {
+							$assignment_ids = $decoded;
+						} else {
+							$assignment_ids = explode(',', $calculator->assignment_ids);
+						}
+					}
+					
+					if (in_array($product_id, array_map('absint', $assignment_ids), true)) {
+						$product_calculators[] = $calculator;
+					}
+					break;
+					
+				case 'category':
+					$assignment_ids = array();
+					if (!empty($calculator->assignment_ids)) {
+						$decoded = json_decode($calculator->assignment_ids, true);
+						if (is_array($decoded)) {
+							$assignment_ids = $decoded;
+						} else {
+							$assignment_ids = explode(',', $calculator->assignment_ids);
+						}
+					}
+					
+					if (!empty($product_category_ids) && !empty($assignment_ids)) {
+						$assignment_category_ids = array_map('absint', $assignment_ids);
+						if (array_intersect($product_category_ids, $assignment_category_ids)) {
+							$category_calculators[] = $calculator;
+						}
+					}
+					break;
+					
+				case 'global':
+				default:
+					$global_calculators[] = $calculator;
+					break;
+			}
+		}
+		
+		// Return based on priority: product > category > global
+		if (!empty($product_calculators)) {
+			return $product_calculators;
+		} elseif (!empty($category_calculators)) {
+			return $category_calculators;
+		} else {
+			return $global_calculators;
+		}
 	}
 	
 	/**
@@ -364,107 +447,84 @@ class PWCP_Database {
 			$table_name,
 			array(
 				'calculator_id' => absint($log_data['calculator_id']),
-				'user_id'       => isset($log_data['user_id']) ? absint($log_data['user_id']) : null,
-				'session_id'    => isset($log_data['session_id']) ? sanitize_text_field($log_data['session_id']) : '',
-				'input_data'    => isset($log_data['input_data']) ? wp_json_encode($log_data['input_data']) : '',
-				'result_data'   => isset($log_data['result_data']) ? wp_json_encode($log_data['result_data']) : '',
-				'product_id'    => isset($log_data['product_id']) ? absint($log_data['product_id']) : null,
-				'ip_address'    => isset($log_data['ip_address']) ? sanitize_text_field($log_data['ip_address']) : '',
-				'user_agent'    => isset($log_data['user_agent']) ? sanitize_text_field($log_data['user_agent']) : '',
-				'created_at'    => current_time('mysql'),
+				'product_id' => isset($log_data['product_id']) ? absint($log_data['product_id']) : null,
+				'user_id' => get_current_user_id() ?: null,
+				'session_id' => isset($log_data['session_id']) ? sanitize_text_field($log_data['session_id']) : '',
+				'field_values' => wp_json_encode($log_data['field_values'] ?? array()),
+				'calculated_price' => floatval($log_data['calculated_price'] ?? 0),
+				'base_price' => isset($log_data['base_price']) ? floatval($log_data['base_price']) : 0,
+				'user_ip' => self::pwcp_get_user_ip(),
+				'user_agent' => isset($_SERVER['HTTP_USER_AGENT']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'])) : '',
+				'created_at' => current_time('mysql')
 			),
-			array('%d', '%d', '%s', '%s', '%s', '%d', '%s', '%s', '%s')
+			array('%d', '%d', '%d', '%s', '%s', '%f', '%f', '%s', '%s', '%s')
 		);
 		
-		return $result !== false;
+		return $result ? $wpdb->insert_id : false;
+	}
+	
+	private static function pwcp_get_user_ip() {
+		$ip = '';
+		
+		if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
+			$ip = wp_unslash($_SERVER['HTTP_CLIENT_IP']);
+		} elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+			$parts = explode(',', wp_unslash($_SERVER['HTTP_X_FORWARDED_FOR']));
+			$ip = trim($parts[0]);
+		} elseif (!empty($_SERVER['REMOTE_ADDR'])) {
+			$ip = wp_unslash($_SERVER['REMOTE_ADDR']);
+		}
+		
+		$ip = trim($ip);
+		
+		return filter_var($ip, FILTER_VALIDATE_IP) ? $ip : '';
 	}
 	
 	/**
-	 * Get calculation logs
+	 * Clean up old calculation logs
 	 */
-	public static function pwcp_get_calculation_logs($args = array()) {
+	public static function pwcp_cleanup_old_logs($days_old = 30) {
 		global $wpdb;
 		
-		$defaults = array(
-			'calculator_id' => 0,
-			'user_id'       => 0,
-			'product_id'    => 0,
-			'limit'         => 50,
-			'offset'        => 0,
-			'orderby'       => 'created_at',
-			'order'         => 'DESC',
-		);
-		
-		$args = wp_parse_args($args, $defaults);
+		$days_old = absint($days_old);
+		if ($days_old < 1) {
+			$days_old = 30;
+		}
 		
 		$table_name = $wpdb->prefix . 'pwcp_calculation_logs';
 		
-		$where = array('1=1');
-		$prepare_values = array();
-		
-		if ($args['calculator_id']) {
-			$where[] = 'calculator_id = %d';
-			$prepare_values[] = absint($args['calculator_id']);
-		}
-		
-		if ($args['user_id']) {
-			$where[] = 'user_id = %d';
-			$prepare_values[] = absint($args['user_id']);
-		}
-		
-		if ($args['product_id']) {
-			$where[] = 'product_id = %d';
-			$prepare_values[] = absint($args['product_id']);
-		}
-		
-		$where_clause = implode(' AND ', $where);
-		
-		$orderby = in_array($args['orderby'], array('id', 'calculator_id', 'created_at'), true) ? $args['orderby'] : 'created_at';
-		$order = in_array(strtoupper($args['order']), array('ASC', 'DESC'), true) ? strtoupper($args['order']) : 'DESC';
-		
-		$safe_table = esc_sql( $table_name );
-		$prepare_values[] = absint($args['limit']);
-		$prepare_values[] = absint($args['offset']);
-		
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from $wpdb->prefix, orderby/order from whitelist
-		$base_query = "SELECT * FROM `{$safe_table}` WHERE {$where_clause} ORDER BY {$orderby} {$order} LIMIT %d OFFSET %d";
-		
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Query is dynamically built with whitelisted columns and prepare() placeholders
-		$results = $wpdb->get_results( $wpdb->prepare( $base_query, $prepare_values ) );
-		
-		return $results ? $results : array();
+		$wpdb->query(
+			$wpdb->prepare(
+				"DELETE FROM {$table_name} WHERE created_at < DATE_SUB(NOW(), INTERVAL %d DAY)",
+				$days_old
+			)
+		);
 	}
 	
 	/**
-	 * Delete calculation logs
+	 * Drop all plugin tables
 	 */
-	public static function pwcp_delete_calculation_logs($calculator_id = 0) {
+	public static function pwcp_drop_tables() {
 		global $wpdb;
 		
-		$table_name = $wpdb->prefix . 'pwcp_calculation_logs';
+		$tables = array(
+			$wpdb->prefix . 'pwcp_calculation_logs',
+			$wpdb->prefix . 'pwcp_calculator_assignments',
+			$wpdb->prefix . 'pwcp_calculator_fields',
+			$wpdb->prefix . 'pwcp_calculators'
+		);
 		
-		if ($calculator_id) {
-			return $wpdb->delete(
-				$table_name,
-				array('calculator_id' => absint($calculator_id)),
-				array('%d')
-			);
+		foreach ($tables as $table) {
+			if (!self::pwcp_is_allowed_table($table)) {
+				continue;
+			}
+			
+			$safe_table = esc_sql($table);
+			$wpdb->query("DROP TABLE IF EXISTS `{$safe_table}`");
 		}
 		
-		$safe_table = esc_sql( $table_name );
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from $wpdb->prefix, DDL statement
-		return $wpdb->query( "TRUNCATE TABLE `{$safe_table}`" );
-	}
-	
-	/**
-	 * Maybe update database
-	 */
-	public static function pwcp_maybe_update_database() {
-		$current_version = get_option('pwcp_db_version', '0.0.0');
-		
-		if (version_compare($current_version, self::PWCP_DB_VERSION, '<')) {
-			self::pwcp_create_tables();
-		}
+		delete_option('pwcp_db_version');
+		delete_option('pwcp_enable_calculation_logging');
 	}
 	
 	/**
@@ -476,108 +536,330 @@ class PWCP_Database {
 	}
 	
 	/**
-	 * Drop all plugin tables
+	 * Update database if needed
 	 */
-	public static function pwcp_drop_tables() {
+	public static function pwcp_maybe_update_database() {
+		if (self::pwcp_needs_database_update()) {
+			self::pwcp_create_tables();
+			self::pwcp_migrate_database();
+		}
+	}
+	
+	/**
+	 * Handle database migrations
+	 */
+	public static function pwcp_migrate_database() {
 		global $wpdb;
 		
-		$tables = array(
-			$wpdb->prefix . 'pwcp_calculators',
-			$wpdb->prefix . 'pwcp_calculator_fields',
-			$wpdb->prefix . 'pwcp_calculation_logs',
-			$wpdb->prefix . 'pwcp_calculator_assignments',
-		);
+		$fields_table = $wpdb->prefix . 'pwcp_calculator_fields';
+		$calculators_table = $wpdb->prefix . 'pwcp_calculators';
 		
-		foreach ($tables as $table) {
-			$safe_table = esc_sql( $table );
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from $wpdb->prefix, DDL statement
-			$wpdb->query( "DROP TABLE IF EXISTS `{$safe_table}`" );
+		if (!self::pwcp_is_allowed_table($fields_table) || !self::pwcp_is_allowed_table($calculators_table)) {
+			return;
 		}
 		
-		delete_option('pwcp_db_version');
+		$table_exists = $wpdb->get_var(
+			$wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($fields_table))
+		);
+		
+		if ($table_exists) {
+			if (!function_exists('dbDelta')) {
+				require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+			}
+			
+			$charset_collate = $wpdb->get_charset_collate();
+			
+			$sql = "CREATE TABLE {$fields_table} (
+				id bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+				calculator_id bigint(20) UNSIGNED NOT NULL,
+				field_key varchar(100) NOT NULL,
+				field_label varchar(255) NOT NULL,
+				field_type varchar(50) NOT NULL,
+				field_options text,
+				field_validation text,
+				field_default varchar(255),
+				field_required tinyint(1) DEFAULT 0,
+				field_order int(11) DEFAULT 0,
+				created_at datetime DEFAULT CURRENT_TIMESTAMP,
+				updated_at datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+				PRIMARY KEY (id),
+				KEY calculator_id (calculator_id),
+				KEY field_type (field_type),
+				KEY field_order (field_order),
+				KEY field_required (field_required),
+				UNIQUE KEY unique_calculator_field (calculator_id, field_key)
+			) {$charset_collate};";
+			
+			dbDelta($sql);
+		}
+		
+		self::pwcp_migrate_add_quantity_selector_option();
+		
+		update_option('pwcp_db_version', self::PWCP_DB_VERSION);
 	}
 	
-	/**
-	 * Clean up orphaned records
-	 */
-	public static function pwcp_cleanup_database() {
-		global $wpdb;
-		
-		$fields_table = $wpdb->prefix . 'pwcp_calculator_fields';
-		$calculators_table = $wpdb->prefix . 'pwcp_calculators';
-		$logs_table = $wpdb->prefix . 'pwcp_calculation_logs';
-		$assignments_table = $wpdb->prefix . 'pwcp_calculator_assignments';
-		
-		$safe_fields = esc_sql( $fields_table );
-		$safe_calcs = esc_sql( $calculators_table );
-		$safe_logs = esc_sql( $logs_table );
-		$safe_assigns = esc_sql( $assignments_table );
-		
-		// Delete orphaned calculator fields
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names from $wpdb->prefix
-		$wpdb->query(
-			$wpdb->prepare(
-				"DELETE f FROM `{$safe_fields}` f 
-				 LEFT JOIN `{$safe_calcs}` c ON f.calculator_id = c.id 
-				 WHERE c.id IS NULL AND 1=%d",
-				1
-			)
-		);
-		
-		// Delete orphaned calculation logs
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names from $wpdb->prefix
-		$wpdb->query(
-			$wpdb->prepare(
-				"DELETE l FROM `{$safe_logs}` l 
-				 LEFT JOIN `{$safe_calcs}` c ON l.calculator_id = c.id 
-				 WHERE c.id IS NULL AND 1=%d",
-				1
-			)
-		);
-		
-		// Delete orphaned assignments
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names from $wpdb->prefix
-		$wpdb->query(
-			$wpdb->prepare(
-				"DELETE a FROM `{$safe_assigns}` a 
-				 LEFT JOIN `{$safe_calcs}` c ON a.calculator_id = c.id 
-				 WHERE c.id IS NULL AND 1=%d",
-				1
-			)
-		);
-		
-		return true;
-	}
-	
-	/**
-	 * Get database statistics
-	 */
-	public static function pwcp_get_database_stats() {
+	public static function pwcp_migrate_add_quantity_selector_option() {
 		global $wpdb;
 		
 		$calculators_table = $wpdb->prefix . 'pwcp_calculators';
-		$fields_table = $wpdb->prefix . 'pwcp_calculator_fields';
-		$logs_table = $wpdb->prefix . 'pwcp_calculation_logs';
-		$assignments_table = $wpdb->prefix . 'pwcp_calculator_assignments';
 		
-		$safe_calcs = esc_sql( $calculators_table );
-		$safe_fields = esc_sql( $fields_table );
-		$safe_logs = esc_sql( $logs_table );
-		$safe_assigns = esc_sql( $assignments_table );
+		if (!self::pwcp_is_allowed_table($calculators_table)) {
+			return;
+		}
 		
-		$stats = array(
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from $wpdb->prefix
-			'calculators' => $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$safe_calcs}` WHERE 1=%d", 1 ) ),
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from $wpdb->prefix
-			'fields' => $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$safe_fields}` WHERE 1=%d", 1 ) ),
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from $wpdb->prefix
-			'logs' => $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$safe_logs}` WHERE 1=%d", 1 ) ),
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from $wpdb->prefix
-			'assignments' => $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$safe_assigns}` WHERE 1=%d", 1 ) ),
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from $wpdb->prefix
-			'active_calculators' => $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$safe_calcs}` WHERE status = %s", 'active' ) ),
+		$table_exists = $wpdb->get_var(
+			$wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($calculators_table))
 		);
 		
-		return $stats;
+		if (!$table_exists) {
+			return;
+		}
+		
+		if (!function_exists('dbDelta')) {
+			require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+		}
+		
+		$charset_collate = $wpdb->get_charset_collate();
+		
+		$sql = "CREATE TABLE {$calculators_table} (
+			id bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+			name varchar(255) NOT NULL,
+			description text,
+			formula text NOT NULL,
+			settings text,
+			status varchar(20) DEFAULT 'active',
+			assignment_type varchar(20) DEFAULT 'global',
+			assignment_ids text,
+			priority int(11) DEFAULT 1,
+			hide_quantity_selector tinyint(1) DEFAULT 0,
+			created_at datetime DEFAULT CURRENT_TIMESTAMP,
+			updated_at datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+			PRIMARY KEY (id),
+			KEY status (status),
+			KEY assignment_type (assignment_type),
+			KEY priority (priority)
+		) {$charset_collate};";
+		
+		dbDelta($sql);
+	}
+	
+	/**
+	 * Get all calculators
+	 */
+	public static function pwcp_get_all_calculators($args = array()) {
+		global $wpdb;
+		
+		$defaults = array(
+			'status' => 'active',
+			'orderby' => 'priority',
+			'order' => 'ASC',
+			'limit' => 0,
+			'offset' => 0
+		);
+		
+		$args = wp_parse_args($args, $defaults);
+		
+		$table_name = $wpdb->prefix . 'pwcp_calculators';
+		
+		$where_conditions = array();
+		$prepare_values = array();
+		
+		if (!empty($args['status'])) {
+			$where_conditions[] = 'status = %s';
+			$prepare_values[] = $args['status'];
+		}
+		
+		$where_clause = '';
+		if (!empty($where_conditions)) {
+			$where_clause = 'WHERE ' . implode(' AND ', $where_conditions);
+		}
+		
+		$allowed_orderby = array('id', 'name', 'priority', 'created_at', 'updated_at');
+		$orderby = in_array($args['orderby'], $allowed_orderby, true) ? $args['orderby'] : 'priority';
+		$order = strtoupper($args['order']) === 'DESC' ? 'DESC' : 'ASC';
+		$order_clause = "ORDER BY {$orderby} {$order}";
+		
+		$limit_clause = '';
+		if ($args['limit'] > 0) {
+			$limit_clause = $wpdb->prepare('LIMIT %d', $args['limit']);
+			if ($args['offset'] > 0) {
+				$limit_clause = $wpdb->prepare('LIMIT %d, %d', $args['offset'], $args['limit']);
+			}
+		}
+		
+		$query = "SELECT id, name, description, formula, settings, status, assignment_type, assignment_ids, priority, hide_quantity_selector, created_at, updated_at 
+				  FROM {$table_name} 
+				  {$where_clause} 
+				  {$order_clause} 
+				  {$limit_clause}";
+		
+		if (!empty($prepare_values)) {
+			return $wpdb->get_results($wpdb->prepare($query, ...$prepare_values));
+		}
+		
+		return $wpdb->get_results($query);
+	}
+	
+	/**
+	 * Get calculator count
+	 */
+	public static function pwcp_get_calculator_count($status = 'active') {
+		global $wpdb;
+		
+		$table_name = $wpdb->prefix . 'pwcp_calculators';
+		
+		if ($status) {
+			return (int) $wpdb->get_var(
+				$wpdb->prepare(
+					"SELECT COUNT(id) FROM {$table_name} WHERE status = %s",
+					$status
+				)
+			);
+		}
+		
+		return (int) $wpdb->get_var("SELECT COUNT(id) FROM {$table_name}");
+	}
+	
+	/**
+	 * Delete calculator and related data
+	 */
+	public static function pwcp_delete_calculator($calculator_id) {
+		global $wpdb;
+		
+		$calculator_id = absint($calculator_id);
+		if (!$calculator_id) {
+			return false;
+		}
+		
+		$wpdb->query('START TRANSACTION');
+		
+		try {
+			$calculators_table = $wpdb->prefix . 'pwcp_calculators';
+			$fields_table = $wpdb->prefix . 'pwcp_calculator_fields';
+			$assignments_table = $wpdb->prefix . 'pwcp_calculator_assignments';
+			$logs_table = $wpdb->prefix . 'pwcp_calculation_logs';
+			
+			$field_delete = $wpdb->delete($fields_table, array('calculator_id' => $calculator_id), array('%d'));
+			$assignment_delete = $wpdb->delete($assignments_table, array('calculator_id' => $calculator_id), array('%d'));
+			$log_delete = $wpdb->delete($logs_table, array('calculator_id' => $calculator_id), array('%d'));
+			$calculator_delete = $wpdb->delete($calculators_table, array('id' => $calculator_id), array('%d'));
+			
+			if ($field_delete !== false && $assignment_delete !== false && 
+			    $log_delete !== false && $calculator_delete !== false && 
+			    empty($wpdb->last_error)) {
+				$wpdb->query('COMMIT');
+				return true;
+			}
+			
+			$wpdb->query('ROLLBACK');
+			return false;
+			
+		} catch (Exception $e) {
+			$wpdb->query('ROLLBACK');
+			error_log('PWCP Delete Error: ' . $e->getMessage());
+			return false;
+		}
+	}
+	
+	/**
+	 * Create calculator assignment
+	 */
+	public static function pwcp_create_calculator_assignment($calculator_id, $assignment_type, $assignment_id, $priority = 1) {
+		global $wpdb;
+		
+		$calculator_id = absint($calculator_id);
+		$assignment_id = absint($assignment_id);
+		$priority = absint($priority);
+		
+		if (!$calculator_id || !in_array($assignment_type, array('product', 'category', 'global'), true)) {
+			return false;
+		}
+		
+		$assignments_table = $wpdb->prefix . 'pwcp_calculator_assignments';
+		
+		$existing = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT id FROM {$assignments_table} WHERE calculator_id = %d AND assignment_type = %s AND assignment_id = %d",
+				$calculator_id,
+				$assignment_type,
+				$assignment_id
+			)
+		);
+		
+		if ($existing) {
+			return $wpdb->update(
+				$assignments_table,
+				array('priority' => $priority),
+				array(
+					'calculator_id' => $calculator_id,
+					'assignment_type' => $assignment_type,
+					'assignment_id' => $assignment_id
+				),
+				array('%d'),
+				array('%d', '%s', '%d')
+			) !== false;
+		}
+		
+		return $wpdb->insert(
+			$assignments_table,
+			array(
+				'calculator_id' => $calculator_id,
+				'assignment_type' => $assignment_type,
+				'assignment_id' => $assignment_id,
+				'priority' => $priority,
+				'created_at' => current_time('mysql')
+			),
+			array('%d', '%s', '%d', '%d', '%s')
+		) !== false;
+	}
+	
+	/**
+	 * Remove calculator assignment
+	 */
+	public static function pwcp_remove_calculator_assignment($calculator_id, $assignment_type, $assignment_id) {
+		global $wpdb;
+		
+		$calculator_id = absint($calculator_id);
+		$assignment_id = absint($assignment_id);
+		
+		if (!$calculator_id || !in_array($assignment_type, array('product', 'category', 'global'), true)) {
+			return false;
+		}
+		
+		$assignments_table = $wpdb->prefix . 'pwcp_calculator_assignments';
+		
+		return $wpdb->delete(
+			$assignments_table,
+			array(
+				'calculator_id' => $calculator_id,
+				'assignment_type' => $assignment_type,
+				'assignment_id' => $assignment_id
+			),
+			array('%d', '%s', '%d')
+		) !== false;
+	}
+	
+	/**
+	 * Get calculator assignments
+	 */
+	public static function pwcp_get_calculator_assignments($calculator_id) {
+		global $wpdb;
+		
+		$calculator_id = absint($calculator_id);
+		if (!$calculator_id) {
+			return array();
+		}
+		
+		$assignments_table = $wpdb->prefix . 'pwcp_calculator_assignments';
+		
+		return $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT id, calculator_id, assignment_type, assignment_id, priority, created_at 
+				 FROM {$assignments_table} 
+				 WHERE calculator_id = %d 
+				 ORDER BY assignment_type, priority ASC",
+				$calculator_id
+			)
+		);
 	}
 }

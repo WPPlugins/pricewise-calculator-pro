@@ -398,8 +398,7 @@ class PWCP_Admin_Calculator_List extends PWCP_Base_Ajax_Handler {
             $table = $wpdb->prefix . 'pwcp_calculators';
             
             // Get total count
-            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from $wpdb->prefix
-            $total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM `" . esc_sql( $table ) . "` WHERE 1=%d", 1 ) );
+            $total = (int) $wpdb->get_var("SELECT COUNT(id) FROM `{$table}`");
             
             // Get active count
             $active = (int) $wpdb->get_var(
@@ -445,15 +444,13 @@ class PWCP_Admin_Calculator_List extends PWCP_Base_Ajax_Handler {
         
         $fields = $this->manager->pwcp_get_calculator_fields($calculator->id);
         $fields_count = is_array($fields) ? count($fields) : 0;
-        $assignment_label = $this->pwcp_get_assignment_label(isset($calculator->assignment_type) ? $calculator->assignment_type : 'global');
-        $status = isset($calculator->status) ? $calculator->status : 'inactive';
-        $status_class = 'active' === $status ? 'pwcp-status-active' : 'pwcp-status-inactive';
-        $status_text = 'active' === $status ? esc_html__('Active', 'pricewise-calculator-pro') : esc_html__('Inactive', 'pricewise-calculator-pro');
-        $created_at = isset($calculator->created_at) ? $calculator->created_at : current_time('mysql');
-        $created_date = mysql2date(get_option('date_format'), (string) $created_at);
+        $assignment_label = $this->pwcp_get_assignment_label($calculator->assignment_type);
+        $status_class = 'active' === $calculator->status ? 'pwcp-status-active' : 'pwcp-status-inactive';
+        $status_text = 'active' === $calculator->status ? esc_html__('Active', 'pricewise-calculator-pro') : esc_html__('Inactive', 'pricewise-calculator-pro');
+        $created_date = mysql2date(get_option('date_format'), (string) $calculator->created_at);
         
         // Check if calculator is recent (within 24 hours)
-        $created_timestamp = strtotime((string) $created_at);
+        $created_timestamp = strtotime((string) $calculator->created_at);
         $is_recent = $created_timestamp >= strtotime('-24 hours');
         
         // Multibyte safe name conversion for data attribute
@@ -522,14 +519,13 @@ class PWCP_Admin_Calculator_List extends PWCP_Base_Ajax_Handler {
                         </div>
                         <div class="pwcp-meta-inline">
                             <span class="pwcp-meta-inline-label"><?php esc_html_e('Priority:', 'pricewise-calculator-pro'); ?></span>
-                            <span class="pwcp-meta-inline-value"><?php echo esc_html((string) absint(isset($calculator->priority) ? $calculator->priority : 1)); ?></span>
+                            <span class="pwcp-meta-inline-value"><?php echo esc_html((string) absint($calculator->priority)); ?></span>
                         </div>
                         <div class="pwcp-meta-inline">
                             <span class="pwcp-meta-inline-label"></span>
                             <span class="pwcp-meta-inline-value">
                                 <?php 
                                 printf( 
-                                  /* translators: %s: date when the calculator was created */
                                     esc_html__('Created %s', 'pricewise-calculator-pro'), 
                                     esc_html($created_date) 
                                 ); 
@@ -601,7 +597,6 @@ class PWCP_Admin_Calculator_List extends PWCP_Base_Ajax_Handler {
                     <span class="pwcp-created-date">
                         <?php 
                         printf( 
-                               /* translators: %s: date when the calculator was created */
                             esc_html__('Created %s', 'pricewise-calculator-pro'), 
                             esc_html($created_date) 
                         ); 
@@ -746,6 +741,11 @@ class PWCP_Admin_Calculator_List extends PWCP_Base_Ajax_Handler {
                 $this->manager->pwcp_bulk_delete_calculators($calculator_ids);
                 $this->pwcp_bust_counts_cache();
                 $this->pwcp_redirect_with_message('bulk_delete');
+                break;
+            case 'activate':
+                $this->manager->pwcp_bulk_update_status($calculator_ids, 'active');
+                $this->pwcp_bust_counts_cache();
+                $this->pwcp_redirect_with_message('bulk_activate');
                 break;
             case 'deactivate':
                 $this->manager->pwcp_bulk_update_status($calculator_ids, 'inactive');
