@@ -3,7 +3,7 @@ Contributors: devtonicstudios, hamzaafridi05
 Tags: measurement price calculator, price calculator, cost calculator, price by formula, woocommerce
 Requires at least: 5.8
 Tested up to: 7.0
-Stable tag: 2.0.0
+Stable tag: 2.0.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -164,6 +164,9 @@ Two things to check: the calculator needs at least one field added, and the WooC
 
 == Changelog ==
 
+= 2.0.1 - 2026-06-19 =
+* Tested and confirmed compatible with WordPress 7.0.
+
 = 2.0.0 - 2026-06-08 =
 * Rebuilt on a new engine shared with the premium version.
 * New: formula functions `round`, `ceil`, `floor`, `min`, `max`, `abs`, and `if`. For example, `max(area * 50, 30)` charges by area but never less than 30.
@@ -178,6 +181,9 @@ Two things to check: the calculator needs at least one field added, and the WooC
 * Initial release: number-field price calculators with a live price and WooCommerce cart integration.
 
 == Upgrade Notice ==
+
+= 2.0.1 =
+Compatibility update: tested with WordPress 7.0.
 
 = 2.0.0 =
 Rebuilt engine with formula functions (round, min, max, if), server-checked pricing, full currency formatting, and an any-language Text & Labels tab. Your existing calculators and settings are kept.
