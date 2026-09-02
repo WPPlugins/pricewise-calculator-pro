@@ -182,7 +182,7 @@ class PWCP_Admin_Import_Export {
                                             <div class="pwcp-field-group">
                                                 <input type="file" name="import_file" accept=".json" required class="pwcp-file-input">
                                                 <div class="pwcp-field-hint pwcp-field-hint-spaced">
-                                                    <?php esc_html_e('Select a JSON file exported from PriceWise Calculator Pro.', 'pricewise-calculator-pro'); ?>
+                                                    <?php esc_html_e('Select a JSON file exported from PriceWise.', 'pricewise-calculator-pro'); ?>
                                                 </div>
                                             </div>
                                         </td>
@@ -1041,7 +1041,7 @@ if (is_array($field_options_raw)) {
      * @since 1.0.0
      */
     public function pwcp_enqueue_assets($hook) {
-        if ($hook !== 'calculator-pro_page_pwcp-import-export') {
+        if ('pwcp-import-export' !== pwcp_current_admin_page()) {
             return;
         }
         

@@ -3,16 +3,16 @@
  * Plugin Name: PriceWise - Measurement Price Calculator & Price by Formula for WooCommerce
  * Plugin URI: https://devtonicstudios.com
  * Description: WooCommerce price calculator. Customers type a size or quantity and your formula sets the price live, re-checked on the server, into the cart. Premium adds measurement, more field types, and PDF quotes.
- * Version: 2.0.1
+ * Version: 2.0.2
  * Author: Devtonic Studios
  * Author URI: https://devtonicstudios.com
  * Text Domain: pricewise-calculator-pro
  * Domain Path: /languages
  * Requires at least: 5.8
- * Tested up to: 7.0
+ * Tested up to: 7.1
  * Requires PHP: 7.4
  * WC requires at least: 5.0
- * WC tested up to: 10.2.2
+ * WC tested up to: 11.0.1
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Network: false
@@ -25,9 +25,30 @@ if (!defined('ABSPATH')) {
 define('PWCP_PLUGIN_FILE', __FILE__);
 define('PWCP_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('PWCP_PLUGIN_URL', plugin_dir_url(__FILE__));
-define('PWCP_PLUGIN_VERSION', '2.0.1');
+define('PWCP_PLUGIN_VERSION', '2.0.2');
 define('PWCP_TEXT_DOMAIN', 'pricewise-calculator-pro');
 define('PWCP_PLUGIN_BASENAME', plugin_basename(__FILE__));
+
+/**
+ * The plugin admin page being viewed, or '' when this is not one of ours.
+ *
+ * Keyed on the page slug, not on the screen id. The screen id is built from the
+ * top level menu title, so it changes whenever that title is renamed or
+ * translated, which silently stops the admin stylesheets loading.
+ *
+ * @since 2.0.2
+ * @return string
+ */
+function pwcp_current_admin_page() {
+    if (!is_admin()) {
+        return '';
+    }
+
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read only, decides which stylesheet to load.
+    $pwcp_page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
+
+    return (strpos($pwcp_page, 'pwcp-') === 0) ? $pwcp_page : '';
+}
 define('PWCP_ASSETS_URL', PWCP_PLUGIN_URL . 'assets/');
 define('PWCP_INCLUDES_DIR', PWCP_PLUGIN_DIR . 'includes/');
 define('PWCP_ADMIN_DIR', PWCP_PLUGIN_DIR . 'admin/');
@@ -152,7 +173,7 @@ final class PriceWise_Calculator_Pro {
         if (!is_dir(PWCP_INCLUDES_DIR)) {
             add_action('admin_notices', function() {
                 echo '<div class="notice notice-error"><p>' .
-                     esc_html__('PriceWise Calculator Pro: Includes directory not found. Please reinstall the plugin.', 'pricewise-calculator-pro') .
+                     esc_html__('PriceWise: Includes directory not found. Please reinstall the plugin.', 'pricewise-calculator-pro') .
                      '</p></div>';
             });
             return;
@@ -260,7 +281,7 @@ final class PriceWise_Calculator_Pro {
 
             add_action('admin_notices', function() {
                 echo '<div class="notice notice-warning"><p>' .
-                     esc_html__('PriceWise Calculator Pro: Frontend calculator file is missing.', 'pricewise-calculator-pro') .
+                     esc_html__('PriceWise: Frontend calculator file is missing.', 'pricewise-calculator-pro') .
                      '</p></div>';
             });
         }
@@ -369,8 +390,7 @@ final class PriceWise_Calculator_Pro {
         $is_calculator_page = (
             strpos($screen->id, 'pwcp-add-calculator') !== false ||
             strpos($screen->id, 'pwcp-edit-calculator') !== false ||
-            strpos($screen->id, 'pwcp-calculators') !== false ||
-            strpos($screen->id, 'calculator-pro_page_pwcp') !== false
+            strpos($screen->id, 'pwcp-calculators') !== false
         );
 
         if ($is_calculator_page) {
@@ -461,7 +481,7 @@ final class PriceWise_Calculator_Pro {
             printf(
                 '<div class="notice notice-error"><p>%s</p></div>',
                 sprintf(
-                    esc_html__('PriceWise Calculator Pro: Required file %s is missing. Please reinstall the plugin.', 'pricewise-calculator-pro'),
+                    esc_html__('PriceWise: Required file %s is missing. Please reinstall the plugin.', 'pricewise-calculator-pro'),
                     '<code>' . esc_html($filename) . '</code>'
                 )
             );
@@ -597,7 +617,7 @@ final class PriceWise_Calculator_Pro {
         if (!class_exists('WooCommerce')) {
             $class = 'notice notice-warning';
             $message = sprintf(
-                esc_html__('PriceWise Calculator Pro requires %s to be installed and active for full functionality.', 'pricewise-calculator-pro'),
+                esc_html__('PriceWise requires %s to be installed and active for full functionality.', 'pricewise-calculator-pro'),
                 '<strong>WooCommerce</strong>'
             );
 

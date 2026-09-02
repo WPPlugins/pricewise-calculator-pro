@@ -209,9 +209,9 @@ private static function pwcp_create_default_calculator() {
     }
     
     $default_calculator = array(
-        'name' => esc_html__('Default Calculator', 'pricewise-calculator-pro'),
-        'description' => esc_html__('Default calculator created during plugin activation', 'pricewise-calculator-pro'),
-        'formula' => 'quantity * size',
+        'name' => esc_html__('Example: price by area', 'pricewise-calculator-pro'),
+        'description' => esc_html__('A working example that charges 12 per square unit. Edit it or delete it.', 'pricewise-calculator-pro'),
+        'formula' => 'length * width * 12',
         'settings' => wp_json_encode(array(
             'enable_multistep' => false,
             'show_progress' => true,
@@ -241,14 +241,14 @@ private static function pwcp_create_default_calculator() {
         $default_fields = array(
             array(
                 'calculator_id' => $calculator_id,
-                'field_key' => 'quantity',
-                'field_label' => esc_html__('Quantity', 'pricewise-calculator-pro'),
+                'field_key' => 'length',
+                'field_label' => esc_html__('Length', 'pricewise-calculator-pro'),
                 'field_type' => 'number',
                 'field_options' => '',
                 'field_validation' => wp_json_encode(array(
-                    'min' => 1,
+                    'min' => 0.1,
                     'max' => 100,
-                    'step' => 1
+                    'step' => 0.1
                 )),
                 'field_default' => '1',
                 'field_required' => 1,
@@ -258,12 +258,16 @@ private static function pwcp_create_default_calculator() {
             ),
             array(
                 'calculator_id' => $calculator_id,
-                'field_key' => 'size',
-                'field_label' => esc_html__('Size', 'pricewise-calculator-pro'),
-                'field_type' => 'dropdown',
-                'field_options' => "Small|10\nMedium|20\nLarge|30",
-                'field_validation' => '',
-                'field_default' => '10',
+                'field_key' => 'width',
+                'field_label' => esc_html__('Width', 'pricewise-calculator-pro'),
+                'field_type' => 'number',
+                'field_options' => '',
+                'field_validation' => wp_json_encode(array(
+                    'min' => 0.1,
+                    'max' => 100,
+                    'step' => 0.1
+                )),
+                'field_default' => '1',
                 'field_required' => 1,
                 'field_order' => 1,
                 'created_at' => current_time('mysql'),

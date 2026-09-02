@@ -819,7 +819,7 @@ class PWCP_Admin_Calculator_List extends PWCP_Base_Ajax_Handler {
             return;
         }
 
-        if ('calculator-pro_page_pwcp-calculators' !== $screen->id) {
+        if ('pwcp-calculators' !== pwcp_current_admin_page()) {
             return;
         }
 

@@ -1394,7 +1394,7 @@ class PWCP_Admin_Settings extends PWCP_Base_Ajax_Handler {
      */
     public function pwcp_enqueue_settings_assets($hook) {
         $screen = function_exists('get_current_screen') ? get_current_screen() : null;
-        if (!$screen || $screen->id !== 'calculator-pro_page_pwcp-settings') {
+        if ('pwcp-settings' !== pwcp_current_admin_page()) {
             return;
         }
         

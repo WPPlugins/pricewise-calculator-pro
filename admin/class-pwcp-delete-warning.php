@@ -29,7 +29,7 @@ class PWCP_Delete_Warning {
         $preference = get_option('pwcp_uninstall_delete_data', 'not_set');
         
         if ($preference === 'not_set') {
-            $message = __('⚠️ IMPORTANT: You haven\'t set your data preference for PriceWise Calculator Pro.\n\nBy default, your data will be PRESERVED.\n\nTo choose what happens to your data, click "Uninstall Settings" first.', 'pricewise-calculator-pro');
+            $message = __('⚠️ IMPORTANT: You haven\'t set your data preference for PriceWise.\n\nBy default, your data will be PRESERVED.\n\nTo choose what happens to your data, click "Uninstall Settings" first.', 'pricewise-calculator-pro');
         } elseif ($preference === 'yes') {
             $message = __('⚠️ WARNING: You chose to DELETE ALL DATA.\n\nAll calculators, settings, and calculations will be permanently removed.\n\nAre you absolutely sure?', 'pricewise-calculator-pro');
         } else {

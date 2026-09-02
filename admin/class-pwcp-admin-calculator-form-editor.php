@@ -347,11 +347,11 @@ class PWCP_Admin_Calculator_Form_Editor extends PWCP_Base_Ajax_Handler {
         }
 
         $allowed_screens = array(
-            'calculator-pro_page_pwcp-add-calculator',
-            'calculator-pro_page_pwcp-edit-calculator',
+            'pwcp-add-calculator',
+            'pwcp-edit-calculator',
         );
 
-        if (!in_array($screen->id, $allowed_screens, true)) {
+        if (!in_array(pwcp_current_admin_page(), $allowed_screens, true)) {
             return;
         }
 

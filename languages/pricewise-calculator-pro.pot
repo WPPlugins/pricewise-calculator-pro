@@ -14,11 +14,6 @@ msgstr ""
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: pricewise-calculator-pro\n"
 
-#. Plugin Name of the plugin
-#: pricewise-calculator-pro.php
-msgid "PriceWise Calculator Pro"
-msgstr ""
-
 #. Plugin URI of the plugin
 #. Author URI of the plugin
 #: pricewise-calculator-pro.php
@@ -659,7 +654,7 @@ msgid "Advanced pricing calculators for WooCommerce products with custom fields,
 msgstr ""
 
 #: admin/class-pwcp-admin-dashboard.php:155
-msgid "Welcome to PriceWise Calculator Pro!"
+msgid "Welcome to PriceWise!"
 msgstr ""
 
 #: admin/class-pwcp-admin-dashboard.php:156
@@ -969,7 +964,7 @@ msgid "Import File"
 msgstr ""
 
 #: admin/class-pwcp-admin-import-export.php:185
-msgid "Select a JSON file exported from PriceWise Calculator Pro."
+msgid "Select a JSON file exported from PriceWise."
 msgstr ""
 
 #: admin/class-pwcp-admin-import-export.php:192
@@ -1104,7 +1099,7 @@ msgstr ""
 #: admin/class-pwcp-admin-menus.php:34
 #: admin/class-pwcp-admin-menus.php:35
 #: admin/class-pwcp-admin-menus.php:288
-msgid "Calculator Pro"
+msgid "PriceWise"
 msgstr ""
 
 #: admin/class-pwcp-admin-menus.php:46
@@ -1152,10 +1147,6 @@ msgstr ""
 msgid "License Activation Required"
 msgstr ""
 
-#: admin/class-pwcp-admin-menus.php:178
-msgid "PriceWise Calculator Pro requires license activation. Please activate your license to enable all features."
-msgstr ""
-
 #: admin/class-pwcp-admin-menus.php:183
 #: admin/class-pwcp-admin-menus.php:299
 #: includes/class-pwcp-auth-handler.php:222
@@ -1170,7 +1161,7 @@ msgid "🔒 License"
 msgstr ""
 
 #: admin/class-pwcp-admin-menus.php:291
-msgid "Calculator Pro Dashboard"
+msgid "PriceWise Dashboard"
 msgstr ""
 
 #: admin/class-pwcp-admin-menus.php:419
@@ -1992,7 +1983,7 @@ msgstr ""
 #: admin/class-pwcp-admin.php:195
 #: pricewise-calculator-pro.php:720
 #, php-format
-msgid "PriceWise Calculator Pro requires %s to be installed and active for full functionality."
+msgid "PriceWise requires %s to be installed and active for full functionality."
 msgstr ""
 
 #: admin/class-pwcp-calculator-form-templates.php:42
@@ -3110,7 +3101,7 @@ msgid "Manage Product Categories"
 msgstr ""
 
 #: admin/class-pwcp-delete-warning.php:32
-msgid "⚠️ IMPORTANT: You haven't set your data preference for PriceWise Calculator Pro.\\n\\nBy default, your data will be PRESERVED.\\n\\nTo choose what happens to your data, click \"Uninstall Settings\" first."
+msgid "⚠️ IMPORTANT: You haven't set your data preference for PriceWise.\\n\\nBy default, your data will be PRESERVED.\\n\\nTo choose what happens to your data, click \"Uninstall Settings\" first."
 msgstr ""
 
 #: admin/class-pwcp-delete-warning.php:34
@@ -3453,7 +3444,7 @@ msgstr ""
 #: admin/class-pwcp-uninstall-notices.php:84
 #: includes/class-pwcp-auth-handler.php:394
 #: includes/class-pwcp-license-manager.php:435
-msgid "PriceWise Calculator Pro:"
+msgid "PriceWise:"
 msgstr ""
 
 #: admin/class-pwcp-uninstall-notices.php:85
@@ -3636,11 +3627,11 @@ msgid "Step %current% of %total%"
 msgstr ""
 
 #: includes/class-pwcp-activator.php:212
-msgid "Default Calculator"
+msgid "Example: price by area"
 msgstr ""
 
 #: includes/class-pwcp-activator.php:213
-msgid "Default calculator created during plugin activation"
+msgid "A working example that charges 12 per square unit. Edit it or delete it."
 msgstr ""
 
 #: includes/class-pwcp-ajax-handler.php:126
@@ -3950,10 +3941,6 @@ msgstr ""
 msgid "If your license has been reactivated, click the button above to refresh the status."
 msgstr ""
 
-#: includes/class-pwcp-license-manager.php:118
-msgid "Please activate your license to use PriceWise Calculator Pro on this website."
-msgstr ""
-
 #: includes/class-pwcp-license-manager.php:126
 msgid "Enter Your License Key"
 msgstr ""
@@ -4089,23 +4076,23 @@ msgstr ""
 #. translators: %1$s: Required PHP version, %2$s: Current PHP version
 #: includes/class-pwcp-system-checker.php:35
 #, php-format
-msgid "PriceWise Calculator Pro requires PHP version %1$s or higher. You are running version %2$s."
+msgid "PriceWise requires PHP version %1$s or higher. You are running version %2$s."
 msgstr ""
 
 #. translators: %1$s: Required WordPress version, %2$s: Current WordPress version
 #: includes/class-pwcp-system-checker.php:44
 #, php-format
-msgid "PriceWise Calculator Pro requires WordPress version %1$s or higher. You are running version %2$s."
+msgid "PriceWise requires WordPress version %1$s or higher. You are running version %2$s."
 msgstr ""
 
 #. translators: %s: List of missing PHP extensions
 #: includes/class-pwcp-system-checker.php:54
 #, php-format
-msgid "PriceWise Calculator Pro requires the following PHP extensions: %s"
+msgid "PriceWise requires the following PHP extensions: %s"
 msgstr ""
 
 #: includes/class-pwcp-system-checker.php:122
-msgid "PriceWise Calculator Pro - System Requirements Not Met"
+msgid "PriceWise - System Requirements Not Met"
 msgstr ""
 
 #: includes/class-pwcp-system-checker.php:171
@@ -4488,11 +4475,11 @@ msgid "Live price messages"
 msgstr ""
 
 #: pricewise-calculator-pro.php:169
-msgid "PriceWise Calculator Pro: Includes directory not found. Please reinstall the plugin."
+msgid "PriceWise: Includes directory not found. Please reinstall the plugin."
 msgstr ""
 
 #: pricewise-calculator-pro.php:300
-msgid "PriceWise Calculator Pro: Frontend calculator file is missing."
+msgid "PriceWise: Frontend calculator file is missing."
 msgstr ""
 
 #: pricewise-calculator-pro.php:511
@@ -4517,7 +4504,7 @@ msgstr ""
 
 #: pricewise-calculator-pro.php:584
 #, php-format
-msgid "PriceWise Calculator Pro: Required file %s is missing. Please reinstall the plugin."
+msgid "PriceWise: Required file %s is missing. Please reinstall the plugin."
 msgstr ""
 
 #: pricewise-calculator-pro.php:796

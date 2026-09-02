@@ -192,7 +192,7 @@ class PWCP_Admin extends PWCP_Base_Ajax_Handler {
             '<div class="notice notice-warning"><p>%s</p></div>',
             wp_kses_post(
                 sprintf(
-                    __('PriceWise Calculator Pro requires %s to be installed and active for full functionality.', 'pricewise-calculator-pro'),
+                    __('PriceWise requires %s to be installed and active for full functionality.', 'pricewise-calculator-pro'),
                     '<strong>WooCommerce</strong>'
                 )
             )

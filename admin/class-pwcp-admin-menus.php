@@ -25,8 +25,8 @@ class PWCP_Admin_Menus {
         }
 
         $main_menu = add_menu_page(
-            esc_html__('Calculator Pro', 'pricewise-calculator-pro'),
-            esc_html__('Calculator Pro', 'pricewise-calculator-pro'),
+            esc_html__('PriceWise', 'pricewise-calculator-pro'),
+            esc_html__('PriceWise', 'pricewise-calculator-pro'),
             'manage_pwcp_calculators',
             'pwcp-dashboard',
             array($this, 'pwcp_render_dashboard_page'),
@@ -154,10 +154,10 @@ class PWCP_Admin_Menus {
 
         $wp_admin_bar->add_node(array(
             'id'    => 'pwcp-menu',
-            'title' => esc_html__('Calculator Pro', 'pricewise-calculator-pro'),
+            'title' => esc_html__('PriceWise', 'pricewise-calculator-pro'),
             'href'  => admin_url('admin.php?page=pwcp-dashboard'),
             'meta'  => array(
-                'title' => esc_html__('Calculator Pro Dashboard', 'pricewise-calculator-pro'),
+                'title' => esc_html__('PriceWise Dashboard', 'pricewise-calculator-pro'),
             ),
         ));
 

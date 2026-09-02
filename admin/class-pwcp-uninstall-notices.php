@@ -81,7 +81,7 @@ class PWCP_Uninstall_Notices {
         ?>
         <div class="notice notice-info is-dismissible pwcp-uninstall-notice">
             <p>
-                <strong><?php esc_html_e('PriceWise Calculator Pro:', 'pricewise-calculator-pro'); ?></strong>
+                <strong><?php esc_html_e('PriceWise:', 'pricewise-calculator-pro'); ?></strong>
                 <?php esc_html_e('Before uninstalling, please set your data preference.', 'pricewise-calculator-pro'); ?>
                 <a href="<?php echo esc_url(admin_url('admin.php?page=pwcp-uninstall-settings')); ?>" class="button button-primary pwcp-notice-primary-btn">
                     <?php esc_html_e('Set Uninstall Preference', 'pricewise-calculator-pro'); ?>

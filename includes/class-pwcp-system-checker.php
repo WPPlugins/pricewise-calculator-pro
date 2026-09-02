@@ -32,7 +32,7 @@ class PWCP_System_Checker {
         if (!self::pwcp_check_php_version()) {
             $errors[] = sprintf(
                 /* translators: %1$s: Required PHP version, %2$s: Current PHP version */
-                __('PriceWise Calculator Pro requires PHP version %1$s or higher. You are running version %2$s.', 'pricewise-calculator-pro'),
+                __('PriceWise requires PHP version %1$s or higher. You are running version %2$s.', 'pricewise-calculator-pro'),
                 esc_html(PWCP_MIN_PHP_VERSION),
                 esc_html(PHP_VERSION)
             );
@@ -41,7 +41,7 @@ class PWCP_System_Checker {
         if (!self::pwcp_check_wp_version()) {
             $errors[] = sprintf(
                 /* translators: %1$s: Required WordPress version, %2$s: Current WordPress version */
-                __('PriceWise Calculator Pro requires WordPress version %1$s or higher. You are running version %2$s.', 'pricewise-calculator-pro'),
+                __('PriceWise requires WordPress version %1$s or higher. You are running version %2$s.', 'pricewise-calculator-pro'),
                 esc_html(PWCP_MIN_WP_VERSION),
                 esc_html(get_bloginfo('version'))
             );
@@ -51,7 +51,7 @@ class PWCP_System_Checker {
         if (!empty($missing_extensions)) {
             $errors[] = sprintf(
                 /* translators: %s: List of missing PHP extensions */
-                __('PriceWise Calculator Pro requires the following PHP extensions: %s', 'pricewise-calculator-pro'),
+                __('PriceWise requires the following PHP extensions: %s', 'pricewise-calculator-pro'),
                 esc_html(implode(', ', $missing_extensions))
             );
         }
@@ -119,7 +119,7 @@ class PWCP_System_Checker {
         if (is_admin()) {
             add_action('admin_notices', function() use ($errors) {
                 $class = 'notice notice-error';
-                $title = esc_html__('PriceWise Calculator Pro - System Requirements Not Met', 'pricewise-calculator-pro');
+                $title = esc_html__('PriceWise - System Requirements Not Met', 'pricewise-calculator-pro');
                 
                 printf('<div class="%1$s"><h3>%2$s</h3>', esc_attr($class), esc_html($title));
                 

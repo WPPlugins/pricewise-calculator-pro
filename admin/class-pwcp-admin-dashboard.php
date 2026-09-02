@@ -47,14 +47,7 @@ class PWCP_Admin_Dashboard {
             return;
         }
 
-        $allowed_screen_ids = array(
-            'calculator-pro_page_pwcp-dashboard',
-            'toplevel_page_pwcp-dashboard', 
-            'admin_page_pwcp-dashboard',
-            'pricewise-calculator-pro_page_pwcp-dashboard'
-        );
-
-        if ( ! in_array( $screen->id, $allowed_screen_ids, true ) ) {
+        if ( 'pwcp-dashboard' !== pwcp_current_admin_page() ) {
             return;
         }
 
@@ -152,7 +145,7 @@ class PWCP_Admin_Dashboard {
                 <div class="pwcp-welcome-panel">
                     <div class="pwcp-welcome-content">
                         <div class="pwcp-welcome-header">
-                            <h2><?php esc_html_e( 'Welcome to PriceWise Calculator Pro!', 'pricewise-calculator-pro' ); ?></h2>
+                            <h2><?php esc_html_e( 'Welcome to PriceWise!', 'pricewise-calculator-pro' ); ?></h2>
                             <p><?php esc_html_e( 'Create powerful, interactive calculators for your WooCommerce products with live pricing, modern design, and seamless cart integration.', 'pricewise-calculator-pro' ); ?></p>
                         </div>
                     </div>
