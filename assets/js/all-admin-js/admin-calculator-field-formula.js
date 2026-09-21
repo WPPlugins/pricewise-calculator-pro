@@ -730,11 +730,11 @@ $('#modal-field-max-size').val(fieldData.max_size || '5');
         collectModalFieldData: function() {
             var fieldType = $('#modal-field-type').val();
             var fieldData = {
-                label: $('#modal-field-label').val().trim(),
-                key: $('#modal-field-key').val().trim(),
+                label: ($('#modal-field-label').val() || '').trim(),
+                key: ($('#modal-field-key').val() || '').trim(),
                 type: fieldType,
                 required: $('#modal-field-required').is(':checked') ? 1 : 0,
-                default_value: $('#modal-field-default').val().trim()
+                default_value: ($('#modal-field-default').val() || '').trim()
             };
 
           switch (fieldType) {
@@ -747,12 +747,12 @@ $('#modal-field-max-size').val(fieldData.max_size || '5');
         break;
     case 'radio':
     case 'checkbox':
-        fieldData.options = $('#modal-field-options').val().trim();
+        fieldData.options = ($('#modal-field-options').val() || '').trim();
         fieldData.swatch_mode = $('#modal-field-swatch-mode').val() || 'text';
         break;
     case 'dropdown':
     case 'addons':
-        fieldData.options = $('#modal-field-options').val().trim();
+        fieldData.options = ($('#modal-field-options').val() || '').trim();
         break;
     case 'date':
         fieldData.date_mode = $('#modal-field-date-mode').val() || 'single';
@@ -760,13 +760,13 @@ $('#modal-field-max-size').val(fieldData.max_size || '5');
         fieldData.price_per_unit = $('#modal-field-price-per-unit').val() || '';
         break;
     case 'price_table':
-        fieldData.options = $('#modal-field-options').val().trim();
+        fieldData.options = ($('#modal-field-options').val() || '').trim();
         fieldData.table_mode = $('#modal-field-table-mode').val() || 'band';
         break;
     case 'price_matrix':
-        fieldData.options = $('#modal-field-options').val().trim();
-        fieldData.matrix_row_label = $('#modal-field-matrix-row-label').val().trim();
-        fieldData.matrix_col_label = $('#modal-field-matrix-col-label').val().trim();
+        fieldData.options = ($('#modal-field-options').val() || '').trim();
+        fieldData.matrix_row_label = ($('#modal-field-matrix-row-label').val() || '').trim();
+        fieldData.matrix_col_label = ($('#modal-field-matrix-col-label').val() || '').trim();
         break;
     case 'file':
         fieldData.allowed_types = $('#modal-field-allowed-types').val() || 'image/*';
@@ -774,14 +774,14 @@ $('#modal-field-max-size').val(fieldData.max_size || '5');
         break;
     case 'measurement':
         fieldData.measure_mode = $('#modal-field-measure-mode').val() || 'area';
-        fieldData.unit_label = $('#modal-field-unit-label').val().trim();
+        fieldData.unit_label = ($('#modal-field-unit-label').val() || '').trim();
         fieldData.measure_waste = $('#modal-field-measure-waste').val() || '0';
         fieldData.measure_round = $('#modal-field-measure-round').val() || '0';
         fieldData.price_per_unit = $('#modal-field-price-per-unit').val() || '';
         break;
 }
 
-            fieldData.show_if = $('#modal-field-show-if').val().trim();
+            fieldData.show_if = ($('#modal-field-show-if').val() || '').trim();
             fieldData.width = $('#modal-field-width').val() || 'full';
 
             return fieldData;

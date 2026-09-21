@@ -1,108 +1,110 @@
-=== PriceWise - Measurement Price Calculator & Price by Formula for WooCommerce ===
+=== PriceWise - Measurement Price Calculator for WooCommerce ===
 Contributors: devtonicstudios, hamzaafridi05
-Tags: measurement price calculator, price calculator, cost calculator, price by formula, woocommerce
+Tags: measurement price calculator, price calculator, product add ons, cost calculator, woocommerce
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 2.0.2
+Stable tag: 2.0.3
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Measurement price calculator for WooCommerce. Price by area, length, weight, or quantity. Customers enter sizes, your formula sets the price live.
+Measurement price calculator and product add ons for WooCommerce. Price by area, length, weight or quantity. Your formula sets the price live.
 
 == Description ==
 
-PriceWise is a measurement price calculator for WooCommerce. Some products don't have one fixed price. Flooring is sold by the square metre, fabric by the metre, glass by its size, topsoil by weight. Normally the customer has to email you for a quote.
+Some products do not have one price. Flooring goes by the square metre, fabric by the metre, glass by its size, topsoil by weight. So the product page says "contact us for a quote", and then you spend your evening answering emails about a 2 metre by 3 metre piece of ply.
 
-PriceWise puts a price calculator on your WooCommerce product page instead. The customer types in their measurements, length and width for example, and the price works out live from a formula you write once, like `length * width * 12`. The price is then recalculated on your server at add-to-cart, so it can't be changed in the browser, and it carries into the cart, checkout, and the order with the customer's numbers saved.
+PriceWise puts the calculator on the product page instead. The customer types in their measurements, length and width for example, and the price works out live from a formula you write once, like `length * width * 12`. They add it to the cart themselves.
 
-You write the formula one time. The plugin does the maths every time someone fills in the fields.
+The price is worked out again on your server when the item is added to the cart, so nobody can change it in the browser. It carries into the cart, the checkout and the order with the customer's numbers saved on the line, which is what your workshop actually needs to cut the job.
 
-The free version is the full price-by-formula calculator: number fields, your formula, a live price, and the WooCommerce cart integration. So you can price by area (length times width), by length, by weight, by quantity, or by any rule you can write as a formula. PriceWise Pro adds dedicated measurement fields with real units, plus extra product options like dropdowns, checkboxes, and file upload.
+You write the formula one time. The plugin does the maths every time someone fills in the boxes.
+
+The free version is the full price by formula calculator: number fields, your formula, a live price, and the WooCommerce cart. That covers pricing by area, by length, by weight, by quantity, or by any rule you can write down. PriceWise Pro adds measurement fields with real units and the product add ons side of it, which is dropdowns, checkboxes, swatches, file upload and the rest.
 
 = What the free version does =
 
-* **Price by measurement with a formula**: ask for length and width and charge by area (`length * width * 12`), ask for metres and charge per metre, ask for kilos and charge per kilo. If you can write the rule, the calculator can price it.
-* **Number fields**: ask the customer for length, width, quantity, guests, or any number.
-* **Write a formula once**: use your field names with `+ - * / ( )` and the functions `round`, `ceil`, `floor`, `min`, `max`, `abs`, and `if`. Example: `max(length * width * 12, 30)` charges by area but never less than 30. Another: `ceil(length / 10) * 10` rounds up to whole units.
-* **Live price**: the total updates as the customer types. No page reload, no button to press.
-* **Checked on your server**: the final price is worked out again on the server at add-to-cart, so a customer can't edit it in the browser dev tools.
-* **Into the cart and order**: the price and the numbers the customer entered are saved on the cart line, the checkout, and the order.
-* **Any currency**: the live price follows your WooCommerce currency settings (symbol on the left or right, comma or dot separators), so it reads correctly anywhere: Rs 1,234.50, 1.234,50 €, or $1,234.50.
-* **Your own words**: set the Add to Cart text, the Price label, and the on-screen messages in your language from Settings > Text & Labels. A .pot file is included for full translation.
-* **Two layouts**: show every field together (all-in-one), or inline with no card so it blends into your theme.
-* **Colour controls**: match the calculator to your store's colours.
-* **Import / export**: move your calculators between sites as a file.
-* **Shows on all products**: one calculator, applied across your WooCommerce store.
+* Price by measurement with a formula. Ask for length and width and charge by area with `length * width * 12`. Ask for metres and charge per metre. Ask for kilos and charge per kilo. If you can write the rule down, the calculator can price it.
+* Number fields. Ask the customer for length, width, quantity, guests, or any number you need.
+* Write the formula once. Use your own field names with `+ - * / ( )` and the functions `round`, `ceil`, `floor`, `min`, `max`, `abs` and `if`. So `max(length * width * 12, 30)` charges by area but never drops below 30. And `ceil(length / 10) * 10` rounds up to whole units.
+* Live price. The total moves as the customer types. No reload, no button to press.
+* Checked on your server. The final price is worked out again at add to cart, so a customer cannot edit it in the browser dev tools.
+* Into the cart and the order. The price and the numbers the customer entered are saved on the cart line, the checkout and the order.
+* Any currency. The live price follows your WooCommerce currency settings, symbol on the left or the right, comma or dot separators, so it reads properly anywhere: Rs 1,234.50, 1.234,50 EUR, or $1,234.50.
+* Your own words. Set the Add to Cart text, the Price label and the on screen messages in your language from Settings > Text & Labels. A .pot file is included for a full translation.
+* Two layouts. Show every field together, or inline with no card so it blends into your theme.
+* Colour controls, so it matches your store.
+* Import and export, to move your calculators between sites as a file.
+* Shows on all your products. One calculator, applied across the store.
 
-= Who uses it =
+= What you sell, and what goes in the boxes =
 
-PriceWise fits any product or service where the price depends on a measurement or a number the customer gives you. Here are real examples, grouped by how you charge.
+Underneath, all of these are the same thing: the number fields you decide to ask for, and one formula. None of it needs code. Find the one closest to your shop.
 
-**Priced by area (length times width):**
-Flooring, laminate, vinyl, and carpet. Wall and floor tiles. Glass, mirrors, acrylic, perspex, and polycarbonate cut to size. Plywood, MDF, and melamine faced chipboard cut to size. Kitchen worktops. Artificial grass and turf. Decking, cladding, and roofing sheets. Wallpaper and wall murals. Roller blinds and curtains (width by drop). Banners and large-format printing. Window film and tinting. Insulation. Resin and epoxy flooring.
+**Panel and sheet material.** Plywood, birch ply, hardwood faced ply, MDF, moisture resistant MDF, melamine faced chipboard, OSB, acrylic, perspex and polycarbonate, cut to size. Ask for a length and a width in millimetres, and a thickness, because 18mm board does not cost what 12mm costs. `length / 1000 * width / 1000 * 42` gives you the square metre price at 42 a metre, and the thickness sits on the same line with its own number.
 
-**Priced by length (per metre, foot, or yard):**
-Fabric, upholstery, and dressmaking textiles. Rope, cord, cable, wire, and chain. Ribbon, trim, and braid. Pipe, tube, and hose. Timber, mouldings, and skirting board. Fencing, railings, and gates. Guttering and garden edging. LED strip and tape lighting. Vinyl and signage rolls.
+**Glass, mirrors, worktops and countertops.** Width and height, plus thickness in mm, since 4mm float and 10mm toughened are not the same product. `max(width * height * 180, 45)` charges by the size but never goes below 45, so a small shelf does not come out at two pounds. Splashbacks and worksurfaces price the same way.
 
-**Priced by weight or volume:**
-Topsoil, soil, compost, bark, and mulch. Sand, gravel, ballast, and aggregate. Ready-mix concrete. Firewood and logs. Coffee beans, loose tea, and spices. Bulk nuts, grains, and dry goods. Animal feed. Paint and liquids by the litre.
+**Flooring and tiling.** Room width and room length, and however much waste you allow. `ceil(length * width * 1.1 / 2.2) * 38` turns a room into whole packs, at 2.2 square metres a pack, 38 a pack, with ten per cent spare. Laminate, vinyl, carpet, wall and floor tiles, resin and epoxy all work off the same shape.
 
-**Priced by quantity or batch:**
-Business cards, flyers, leaflets, and posters. Stickers, labels, and vinyl signs. Invitations and stationery. Bricks, blocks, and pavers. Custom apparel and promotional items by run size. Any product with a per-unit rate or a minimum order.
+**Wallpaper and wall murals.** Wall width and wall height, and the roll size you stock. `ceil(width / 0.52) * ceil(height / 10.05)` works out how many drops you get out of a standard roll and how many rolls that is, and a mural priced by the square metre is just width times height times your rate.
 
-**Priced per person or per day:**
-Catering and buffets (per head). Marquee, event, and equipment hire (per day). Party packages (per guest). Coach and minibus hire. Workshops and classes (per seat).
+**Roofing, cladding, decking and insulation.** Sheets and boards by the square metre, where the thickness or the profile changes the rate. Decking goes by the board or by the area, whichever way you quote it. Roofing felt and membrane go by the roll, so ask for the run in metres and let the formula work out how many rolls that is.
 
-**Trade and services priced by a measure:**
-Steel, aluminium, foam, and sheet materials cut to size. Cleaning (per room or per square metre). Painting and decorating (by wall area). Landscaping and lawn care (per square metre). Window cleaning (per window). House removals (by item or van load).
+**Fabric, upholstery, curtains and blinds.** Metres off the roll, or width by drop for a blind, a curtain or a shutter. Roll width matters, so ask for it and let the formula work out how many drops come out of a roll. Leather goes by the hide or the square foot on the same principle.
 
-In the free version the customer types the numbers, for example length, width, quantity, or guests, and your formula turns them into the price.
+**Rope, cable, tube, timber and trim.** Anything off a reel or by the linear metre. One box in metres, one rate, done. Skirting, architrave, mouldings, guttering, garden edging and LED strip all take that same shape.
 
-= What each trade puts in the boxes =
+**Rubber, mesh and netting.** Sold by the metre off a roll, or by length and width for a cut sheet, with the grade or the gauge changing the rate.
 
-Every one of these is the same thing underneath: the number fields you decide to ask for, and one formula. Nothing here needs code.
+**Covers and outdoor.** Tarpaulins, awnings and canopies, priced by width and drop with eyelets and hems added on top. Same maths as a banner, different trade.
 
-**Panel and sheet material shops.** Plywood, birch ply, hardwood faced ply, MDF, moisture resistant MDF, melamine faced chipboard, OSB, acrylic, perspex, and polycarbonate, all cut to size. Ask for a length and a width in millimetres, and a thickness, because 18mm board does not cost what 12mm costs. `length / 1000 * width / 1000 * 42` gives you the square metre price at 42 a metre, and the thickness sits in the same line as its own number.
+**Topsoil, gravel, bark and firewood.** Bulk goods by weight or volume. A cubic metre figure or a kilo figure times your rate, with a minimum load written into the formula so a single bag is not worth the delivery. Sand, ballast, aggregate, ready mix concrete, compost and mulch all sit here.
 
-**Glass, mirrors, and worktops.** Width and height, plus thickness in mm, since 4mm float and 10mm toughened are not the same product. `max(width * height * 180, 45)` charges by the size but never drops below 45, so a small shelf does not come out at two pounds.
+**Signs, banners, print and graphics.** Width and height for the material, a quantity for the run, and the finishing on top: hemming, eyelets, lamination. Vinyl banners, canvas prints, stickers, labels, posters, business cards, vehicle graphics and vinyl wrap all price this way. Window film and tinting too.
 
-**Flooring and tiling.** Room width and room length, and however much waste you allow. `ceil(length * width * 1.1 / 2.2) * 38` turns a room into whole packs, at 2.2 square metres a pack, 38 a pack, with ten per cent spare.
+**Steel, aluminium and foam.** Cut to size by length, or by length and width for a sheet, with a thickness or a gauge changing the rate.
 
-**Roofing, cladding, and insulation.** Boards and sheets sold by the square metre, where the thickness or the profile changes the rate. Sheet length times the number of sheets works the same way.
+**Bricks, blocks and paving.** Area in, packs or pallets out. The round up function does the awkward part, so you never sell three quarters of a pack.
 
-**Fabric, upholstery, and curtains.** Metres off the roll, or width by drop for a blind or a curtain. Roll width matters, so ask for it and let the formula work out how many drops come out of a roll.
+**Fencing and gates.** Run length in metres, panel height, and whether posts and gravel boards are in the price. Railings and garden gates follow the same line.
 
-**Rope, cable, tube, and timber.** Anything sold off a reel or by the linear metre. One box in metres, one rate, done. Skirting, mouldings, guttering, and LED strip all take the same shape.
+**Work measured on site.** Cleaning by the room or the square metre. Painting and decorating by wall area. Rendering and plastering by the square metre. Landscaping and lawn care by area. Window cleaning by the window. Removals by item or van load.
 
-**Topsoil, gravel, bark, and firewood.** Bulk goods by weight or volume. A cubic metre figure or a kilo figure times your rate, and a minimum load written into the formula.
+**Per person and per day.** Catering and buffets by the head. Marquee, event and equipment hire by the day. Party packages by the guest. Coach and minibus hire. Workshops and classes by the seat.
 
-**Signs, banners, posters, and print.** Width and height for the material, a quantity for the run, and the finishing on top: hemming, eyelets, lamination. Stickers and vehicle graphics price the same way.
+**Food and dry goods by weight.** Coffee beans, loose tea, spices, bulk nuts, grains, animal feed. Paint and liquids by the litre.
 
-**Steel, aluminium, and foam.** Cut to size by length, or by length and width for a sheet, with a thickness or a gauge changing the rate.
+If your product page currently says "contact us for a quote", this is the part that replaces it.
 
-**Work measured on site.** Cleaning by the room or the square metre, painting by wall area, landscaping by the square metre, window cleaning by the window, catering by the head, hire by the day.
+= Product add ons and extra product options =
 
-If you sell made to measure and your product page currently says "contact us for a quote", this is the part that replaces it.
+People call this kind of thing different names depending on where they came from. Product add ons, product addons, extra product options, a product configurator. They all mean the same job: let the customer choose something on the product page, and have that choice change the price.
+
+The free version does the **calculator** half. Number fields, your formula, a live price that the server checks. If the price depends on a measurement or a number the customer types in, free does that on its own and you do not need to buy anything.
+
+PriceWise Pro does the **options** half. Dropdowns, radio buttons, checkboxes, colour and image swatches, sliders, file upload for artwork, date and booking fields, and optional paid add ons. Every option can carry its own price, a percentage, or its own line in the formula. That is the part that turns a calculator into a full product configurator.
+
+Most shops end up needing both. A sign shop asks for a width and a height, and then asks what material, whether you want eyelets, and would you like to upload your artwork. The first part is free. The rest is Pro.
 
 = Free vs Premium =
 
-The free version is the formula-based price calculator, applied to all your products. The premium version adds:
+The free version is the formula based price calculator, applied to all your products. The premium version adds:
 
-* **Dedicated measurement fields**: pick a unit (square metres, square feet, metres, kilos, litres) instead of writing the formula yourself, with a waste percentage and round-up to whole boxes or rolls.
-* **More field types**: dropdown, radio, checkbox, slider, file upload, date / booking, and optional add-ons.
-* **Price tables**: price by a size band, or a size by quantity grid (the classic print-shop pricing table).
-* **PDF quotes**: a clean, branded PDF on every order, optionally attached to the order email.
-* **More control**: show/hide field rules, colour and image swatches, the step-by-step layout, per-product and per-category targeting, editing a configured item from the cart, and order-email alerts.
+* Measurement fields with real units. Pick square metres, square feet, metres, kilos or litres instead of writing the formula yourself, with a waste percentage and round up to whole boxes or rolls.
+* More field types. Dropdown, radio, checkbox, slider, file upload, date and booking, and optional add ons.
+* Price tables. Price by a size band, or a size against quantity grid, which is the classic print shop pricing table.
+* PDF quotes. A clean, branded PDF on every order, attached to the order email if you want it.
+* More control. Show and hide field rules, colour and image swatches, the step by step layout, per product and per category targeting, editing a configured item from the cart, and order email alerts.
 
-[See what PriceWise Pro adds](https://devtonicstudios.com/pricewise-pro/), or [try the live calculators first](https://devtonicstudios.com/pricewise-demos/). They are real working calculators, not pictures.
+See what PriceWise Pro adds, or open the live calculators and use them yourself. They are working calculators on a real shop, not screenshots.
 
 = How it works =
 
 1. Install and activate PriceWise.
 2. Go to PriceWise > Add Calculator.
-3. Add your number fields (for example `length` and `width`) and write the formula (for example `length * width * 12`).
-4. Save. The calculator shows on your WooCommerce products, and the price updates as customers type.
+3. Add your number fields, length and width for example, and write the formula, `length * width * 12` for example.
+4. Save. The calculator shows on your WooCommerce products and the price moves as customers type.
 
 = Privacy =
 
@@ -114,7 +116,7 @@ PriceWise does not send any data to outside services. Every calculation runs on 
 
 * WordPress 5.8 or newer
 * PHP 7.4 or newer
-* WooCommerce 5.0 or newer (for the cart price)
+* WooCommerce 5.0 or newer, for the cart price
 
 = Install from your dashboard =
 
@@ -138,35 +140,39 @@ PriceWise does not send any data to outside services. Every calculation runs on 
 
 = Can it price by square metre, or by other measurements? =
 
-Yes. In the free version you do it with a formula: add `length` and `width` fields and write `length * width * 12` to charge 12 per square metre. The same idea works per metre, per kilo, per litre, or per person. PriceWise Pro adds dedicated measurement fields where you just pick the unit, plus a waste percentage and round-up to whole boxes or rolls.
+Yes. In the free version you do it with a formula: add length and width fields and write `length * width * 12` to charge 12 per square metre. The same idea works per metre, per kilo, per litre or per person. PriceWise Pro adds measurement fields where you just pick the unit, plus a waste percentage and round up to whole boxes or rolls.
+
+= Is this a product add ons or extra product options plugin? =
+
+Partly, and it is worth being straight about which part. The free version is the price calculator: number fields and a formula that work out the price live. PriceWise Pro is the product add ons and extra product options side, with dropdowns, checkboxes, radio buttons, swatches, file upload, date pickers and other choosable extras that change the price. If you only need to price by a measurement or a number the customer enters, free does that on its own.
+
+= Can I use it as a WooCommerce product configurator? =
+
+That is what Pro is for. A configurator is really just options plus a price that reacts to them, which is dropdowns, swatches, show and hide rules and a step by step layout. The free version handles the measurement side of a configurator, so if your product is built purely on sizes, free is enough.
 
 = What is free, and what is premium? =
 
-Free gives you formula-based price calculators with a live, server-checked price, applied to all your products, in any currency and any language, with import/export. Premium adds dedicated measurement fields with units, more field types (dropdown, file upload, date, add-ons, and more), price tables, PDF quotes, and per-product or per-category targeting. [Full comparison and pricing](https://devtonicstudios.com/pricewise-pro/).
+Free gives you formula based price calculators with a live, server checked price, applied to all your products, in any currency and any language, with import and export. Premium adds measurement fields with units, more field types including dropdown, file upload, date and add ons, price tables, PDF quotes, and per product or per category targeting.
 
 = Do I need to know code? =
 
-No. You write a plain formula using your field names, like `length * width * 12`. There are buttons for round, min, max and if, so you don't have to remember them.
+No. You write a plain formula using your field names, like `length * width * 12`. There are buttons for round, min, max and if, so you do not have to remember them.
 
 = Can a customer fake the price in their browser? =
 
-No. The price shown live is for the customer, but the real price is worked out again on your server when the item is added to the cart. The browser's number is never trusted.
-
-= Is this a product add-ons or extra product options plugin? =
-
-The premium version is. The free version is the price calculator: number fields and a formula that work out the price live. PriceWise Pro adds product add-ons and extra product options, including dropdowns, checkboxes, radio buttons, file upload, date pickers, and other choosable extras that change the price. If you only need to price by a measurement or a number the customer enters, the free version does that on its own. [See the add-on field types in action](https://devtonicstudios.com/pricewise-demos/).
+No. The price shown live is for the customer, but the real price is worked out again on your server when the item goes into the cart. The browser's number is never trusted.
 
 = Does it work in my currency? =
 
-Yes. The price follows your WooCommerce currency format (the symbol position and the decimal and thousands separators), so it reads correctly in any country. The cart and order use the same format.
+Yes. The price follows your WooCommerce currency format, the symbol position and the decimal and thousands separators, so it reads correctly in any country. The cart and the order use the same format.
 
 = Can I translate the words customers see? =
 
-Yes, two ways. Open Settings > Text & Labels and type the button text, Price label, and messages in your own language, with no translator plugin needed. Or translate the whole plugin with the included .pot file using a tool like Loco Translate or Poedit.
+Yes, two ways. Open Settings > Text & Labels and type the button text, the Price label and the messages in your own language, with no translator plugin needed. Or translate the whole plugin with the included .pot file using something like Loco Translate or Poedit.
 
 = Will it work with my theme? =
 
-It works with standard WooCommerce product pages. It's tested on common themes like Storefront, Astra, and GeneratePress. If your theme heavily overrides the product page, you may need to place the calculator with a shortcode.
+It works with standard WooCommerce product pages, and it is tested on common themes like Storefront, Astra and GeneratePress. If your theme heavily overrides the product page you may need to place the calculator with a shortcode.
 
 = Can I move my calculators to another site? =
 
@@ -188,12 +194,15 @@ Two things to check: the calculator needs at least one field added, and the WooC
 4. Write the formula once using your field names. There are buttons for round, min, max, if and the rest.
 5. The price and the numbers the customer entered go through to the WooCommerce cart.
 6. Set every word the customer sees in your own language, with no translator plugin needed.
-7. PriceWise Pro: a price table that reads a size against a quantity, with material choices, paid add-ons and artwork upload.
+7. PriceWise Pro: a price table that reads a size against a quantity, with material choices, paid add ons and artwork upload.
 8. PriceWise Pro: a measurement field that works out the area, adds a waste percentage and rounds up to whole boxes.
 9. PriceWise Pro: dropdowns and radio buttons where every option carries its own price, shown one step at a time.
 10. PriceWise Pro: an itemised breakdown that shows the price, the setup fee and the total separately.
 
 == Changelog ==
+
+= 2.0.3 - 2026-09-16 =
+* Fix: the Add Field button in the field editor did nothing. Saving a new field stopped on a script error, so no field could be added to a calculator. Fields now save as they should.
 
 = 2.0.2 - 2026-08-30 =
 * Fix: the admin menu was still called "Calculator Pro". It is now called PriceWise, so it matches the plugin name and the setup steps on this page.
@@ -219,6 +228,9 @@ Two things to check: the calculator needs at least one field added, and the WooC
 * Initial release: number-field price calculators with a live price and WooCommerce cart integration.
 
 == Upgrade Notice ==
+
+= 2.0.3 =
+Fixes the Add Field button in the field editor, which did nothing when you saved a new field. Your calculators and settings are untouched.
 
 = 2.0.2 =
 The admin menu is now called PriceWise instead of Calculator Pro. Your calculators and settings are untouched.
