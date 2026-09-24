@@ -1206,6 +1206,9 @@ PWCPMaterialCalculator.prototype.initializeFileUploads = function() {
                     if (Array.isArray(value)) {
                         isCompleted = hasInteracted && value.length > 0;
                     }
+                    if (isCompleted && !self.numberInRange($field, value)) {
+                        isCompleted = false;
+                    }
                 }
                 
                 if (isCompleted) {
@@ -1335,6 +1338,9 @@ PWCPMaterialCalculator.prototype.initializeFileUploads = function() {
                 
                 if (Array.isArray(value)) {
                     isCompleted = hasInteracted && value.length > 0;
+                }
+                if (isCompleted && !self.numberInRange($field, value)) {
+                    isCompleted = false;
                 }
             }
             
@@ -1770,13 +1776,11 @@ PWCPMaterialCalculator.prototype.disableWooCommerceAddToCart = function() {
         
         this.$form.on('input.pwcp', 'input[type="number"]', function(e) {
             var $input = $(this);
-            var min = parseFloat($input.attr('min'));
             var max = parseFloat($input.attr('max'));
             var value = parseFloat($input.val());
             
-            if (!isNaN(min) && value < min) {
-                $input.val(min);
-            }
+            // Not the minimum here: it is still being typed, and pulling a 5 up to a
+            // minimum of 10 turned 50 into 100. The blur handler below applies it.
             if (!isNaN(max) && value > max) {
                 $input.val(max);
             }
@@ -1859,6 +1863,21 @@ PWCPMaterialCalculator.prototype.disableWooCommerceAddToCart = function() {
         });
 
         this.$form.on('keydown.pwcp', function(e) {
+            // Enter in a text box writes a new line, it does not move the calculator on.
+            if (e.target && e.target.tagName === 'TEXTAREA') {
+                return;
+            }
+            // With every field on screen (all in one card, or inline) there is no next step.
+            // Stepping used to hide the field the shopper had just filled, and the slide
+            // swallowed the price for the last digit typed. Enter works the price out now.
+            if (self.displayStyle === 'all' || self.displayStyle === 'inline') {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    clearTimeout(self.calculateTimeout);
+                    self.performInstantCalculation(self.isLiveCalculation);
+                }
+                return;
+            }
             if (self.config && self.config.multi_step === true) {
                 if (e.key === 'Enter' && !e.shiftKey) {
                     e.preventDefault();
@@ -2022,6 +2041,9 @@ PWCPMaterialCalculator.prototype.updateFieldValidation = function($field) {
         hasValue = this.userInteractedFields.has(fieldKey) && $field.val() && $field.val().trim() !== '';
     } else {
         hasValue = $field.val() && $field.val().trim() !== '';
+    }
+    if (hasValue && !this.numberInRange($field, $field.val())) {
+        hasValue = false;
     }
     
     // We don't pop the "we need this" prompt - the required asterisk, the footer
@@ -2588,6 +2610,28 @@ PWCPMaterialCalculator.prototype.saveCurrentFieldValue = function($field) {
     /**
      * Update completed fields count
      */
+    /**
+     * Whether a number box holds a value inside its own min and max. A box left on a
+     * default below the minimum (a 0 when the minimum is 1) used to count as filled.
+     * Anything that is not a plain number box counts as in range.
+     */
+    PWCPMaterialCalculator.prototype.numberInRange = function($input, value) {
+        // Callers may pass the field's step box (it carries the same data-field-key).
+        if ($input && $input.length && !$input.is('input')) {
+            $input = $input.find('input.pwcp-number-input').first();
+        }
+        if (!$input || !$input.length || $input.attr('type') !== 'number' || $input.hasClass('pwcp-measure-input')) {
+            return true;
+        }
+        var v = parseFloat(value);
+        if (isNaN(v)) {
+            return false;
+        }
+        var min = parseFloat($input.attr('min'));
+        var max = parseFloat($input.attr('max'));
+        return !((!isNaN(min) && v < min) || (!isNaN(max) && v > max));
+    };
+
     PWCPMaterialCalculator.prototype.updateCompletedFieldsCount = function() {
         var completedRequiredCount = 0;
         var completedAllFieldsCount = 0;
@@ -2597,7 +2641,8 @@ PWCPMaterialCalculator.prototype.saveCurrentFieldValue = function($field) {
             var value = self.fieldValues[fieldKey];
             var hasInteracted = self.userInteractedFields.has(fieldKey);
             
-            if (hasInteracted && value !== undefined && value !== '' && value !== null) {
+            if (hasInteracted && value !== undefined && value !== '' && value !== null &&
+                self.numberInRange(self.$form.find('input.pwcp-number-input[data-field-key="' + fieldKey + '"]').first(), value)) {
                 if (Array.isArray(value) && value.length > 0) {
                     completedRequiredCount++;
                 } else if (!Array.isArray(value)) {
@@ -2610,7 +2655,8 @@ PWCPMaterialCalculator.prototype.saveCurrentFieldValue = function($field) {
             var value = self.fieldValues[fieldKey];
             var hasInteracted = self.userInteractedFields.has(fieldKey);
             
-            if (hasInteracted && value !== undefined && value !== '' && value !== null) {
+            if (hasInteracted && value !== undefined && value !== '' && value !== null &&
+                self.numberInRange(self.$form.find('input.pwcp-number-input[data-field-key="' + fieldKey + '"]').first(), value)) {
                 if (Array.isArray(value) && value.length > 0) {
                     completedAllFieldsCount++;
                 } else if (!Array.isArray(value)) {
@@ -2668,6 +2714,9 @@ PWCPMaterialCalculator.prototype.saveCurrentFieldValue = function($field) {
         }
         
         if (this.isCalculating) {
+            // Ask again once this answer is back. Dropping it left the price for what
+            // was on screen a moment ago, e.g. before a Backspace.
+            this.calculationPending = true;
             return;
         }
         
@@ -2716,6 +2765,10 @@ PWCPMaterialCalculator.prototype.saveCurrentFieldValue = function($field) {
                 self.isCalculating = false;
                 self.setCalculatingState(false);
                 self.currentCalculationXHR = null;
+                if (self.calculationPending) {
+                    self.calculationPending = false;
+                    self.performInstantCalculation(isInstant);
+                }
             }
         });
     };
@@ -2766,6 +2819,10 @@ PWCPMaterialCalculator.prototype.saveCurrentFieldValue = function($field) {
                 this.showError(message);
             }
             
+            // No price for what is on screen now: do not leave the last one showing.
+            this.updatePriceDisplay(0);
+            this.$form.find('#pwcp-calculated-price-field').val(0);
+            this.lastCalculation = null;
             this.renderBreakdown(null);
             this.disableWooCommerceAddToCart();
             this.addToCartEnabled = false;

@@ -3,7 +3,7 @@ Contributors: devtonicstudios, hamzaafridi05
 Tags: measurement price calculator, price calculator, product add ons, cost calculator, woocommerce
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 2.0.3
+Stable tag: 2.0.4
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -201,6 +201,13 @@ Two things to check: the calculator needs at least one field added, and the WooC
 
 == Changelog ==
 
+= 2.0.4 - 2026-09-24 =
+* Fix: pressing Enter in a number box hid that box when the calculator shows every field in one card or inline. Enter now works the price out and every box stays on screen.
+* Fix: the price did not always update after Backspace or fast typing. A change made while the last price was still loading was dropped, so the old price stayed on screen. It is now priced as soon as that answer is back.
+* Fix: a box left on a number below its own minimum, like a 0 when the minimum is 1, counted as filled, so the calculator said "All required fields filled" before anything was typed. It now counts as empty until a real size is typed.
+* Fix: typing a number could turn it into a different one. With a minimum of 10, typing 50 gave 100, because the 5 was pulled up to 10 while it was still being typed. The minimum is now applied when you leave the box.
+* Fix: when the price cannot be worked out, the old price no longer stays on screen.
+
 = 2.0.3 - 2026-09-16 =
 * Fix: the Add Field button in the field editor did nothing. Saving a new field stopped on a script error, so no field could be added to a calculator. Fields now save as they should.
 
@@ -228,6 +235,9 @@ Two things to check: the calculator needs at least one field added, and the WooC
 * Initial release: number-field price calculators with a live price and WooCommerce cart integration.
 
 == Upgrade Notice ==
+
+= 2.0.4 =
+Fixes number boxes in the all-in-one and inline layouts: Enter no longer hides a box, the price updates after Backspace, and a 0 below the minimum no longer counts as filled. Your calculators and settings are untouched.
 
 = 2.0.3 =
 Fixes the Add Field button in the field editor, which did nothing when you saved a new field. Your calculators and settings are untouched.
