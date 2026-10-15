@@ -127,6 +127,19 @@
     };
 
     /**
+     * The quantity the customer chose. The box may have been moved into the calculator
+     * footer (still joined to the cart form), so it is looked up there first.
+     */
+    PWCPMaterialCalculator.prototype.getQuantity = function() {
+        var $qty = $('input.qty.pwcp-qty-num').first();
+        if (!$qty.length) {
+            $qty = $('form.cart').find('input.qty').first();
+        }
+        var q = parseInt($qty.val(), 10);
+        return (isNaN(q) || q < 1) ? 1 : q;
+    };
+
+    /**
      * Get all field keys
      */
     PWCPMaterialCalculator.prototype.getAllFieldKeys = function() {
@@ -1017,6 +1030,15 @@ PWCPMaterialCalculator.prototype.initializeFileUploads = function() {
             });
         }
 
+        // A quantity discount (DiscountWise) changes the price per item, so ask again when
+        // the quantity changes, once the server has said a discount plugin is listening.
+        var qtyEvents = 'change.pwcpqty' + this.calculatorId + ' input.pwcpqty' + this.calculatorId;
+        $(document).off(qtyEvents).on(qtyEvents, 'form.cart input.qty, input.qty.pwcp-qty-num', function() {
+            if (self.followQuantity && self.isLiveCalculation) {
+                self.debouncedCalculate();
+            }
+        });
+
         if (this.$wooCommerceAddToCartBtn.length) {
             this.$wooCommerceAddToCartBtn.on('click.pwcp', function(e) {
                 if (!self.areAllRequiredFieldsCompleted()) {
@@ -1085,10 +1107,7 @@ PWCPMaterialCalculator.prototype.initializeFileUploads = function() {
             return;
         }
 
-        var qty = parseInt($('form.cart').find('input.qty').val(), 10);
-        if (isNaN(qty) || qty < 1) {
-            qty = 1;
-        }
+        var qty = this.getQuantity();
 
         var originalText = $btn.text();
         $btn.prop('disabled', true).addClass('pwcp-quote-loading');
@@ -2732,6 +2751,7 @@ PWCPMaterialCalculator.prototype.saveCurrentFieldValue = function($field) {
             calculator_id: this.calculatorId,
             product_id: this.productId,
             variation_id: this.getSelectedVariationId(),
+            quantity: this.getQuantity(),
             field_values: fieldValues,
             pwcp_nonce: this.config.nonce
         };
@@ -2786,7 +2806,8 @@ PWCPMaterialCalculator.prototype.saveCurrentFieldValue = function($field) {
     PWCPMaterialCalculator.prototype.handleCalculationResponse = function(response, isInstant) {
         if (response.success && response.data) {
             var data = response.data;
-            
+            this.followQuantity = !!data.follow_quantity;
+
             this.updatePriceDisplay(data.calculated_price, data.formatted_price);
             this.renderBreakdown(data.breakdown);
 
@@ -2924,16 +2945,14 @@ PWCPMaterialCalculator.prototype.saveCurrentFieldValue = function($field) {
         }
 
         // Mirror PHP number_format(): round, group thousands, apply the decimal separator.
-        var isNegative = num < 0;
+        // A minus goes in front of the whole price, as WooCommerce writes it: -$74.00.
+        var sign = (num < 0 && Math.abs(num).toFixed(decimals) !== (0).toFixed(decimals)) ? '-' : '';
         var fixedParts = Math.abs(num).toFixed(decimals).split('.');
         var formattedPrice = fixedParts[0].replace(/\B(?=(\d{3})+(?!\d))/g, thousandSep);
         if (decimals > 0) {
             formattedPrice += decimalSep + fixedParts[1];
         }
-        if (isNegative) {
-            formattedPrice = '-' + formattedPrice;
-        }
-        
+
         var currencySymbol = this.config.currency_symbol || '$';
         
         if (currencySymbol.indexOf('&#8360;') !== -1) {
@@ -2954,14 +2973,14 @@ PWCPMaterialCalculator.prototype.saveCurrentFieldValue = function($field) {
         var position = this.config.currency_position || 'left';
         switch (position) {
             case 'right':
-                return formattedPrice + currencySymbol;
+                return sign + formattedPrice + currencySymbol;
             case 'left_space':
-                return currencySymbol + ' ' + formattedPrice;
+                return sign + currencySymbol + ' ' + formattedPrice;
             case 'right_space':
-                return formattedPrice + ' ' + currencySymbol;
+                return sign + formattedPrice + ' ' + currencySymbol;
             case 'left':
             default:
-                return currencySymbol + formattedPrice;
+                return sign + currencySymbol + formattedPrice;
         }
     };
 

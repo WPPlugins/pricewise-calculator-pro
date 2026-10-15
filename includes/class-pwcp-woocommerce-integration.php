@@ -82,6 +82,8 @@ class PWCP_WooCommerce_Integration {
 		// Cart integration
 		add_filter('woocommerce_add_cart_item_data', array($this, 'pwcp_add_calculator_data_to_cart'), 10, 3);
 		add_action('woocommerce_before_calculate_totals', array($this, 'pwcp_update_cart_item_prices'));
+		add_action('woocommerce_before_calculate_totals', array($this, 'pwcp_keep_price_after_old_discountwise'), 60);
+		add_filter('discountwise_price_is_calculated', array($this, 'pwcp_is_calculated_product'), 10, 2);
 		add_filter('woocommerce_get_item_data', array($this, 'pwcp_display_calculator_data_in_cart'), 10, 2);
 		add_filter('woocommerce_loop_add_to_cart_link', array($this, 'pwcp_filter_add_to_cart_button'), 10, 3);
 
@@ -764,7 +766,7 @@ private function pwcp_get_global_calculators() {
 			return 0.0;
 		}
 		$product = wc_get_product($lookup_id);
-		return ($product && is_a($product, 'WC_Product')) ? (float) $product->get_price() : 0.0;
+		return ($product && is_a($product, 'WC_Product')) ? pwcp_base_price($product) : 0.0;
 	}
 
 	public function pwcp_add_calculator_data_to_cart($cart_item_data, $product_id, $variation_id) {
@@ -837,6 +839,9 @@ private function pwcp_get_global_calculators() {
 			'calculated_price' => $server_price,
 			'field_values' => $field_values,
 			'original_price' => $base_price,
+			// Built on the product's own price (pwcp_base_price), so a discount plugin may
+			// take its discount off this whole price. DiscountWise reads this.
+			'line_discounts' => 1,
 			'calculation_time' => current_time('mysql')
 		);
 		
@@ -866,7 +871,48 @@ private function pwcp_get_global_calculators() {
 			}
 		}
 	}
-	
+
+	/**
+	 * DiscountWise 1.0.0 (free and Pro) set every cart line back to the product's own
+	 * price after PriceWise had priced it, so a made-to-order item was charged its plain
+	 * price. From 1.0.1 it discounts the calculated price instead. While the old one
+	 * runs, put the calculated price back.
+	 *
+	 * @param WC_Cart $cart Cart.
+	 * @return void
+	 */
+	public function pwcp_keep_price_after_old_discountwise($cart) {
+		if ((is_admin() && !defined('DOING_AJAX')) || !function_exists('discountwise')) {
+			return;
+		}
+		$version = defined('DISCOUNTWISE_VERSION') ? DISCOUNTWISE_VERSION : (defined('DW_VERSION') ? DW_VERSION : '');
+		if ('' === $version || version_compare($version, '1.0.1', '>=')) {
+			return;
+		}
+		foreach ($cart->get_cart() as $cart_item) {
+			$calculated_price = isset($cart_item['pwcp_calculator_data']['calculated_price']) ? floatval($cart_item['pwcp_calculator_data']['calculated_price']) : 0;
+			if ($calculated_price > 0) {
+				$cart_item['data']->set_price($calculated_price);
+			}
+		}
+	}
+
+	/**
+	 * Tell DiscountWise which products a calculator prices, so its quantity table shows
+	 * what comes off each item instead of the product's own price.
+	 *
+	 * @param bool       $calculated Whether another plugin already said so.
+	 * @param WC_Product $product    Product.
+	 * @return bool
+	 */
+	public function pwcp_is_calculated_product($calculated, $product) {
+		if ($calculated || !is_a($product, 'WC_Product')) {
+			return $calculated;
+		}
+		$product_id = $product->get_parent_id() ? $product->get_parent_id() : $product->get_id();
+		return !empty($this->pwcp_get_product_calculators($product_id));
+	}
+
 	/**
 	 * Display calculator data in cart
 	 */

@@ -3,7 +3,7 @@
  * Plugin Name: PriceWise - Measurement Price Calculator & Price by Formula for WooCommerce
  * Plugin URI: https://devtonicstudios.com
  * Description: WooCommerce price calculator. Customers type a size or quantity and your formula sets the price live, re-checked on the server, into the cart. Premium adds measurement, more field types, and PDF quotes.
- * Version: 2.0.4
+ * Version: 2.0.5
  * Author: Devtonic Studios
  * Author URI: https://devtonicstudios.com
  * Text Domain: pricewise-calculator-pro
@@ -12,7 +12,7 @@
  * Tested up to: 7.1
  * Requires PHP: 7.4
  * WC requires at least: 5.0
- * WC tested up to: 11.0.1
+ * WC tested up to: 11.1
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Network: false
@@ -25,7 +25,7 @@ if (!defined('ABSPATH')) {
 define('PWCP_PLUGIN_FILE', __FILE__);
 define('PWCP_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('PWCP_PLUGIN_URL', plugin_dir_url(__FILE__));
-define('PWCP_PLUGIN_VERSION', '2.0.4');
+define('PWCP_PLUGIN_VERSION', '2.0.5');
 define('PWCP_TEXT_DOMAIN', 'pricewise-calculator-pro');
 define('PWCP_PLUGIN_BASENAME', plugin_basename(__FILE__));
 
@@ -75,6 +75,7 @@ function pwcp_customer_text_labels() {
         // Price area.
         'price_label'     => array( 'default' => __( 'Total price', 'pricewise-calculator-pro' ), 'label' => __( 'Price label', 'pricewise-calculator-pro' ),    'group' => 'price' ),
         'breakdown_total' => array( 'default' => __( 'Total', 'pricewise-calculator-pro' ),       'label' => __( 'Breakdown total label', 'pricewise-calculator-pro' ), 'group' => 'price' ),
+        'breakdown_discount' => array( 'default' => __( 'Discount', 'pricewise-calculator-pro' ), 'label' => __( 'Breakdown discount line (a discount plugin such as DiscountWise)', 'pricewise-calculator-pro' ), 'group' => 'price' ),
 
         // Progress & status.
         'required_progress'      => array( 'default' => __( 'of %d required fields complete', 'pricewise-calculator-pro' ), 'label' => __( 'Required progress (keep %d for the number)', 'pricewise-calculator-pro' ), 'group' => 'status' ),
@@ -111,6 +112,19 @@ function pwcp_customer_text_label_groups() {
         'validation' => __( 'Validation messages', 'pricewise-calculator-pro' ),
         'live'       => __( 'Live price messages', 'pricewise-calculator-pro' ),
     );
+}
+
+/**
+ * The product price a calculator starts from (its base_price).
+ *
+ * A discount plugin that takes its discount off the finished calculated price instead
+ * (DiscountWise does) hands back its undiscounted price here, so no discount counts twice.
+ *
+ * @param WC_Product $product Product or variation.
+ * @return float
+ */
+function pwcp_base_price( $product ) {
+    return (float) apply_filters( 'pwcp_base_price', (float) $product->get_price(), $product );
 }
 
 /**

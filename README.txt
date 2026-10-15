@@ -3,7 +3,7 @@ Contributors: devtonicstudios, hamzaafridi05
 Tags: measurement price calculator, price calculator, product add ons, cost calculator, woocommerce
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 2.0.4
+Stable tag: 2.0.5
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -97,7 +97,7 @@ The free version is the formula based price calculator, applied to all your prod
 * PDF quotes. A clean, branded PDF on every order, attached to the order email if you want it.
 * More control. Show and hide field rules, colour and image swatches, the step by step layout, per product and per category targeting, editing a configured item from the cart, and order email alerts.
 
-See what PriceWise Pro adds, or open the live calculators and use them yourself. They are working calculators on a real shop, not screenshots.
+[See what PriceWise Pro adds](https://devtonicstudios.com/pricewise-pro/), or [open the live calculators](https://devtonicstudios.com/pricewise-demos/) and use them yourself. They are working calculators on a real shop, not screenshots.
 
 = How it works =
 
@@ -201,6 +201,11 @@ Two things to check: the calculator needs at least one field added, and the WooC
 
 == Changelog ==
 
+= 2.0.5 - 2026-09-27 =
+* Fix: with DiscountWise running, the basket charged the product's own price instead of the calculator's price, for example a sign priced at $740 went in at $166.50. The calculator's price now always reaches the basket and the order.
+* New: works with DiscountWise 1.0.1. A percentage, amount or bulk (quantity) discount comes off the finished calculated price, and the calculator shows it as its own Discount line with the price the basket will charge. The price follows the quantity box, so a bulk discount shows before Add to Cart.
+* Tweak: a minus amount in the price breakdown is written the way WooCommerce writes it, -$74.00.
+
 = 2.0.4 - 2026-09-24 =
 * Fix: pressing Enter in a number box hid that box when the calculator shows every field in one card or inline. Enter now works the price out and every box stays on screen.
 * Fix: the price did not always update after Backspace or fast typing. A change made while the last price was still loading was dropped, so the old price stayed on screen. It is now priced as soon as that answer is back.
@@ -235,6 +240,9 @@ Two things to check: the calculator needs at least one field added, and the WooC
 * Initial release: number-field price calculators with a live price and WooCommerce cart integration.
 
 == Upgrade Notice ==
+
+= 2.0.5 =
+Works with DiscountWise: its discounts now come off the calculated price, on the product page and in the basket alike. Your calculators and settings are untouched.
 
 = 2.0.4 =
 Fixes number boxes in the all-in-one and inline layouts: Enter no longer hides a box, the price updates after Backspace, and a 0 below the minimum no longer counts as filled. Your calculators and settings are untouched.

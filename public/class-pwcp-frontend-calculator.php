@@ -791,6 +791,7 @@ $css .= 'background: #ffffff;';
 			$calculator_id = isset( $_POST['calculator_id'] ) ? absint( $_POST['calculator_id'] ) : 0;
 			$product_id = isset( $_POST['product_id'] ) ? absint( $_POST['product_id'] ) : 0;
 			$variation_id = isset( $_POST['variation_id'] ) ? absint( $_POST['variation_id'] ) : 0;
+			$quantity = isset( $_POST['quantity'] ) ? max( 1, absint( $_POST['quantity'] ) ) : 1;
 			$field_values_raw = isset( $_POST['field_values'] ) && is_array( $_POST['field_values'] ) ? wp_unslash( $_POST['field_values'] ) : array();
 			
 			if ( ! $calculator_id ) {
@@ -845,11 +846,12 @@ $css .= 'background: #ffffff;';
 			// price for a simple product). How it combines with the calculator is set
 			// per calculator: replace / add on top / use as base_price in the formula.
 			$base_price = 0;
+			$priced     = null;
 			if ( function_exists( 'wc_get_product' ) ) {
 				$priced_id = $variation_id ? $variation_id : $product_id;
 				$priced    = $priced_id ? wc_get_product( $priced_id ) : null;
 				if ( $priced && is_a( $priced, 'WC_Product' ) ) {
-					$base_price = (float) $priced->get_price();
+					$base_price = pwcp_base_price( $priced );
 				}
 			}
 
@@ -857,15 +859,32 @@ $css .= 'background: #ffffff;';
 			$calculation_result = class_exists( 'PWCP_Formula_Engine' )
 				? PWCP_Formula_Engine::compute_total( $calculator, $sanitized_values, $fields, $base_price )
 				: $this->pwcp_calculate_formula_live( $calculator->formula, $sanitized_values, $fields );
-			
+
 			$final_price = max( 0, $calculation_result );
+			$breakdown   = class_exists( 'PWCP_Formula_Engine' ) ? PWCP_Formula_Engine::breakdown( $calculator, $sanitized_values, $fields, $base_price ) : null;
+
+			$this->pwcp_log_calculation( $calculator_id, $product_id, $sanitized_values, $final_price, $base_price );
+
+			// A discount plugin (DiscountWise) takes its discount off the finished price in the
+			// cart. Show the same here, as its own line, for the quantity chosen.
+			if ( $final_price > 0 && $priced ) {
+				$discounted = max( 0, round( (float) apply_filters( 'pwcp_price_after_discounts', $final_price, $priced, $quantity ), 2 ) );
+				if ( $discounted < $final_price ) {
+					if ( is_array( $breakdown ) && isset( $breakdown['lines'] ) ) {
+						$breakdown['lines'][] = array(
+							'label'  => $this->pwcp_text( 'breakdown_discount' ),
+							'amount' => round( $discounted - $final_price, 2 ),
+						);
+						$breakdown['total'] = $discounted;
+					}
+					$final_price = $discounted;
+				}
+			}
 			$formatted_price = $this->pwcp_format_price_with_settings( $final_price );
-			
+
 			$selection_count = count( array_filter( $sanitized_values ) );
 			$message = $this->pwcp_get_live_calculation_message( $selection_count, $final_price );
-			
-			$this->pwcp_log_calculation( $calculator_id, $product_id, $sanitized_values, $final_price, $base_price );
-			
+
 			PWCP_Response_Factory::calculation_success(
 				$final_price,
 				$sanitized_values,
@@ -876,7 +895,9 @@ $css .= 'background: #ffffff;';
 					'selection_count'        => $selection_count,
 					'is_live_calculation'    => true,
 					'calculation_breakdown'  => $this->pwcp_get_calculation_breakdown( $calculator->formula, $sanitized_values ),
-					'breakdown'              => class_exists( 'PWCP_Formula_Engine' ) ? PWCP_Formula_Engine::breakdown( $calculator, $sanitized_values, $fields, $base_price ) : null,
+					'breakdown'              => $breakdown,
+					// Ask again when the quantity changes: a quantity discount may apply.
+					'follow_quantity'        => has_filter( 'pwcp_price_after_discounts' ),
 					'message'                => $message,
 				)
 			);
