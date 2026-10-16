@@ -455,7 +455,7 @@ class PWCP_Admin_Dashboard {
                                 </div>
                                 
                                 <div class="pwcp-plugin-actions">
-                                <a href="<?php echo esc_url( 'https://devtonicstudios.com/pricewise-calculator-documentation/' ); ?>" class="pwcp-btn pwcp-btn-outline pwcp-btn-sm" target="_blank" rel="noopener noreferrer">
+                                <a href="<?php echo esc_url( 'https://devtonicstudios.com/docs/plugin/pricewise-pro/' ); ?>" class="pwcp-btn pwcp-btn-outline pwcp-btn-sm" target="_blank" rel="noopener noreferrer">
     <?php esc_html_e( 'Documentation', 'pricewise-calculator-pro' ); ?>
 </a>
                                     <a href="<?php echo esc_url( 'mailto:support@devtonicstudios.com' ); ?>" class="pwcp-btn pwcp-btn-outline pwcp-btn-sm">

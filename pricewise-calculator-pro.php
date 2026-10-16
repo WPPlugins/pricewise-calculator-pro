@@ -3,7 +3,7 @@
  * Plugin Name: PriceWise - Measurement Price Calculator & Price by Formula for WooCommerce
  * Plugin URI: https://devtonicstudios.com
  * Description: WooCommerce price calculator. Customers type a size or quantity and your formula sets the price live, re-checked on the server, into the cart. Premium adds measurement, more field types, and PDF quotes.
- * Version: 2.0.5
+ * Version: 2.0.6
  * Author: Devtonic Studios
  * Author URI: https://devtonicstudios.com
  * Text Domain: pricewise-calculator-pro
@@ -12,7 +12,7 @@
  * Tested up to: 7.1
  * Requires PHP: 7.4
  * WC requires at least: 5.0
- * WC tested up to: 11.1
+ * WC tested up to: 11.2
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Network: false
@@ -25,7 +25,7 @@ if (!defined('ABSPATH')) {
 define('PWCP_PLUGIN_FILE', __FILE__);
 define('PWCP_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('PWCP_PLUGIN_URL', plugin_dir_url(__FILE__));
-define('PWCP_PLUGIN_VERSION', '2.0.5');
+define('PWCP_PLUGIN_VERSION', '2.0.6');
 define('PWCP_TEXT_DOMAIN', 'pricewise-calculator-pro');
 define('PWCP_PLUGIN_BASENAME', plugin_basename(__FILE__));
 

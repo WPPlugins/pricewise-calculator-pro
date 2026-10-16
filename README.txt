@@ -3,7 +3,7 @@ Contributors: devtonicstudios, hamzaafridi05
 Tags: measurement price calculator, price calculator, product add ons, cost calculator, woocommerce
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 2.0.5
+Stable tag: 2.0.6
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -21,6 +21,12 @@ The price is worked out again on your server when the item is added to the cart,
 You write the formula one time. The plugin does the maths every time someone fills in the boxes.
 
 The free version is the full price by formula calculator: number fields, your formula, a live price, and the WooCommerce cart. That covers pricing by area, by length, by weight, by quantity, or by any rule you can write down. PriceWise Pro adds measurement fields with real units and the product add ons side of it, which is dropdowns, checkboxes, swatches, file upload and the rest.
+
+= See it working =
+
+https://www.youtube.com/watch?v=zpc9WNolELo
+
+The video shows PriceWise Pro. The free version works the same way with number fields and your formula, applied to all your products.
 
 = What the free version does =
 
@@ -201,6 +207,13 @@ Two things to check: the calculator needs at least one field added, and the WooC
 
 == Changelog ==
 
+= 2.0.6 - 2026-10-17 =
+* Fix: words stay readable whatever colours you pick. The price and the words in the footer, the cost list, the title and the Add to Cart label are checked against the colour behind them and made darker or lighter only where they could not be read (with StoreWise's starter colours the footer words were dark on dark, and the purple price was faint on the light purple footer).
+* Tweak: the Global Calculator choice no longer says it works "via shortcode". It shows on every product in your shop.
+* Tweak: the Documentation buttons open the PriceWise help pages directly.
+* Fix: saving Settings > Design switched the hover animation and the card shadow off, because the Design tab has no box for either. A save now keeps them as they were.
+* Tweak: tested with WooCommerce 11.2.
+
 = 2.0.5 - 2026-09-27 =
 * Fix: with DiscountWise running, the basket charged the product's own price instead of the calculator's price, for example a sign priced at $740 went in at $166.50. The calculator's price now always reaches the basket and the order.
 * New: works with DiscountWise 1.0.1. A percentage, amount or bulk (quantity) discount comes off the finished calculated price, and the calculator shows it as its own Discount line with the price the basket will charge. The price follows the quantity box, so a bulk discount shows before Add to Cart.
@@ -240,6 +253,9 @@ Two things to check: the calculator needs at least one field added, and the WooC
 * Initial release: number-field price calculators with a live price and WooCommerce cart integration.
 
 == Upgrade Notice ==
+
+= 2.0.6 =
+Words on the calculator stay readable whatever colours you pick, and saving Design keeps the hover animation and card shadow. Your calculators and settings are untouched.
 
 = 2.0.5 =
 Works with DiscountWise: its discounts now come off the calculated price, on the product page and in the basket alike. Your calculators and settings are untouched.

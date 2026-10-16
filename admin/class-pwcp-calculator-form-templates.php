@@ -350,7 +350,7 @@ class PWCP_Calculator_Form_Templates {
                                                     <div class="pwcp-strategy-icon pwcp-icon-global"></div>
                                                     <div class="pwcp-strategy-content">
                                                         <h4 class="pwcp-strategy-title"><?php esc_html_e('Global Calculator', 'pricewise-calculator-pro'); ?></h4>
-                                                        <p class="pwcp-strategy-desc"><?php esc_html_e('Available everywhere on your site via shortcode', 'pricewise-calculator-pro'); ?></p>
+                                                        <p class="pwcp-strategy-desc"><?php esc_html_e('Shows on every product in your shop', 'pricewise-calculator-pro'); ?></p>
                                                     </div>
                                                     <div class="pwcp-strategy-check"></div>
                                                 </label>

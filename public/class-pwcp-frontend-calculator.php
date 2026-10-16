@@ -197,6 +197,22 @@ public function pwcp_output_dynamic_css() {
     $animation_effects = $this->get_setting( 'design', 'animation_effects', true );
     $calculator_width = $this->get_setting( 'design', 'calculator_width', 'auto' );
     
+		/*
+		 * Readable words, whatever colours the shop picks (from PriceWise Pro 2.5.4). Every word
+		 * drawn on a colour from these settings is checked against that colour (4.5 to 1) and made
+		 * darker or lighter only when it could not be read. Before, with StoreWise's starter colours
+		 * the footer words were dark on dark, the purple price was faint on the light purple footer,
+		 * and a light brand colour hid the white title.
+		 */
+		$pwcp_hdr_dark      = $this->pwcp_adjust_color_brightness( $header_bg_color, -10 );
+		$title_color        = $this->pwcp_readable_on( $title_color, array( $header_bg_color, $pwcp_hdr_dark ), 4.5 );
+		$subtitle_color     = $this->pwcp_readable_on( $subtitle_color, array( $header_bg_color, $pwcp_hdr_dark ), 4.5 );
+		$price_badge_text_color = $this->pwcp_readable_on( $price_badge_text_color, array( $price_badge_bg_color ), 4.5 );
+		$footer_text_color  = $this->pwcp_readable_on( $footer_text_color, array( $footer_bg_color ), 4.5 );
+		$price_label_color  = $this->pwcp_readable_on( $price_label_color, array( $footer_bg_color ), 4.5 );
+		$footer_price_color = $this->pwcp_readable_on( $footer_price_color, array( $footer_bg_color ), 4.5 );
+		$validation_text_color = $this->pwcp_readable_on( $validation_text_color, array( $validation_bg_color, $this->pwcp_adjust_color_brightness( $validation_bg_color, -20 ) ), 4.5 );
+
 		// Build CSS string
 		$css = '/* PriceWise Calculator Pro - Dynamic CSS */';
 		$css .= '.pwcp-cond-hidden{display:none !important;}';
@@ -477,6 +493,13 @@ $css .= '}';
 		$css .= '.pwcp-progress-text strong {';
 		$css .= 'color: ' . esc_attr( $footer_text_color ) . ';';
 		$css .= '}';
+
+		// The words on the footer follow its readable colours: the price label, the cost list under
+		// the total (it had fixed dark greys) and its Total row. Inline keeps its own light box.
+		$css .= '.pwcp-calculator-container:not(.pwcp-display-inline) .pwcp-footer-section .pwcp-price-label{color:' . esc_attr( $price_label_color ) . ';}';
+		$css .= '.pwcp-calculator-container:not(.pwcp-display-inline) .pwcp-footer-section .pwcp-breakdown-row{color:' . esc_attr( $footer_text_color ) . ';}';
+		$css .= '.pwcp-calculator-container:not(.pwcp-display-inline) .pwcp-footer-section .pwcp-breakdown-total{color:' . esc_attr( $footer_price_color ) . ';}';
+		$css .= '.pwcp-calculator-container .pwcp-required-indicator{color:#c62828 !important;}';
 		
 		if ( $animation_effects ) {
 			$css .= '.pwcp-field-step {';
@@ -616,8 +639,22 @@ $css .= 'background: #ffffff;';
 		$css .= '.pwcp-calculator-container.pwcp-modern-design .pwcp-cart-action .single_add_to_cart_button,.pwcp-calculator-container .pwcp-cart-action button.single_add_to_cart_button{flex:1 1 0 !important;width:auto !important;min-width:0 !important;min-height:0 !important;height:auto !important;display:flex !important;align-items:center !important;justify-content:center !important;float:none !important;box-sizing:border-box !important;margin:0 !important;padding:10px 18px !important;background:#844CA9 !important;background-image:none !important;background-color:#844CA9 !important;color:#fff !important;border:0 !important;border-radius:9px !important;outline:0 !important;font-size:14px !important;font-weight:600 !important;line-height:1.2 !important;text-transform:none !important;text-shadow:none !important;letter-spacing:normal !important;box-shadow:0 2px 8px rgba(132,76,169,.22) !important;cursor:pointer !important;transform:none !important;transition:background .2s ease,box-shadow .2s ease !important;}';
 		$css .= '.pwcp-calculator-container.pwcp-modern-design .pwcp-cart-action .single_add_to_cart_button:hover,.pwcp-calculator-container.pwcp-modern-design .pwcp-cart-action .single_add_to_cart_button:focus{background:#6f3f8f !important;background-color:#6f3f8f !important;color:#fff !important;box-shadow:0 4px 14px rgba(132,76,169,.32) !important;transform:none !important;}';
 		// Admin-set Add to Cart button colour (Settings > Design) overrides the default purple above.
-		$css .= '.pwcp-calculator-container.pwcp-modern-design .pwcp-cart-action .single_add_to_cart_button,.pwcp-calculator-container .pwcp-cart-action button.single_add_to_cart_button{background:' . esc_attr( $add_to_cart_button_color ) . ' !important;background-color:' . esc_attr( $add_to_cart_button_color ) . ' !important;}';
-		$css .= '.pwcp-calculator-container.pwcp-modern-design .pwcp-cart-action .single_add_to_cart_button:hover,.pwcp-calculator-container.pwcp-modern-design .pwcp-cart-action .single_add_to_cart_button:focus{background:' . esc_attr( $this->pwcp_adjust_color_brightness( $add_to_cart_button_color, -12 ) ) . ' !important;background-color:' . esc_attr( $this->pwcp_adjust_color_brightness( $add_to_cart_button_color, -12 ) ) . ' !important;}';
+		// Add to Cart / Buy Now button + quantity stepper colour, from the design setting. Its
+		// label is white or near-black, whichever reads better on it, and the quantity plus and
+		// minus are a light tint of the same colour, so any colour a shop picks stays readable.
+		$pwcp_atc       = $this->get_setting( 'design', 'add_to_cart_button_color', '#844CA9' );
+		$pwcp_atc_hover = $this->pwcp_adjust_color_brightness( $pwcp_atc, -12 );
+		$pwcp_atc_label = $this->pwcp_readable_text_color( $pwcp_atc );
+		$pwcp_atc_rgb   = str_replace( ' ', '', $this->pwcp_hex_to_rgb( $pwcp_atc ) );
+		// The plus and minus are drawn in the button colour when it reads on its own tint (3:1 for
+		// controls), else in the readable dark or white: a pale button colour stays usable.
+		$pwcp_qty_ink   = ( $this->pwcp_contrast_ratio( $pwcp_atc, $this->pwcp_tint( $pwcp_atc, 0.90 ) ) >= 3 ) ? $pwcp_atc : $this->pwcp_readable_text_color( $this->pwcp_tint( $pwcp_atc, 0.90 ) );
+		$css .= '.pwcp-calculator-container.pwcp-modern-design .pwcp-cart-action .single_add_to_cart_button,.pwcp-calculator-container .pwcp-cart-action button.single_add_to_cart_button{background:' . esc_attr( $pwcp_atc ) . ' !important;background-color:' . esc_attr( $pwcp_atc ) . ' !important;color:' . esc_attr( $pwcp_atc_label ) . ' !important;box-shadow:0 2px 8px rgba(' . $pwcp_atc_rgb . ',.25) !important;}';
+		$css .= '.pwcp-calculator-container.pwcp-modern-design .pwcp-cart-action .single_add_to_cart_button:hover,.pwcp-calculator-container.pwcp-modern-design .pwcp-cart-action .single_add_to_cart_button:focus{background:' . esc_attr( $pwcp_atc_hover ) . ' !important;background-color:' . esc_attr( $pwcp_atc_hover ) . ' !important;color:' . esc_attr( $pwcp_atc_label ) . ' !important;box-shadow:0 4px 14px rgba(' . $pwcp_atc_rgb . ',.32) !important;}';
+		$css .= '.pwcp-cart-action .pwcp-qty{border-color:' . esc_attr( $this->pwcp_tint( $pwcp_atc, 0.75 ) ) . ' !important;}';
+		$css .= '.pwcp-cart-action .pwcp-qty-btn{background:' . esc_attr( $this->pwcp_tint( $pwcp_atc, 0.90 ) ) . ' !important;color:' . esc_attr( $pwcp_qty_ink ) . ' !important;}';
+		$css .= '.pwcp-cart-action .pwcp-qty-btn:hover{background:' . esc_attr( $this->pwcp_tint( $pwcp_atc, 0.82 ) ) . ' !important;}';
+		$css .= '.pwcp-cart-action .pwcp-qty-num{border-left-color:' . esc_attr( $this->pwcp_tint( $pwcp_atc, 0.85 ) ) . ' !important;border-right-color:' . esc_attr( $this->pwcp_tint( $pwcp_atc, 0.85 ) ) . ' !important;}';
 		// Hide the native button + quantity from first paint (no load flash) until the JS
 		// relocates them into the card. Gated on a class a script sets immediately AND on the
 		// simple-product wrapper, so it never touches variable products or add-to-cart is left
@@ -716,6 +753,120 @@ $css .= 'background: #ffffff;';
 		wp_add_inline_style( 'pwcp-dynamic-inline', $css );
 	}
 	
+	/**
+	 * White or near-black, whichever has the higher contrast on a colour, for a label that
+	 * stays readable on any button colour.
+	 *
+	 * @param string $hex_color Background hex colour.
+	 * @return string '#FFFFFF' or '#1D1D1F'.
+	 */
+	private function pwcp_readable_text_color( $hex_color, $also = '' ) {
+		$white = $this->pwcp_contrast_ratio( $hex_color, '#FFFFFF' );
+		$dark  = $this->pwcp_contrast_ratio( $hex_color, '#1D1D1F' );
+		if ( '' !== $also ) {
+			// A second colour the label sits on (a button's hover): the one that reads on both.
+			$white = min( $white, $this->pwcp_contrast_ratio( $also, '#FFFFFF' ) );
+			$dark  = min( $dark, $this->pwcp_contrast_ratio( $also, '#1D1D1F' ) );
+		}
+		return ( $white >= $dark ) ? '#FFFFFF' : '#1D1D1F';
+	}
+
+	/**
+	 * A colour for words on one or more backgrounds: the shop's colour where it reads (contrast
+	 * at least $min on every background), else a shade of it made darker (on light backgrounds)
+	 * or lighter (on dark ones) a tenth at a time until it does.
+	 *
+	 * @param string   $hex_color   The colour the shop picked for the words.
+	 * @param string[] $backgrounds Hex colours the words sit on.
+	 * @param float    $min         Contrast needed: 4.5 for words, 3 for big words.
+	 * @return string Hex colour.
+	 */
+	private function pwcp_readable_on( $hex_color, $backgrounds, $min = 4.5 ) {
+		$hex = ltrim( (string) $hex_color, '#' );
+		if ( 6 !== strlen( $hex ) || ! ctype_xdigit( $hex ) || empty( $backgrounds ) ) {
+			return $hex_color;
+		}
+		$worst = function ( $c ) use ( $backgrounds ) {
+			$m = 21.0;
+			foreach ( $backgrounds as $bg ) {
+				$m = min( $m, $this->pwcp_contrast_ratio( $c, $bg ) );
+			}
+			return $m;
+		};
+		$color = '#' . strtolower( $hex );
+		if ( $worst( $color ) >= $min ) {
+			return $hex_color;
+		}
+		$rgb0 = array( hexdec( substr( $hex, 0, 2 ) ), hexdec( substr( $hex, 2, 2 ) ), hexdec( substr( $hex, 4, 2 ) ) );
+		if ( max( $rgb0 ) - min( $rgb0 ) < 24 ) {
+			$plain = $this->pwcp_readable_text_color( $backgrounds[0] );
+			if ( $worst( $plain ) >= $min ) {
+				return $plain;
+			}
+		}
+		// Darker on light backgrounds, lighter on dark ones (judged by the first background).
+		$darken = ( '#1D1D1F' === $this->pwcp_readable_text_color( $backgrounds[0] ) );
+		$rgb    = array( hexdec( substr( $hex, 0, 2 ) ), hexdec( substr( $hex, 2, 2 ) ), hexdec( substr( $hex, 4, 2 ) ) );
+		for ( $i = 0; $i < 30; $i++ ) {
+			foreach ( $rgb as $k => $v ) {
+				$rgb[ $k ] = $darken ? (int) floor( $v * 0.9 ) : (int) min( 255, ceil( $v + ( 255 - $v ) * 0.1 ) );
+			}
+			$color = sprintf( '#%02x%02x%02x', $rgb[0], $rgb[1], $rgb[2] );
+			if ( $worst( $color ) >= $min ) {
+				return $color;
+			}
+		}
+		return $this->pwcp_readable_text_color( $backgrounds[0] );
+	}
+
+	/**
+	 * Contrast ratio between two hex colours (WCAG 2 formula), 1 to 21.
+	 *
+	 * @param string $hex_a First colour.
+	 * @param string $hex_b Second colour.
+	 * @return float
+	 */
+	private function pwcp_contrast_ratio( $hex_a, $hex_b ) {
+		$lum = function ( $hex_color ) {
+			$h = ltrim( (string) $hex_color, '#' );
+			if ( 6 !== strlen( $h ) || ! ctype_xdigit( $h ) ) {
+				return 0.0;
+			}
+			$l = 0.0;
+			foreach ( array( 0 => 0.2126, 2 => 0.7152, 4 => 0.0722 ) as $i => $w ) {
+				$c  = hexdec( substr( $h, $i, 2 ) ) / 255;
+				$c  = ( $c <= 0.03928 ) ? $c / 12.92 : pow( ( $c + 0.055 ) / 1.055, 2.4 );
+				$l += $w * $c;
+			}
+			return $l;
+		};
+		$a = $lum( $hex_a );
+		$b = $lum( $hex_b );
+		return ( max( $a, $b ) + 0.05 ) / ( min( $a, $b ) + 0.05 );
+	}
+
+	/**
+	 * A colour mixed with white: 0 keeps it, 0.9 is a pale tint. A plus or minus drawn in the
+	 * button colour itself on a 0.9 tint of it stays readable for any colour a shop picks.
+	 *
+	 * @param string $hex_color Hex colour.
+	 * @param float  $white     Share of white, 0 to 1.
+	 * @return string Hex colour.
+	 */
+	private function pwcp_tint( $hex_color, $white ) {
+		$hex = ltrim( (string) $hex_color, '#' );
+		if ( 6 !== strlen( $hex ) || ! ctype_xdigit( $hex ) ) {
+			return '#' . $hex;
+		}
+		$white = max( 0.0, min( 1.0, (float) $white ) );
+		$out   = '#';
+		foreach ( array( 0, 2, 4 ) as $i ) {
+			$c    = hexdec( substr( $hex, $i, 2 ) );
+			$out .= sprintf( '%02x', (int) round( $c + ( 255 - $c ) * $white ) );
+		}
+		return $out;
+	}
+
 	/**
 	 * Adjust color brightness
 	 *

@@ -2154,7 +2154,7 @@ msgid "Global Calculator"
 msgstr ""
 
 #: admin/class-pwcp-calculator-form-templates.php:355
-msgid "Available everywhere on your site via shortcode"
+msgid "Shows on every product in your shop"
 msgstr ""
 
 #: admin/class-pwcp-calculator-form-templates.php:371

@@ -1112,7 +1112,7 @@ class PWCP_Admin_Settings extends PWCP_Base_Ajax_Handler {
                 </div>
                 
                 <div class="pwcp-plugin-actions">
-                 <a href="<?php echo esc_url( 'https://devtonicstudios.com/pricewise-calculator-documentation/' ); ?>" class="pwcp-btn pwcp-btn-outline pwcp-btn-sm" target="_blank" rel="noopener noreferrer">
+                 <a href="<?php echo esc_url( 'https://devtonicstudios.com/docs/plugin/pricewise-pro/' ); ?>" class="pwcp-btn pwcp-btn-outline pwcp-btn-sm" target="_blank" rel="noopener noreferrer">
     <?php esc_html_e( 'Documentation', 'pricewise-calculator-pro' ); ?>
 </a>
                     <a href="mailto:support@devtonicstudios.com" class="pwcp-btn pwcp-btn-outline pwcp-btn-sm">
@@ -1211,8 +1211,15 @@ class PWCP_Admin_Settings extends PWCP_Base_Ajax_Handler {
         $sanitized['progress_bar_color'] = sanitize_hex_color($input['progress_bar_color'] ?? '#844CA9');
         
         $sanitized['border_radius'] = absint($input['border_radius'] ?? 12);
-        $sanitized['box_shadow'] = !empty($input['box_shadow']);
-        $sanitized['animation_effects'] = !empty($input['animation_effects']);
+        // The Design tab has no box for these two, so a save must keep what is
+        // stored instead of reading the missing box as "off".
+        $stored = get_option('pwcp_design_settings', array());
+        $stored = is_array($stored) ? $stored : array();
+        foreach (array('box_shadow', 'animation_effects') as $flag) {
+            $sanitized[$flag] = array_key_exists($flag, $input)
+                ? !empty($input[$flag])
+                : (array_key_exists($flag, $stored) ? (bool) $stored[$flag] : true);
+        }
         $sanitized['calculator_width'] = sanitize_text_field($input['calculator_width'] ?? 'auto');
 
         $fs_preset = sanitize_text_field($input['field_spacing_preset'] ?? 'comfortable');
