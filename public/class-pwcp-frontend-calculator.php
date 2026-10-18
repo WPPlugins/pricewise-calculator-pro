@@ -477,6 +477,9 @@ $css .= '}';
 		$css .= 'color: ' . esc_attr( $footer_price_color ) . ';';
 		$css .= 'font-weight: 700;';
 		$css .= '}';
+		// No price yet (a required box is still empty): quieter, and words in place of a number where there is no progress line.
+		$css .= '#calculatedPrice.pwcp-price-pending{opacity:.6;}';
+		$css .= '#calculatedPrice.pwcp-price-pending--text,.pwcp-display-inline #calculatedPrice.pwcp-price-pending--text{font-size:15px !important;font-weight:600 !important;letter-spacing:0 !important;}';
 		
 		$css .= '.pwcp-price-indicator {';
 		$css .= 'color: ' . esc_attr( $price_label_color ) . ';';
@@ -992,7 +995,30 @@ $css .= 'background: #ffffff;';
 			$sanitized_values = PWCP_Input_Sanitizer::sanitize_calculation_values(
 				wp_json_encode( $field_values_raw )
 			);
-			
+
+			// No price until every required box is filled, the same rule the page uses.
+			// An empty box counted as 1 in the formula, so with only the width typed the
+			// card showed a part price that jumped once the length was typed. "Always
+			// Enabled" shops keep their price: their customer can buy at it straight away.
+			$pwcp_missing = $this->pwcp_live_missing_required( $sanitized_values, $fields );
+			$pwcp_always  = ( 'disabled' === $this->get_setting( 'general', 'add_to_cart_requirement', 'all_required' ) );
+			if ( ! empty( $pwcp_missing ) && ! $pwcp_always ) {
+				PWCP_Response_Factory::calculation_success(
+					0,
+					array(),
+					$calculator_id,
+					array(
+						'formatted_price' => '',
+						'breakdown'       => null,
+						'incomplete'      => true,
+						'missing_fields'  => $pwcp_missing,
+						'is_ready_state'  => true,
+						'message'         => $this->pwcp_text( 'live_more' ),
+					)
+				);
+				wp_die();
+			}
+
 			// The base price is the selected variation's price (or the product's own
 			// price for a simple product). How it combines with the calculator is set
 			// per calculator: replace / add on top / use as base_price in the formula.
@@ -1050,6 +1076,7 @@ $css .= 'background: #ffffff;';
 					// Ask again when the quantity changes: a quantity discount may apply.
 					'follow_quantity'        => has_filter( 'pwcp_price_after_discounts' ),
 					'message'                => $message,
+					'incomplete'             => ! empty( $pwcp_missing ),
 				)
 			);
 			
@@ -1070,6 +1097,41 @@ $css .= 'background: #ffffff;';
 		wp_die();
 	}
 	
+	/**
+	 * Required boxes still empty, for the live price only. A box counts as filled when
+	 * it holds a number inside the field's own min and max, read the way the box is
+	 * drawn (pwcp_render_modern_number_field), so the server and the page agree.
+	 * Prices are not touched.
+	 *
+	 * @param array $values Sanitised answers.
+	 * @param array $fields Field rows.
+	 * @return string[] Field keys.
+	 */
+	private function pwcp_live_missing_required( $values, $fields ) {
+		$missing = array();
+		foreach ( (array) $fields as $field ) {
+			if ( empty( $field->field_required ) ) {
+				continue;
+			}
+			$key   = sanitize_key( $field->field_key ?? '' );
+			$value = isset( $values[ $key ] ) ? $values[ $key ] : null;
+			if ( is_array( $value ) ) {
+				$filled = '' !== trim( implode( '', array_filter( $value, 'is_scalar' ) ) );
+			} else {
+				$text   = is_scalar( $value ) ? trim( (string) $value ) : '';
+				$rules  = json_decode( (string) ( $field->field_validation ?? '' ), true );
+				$rules  = is_array( $rules ) ? $rules : array();
+				$filled = is_numeric( $text )
+					&& ! ( isset( $rules['min'] ) && (float) $text < floatval( $rules['min'] ) )
+					&& ! ( isset( $rules['max'] ) && (float) $text > floatval( $rules['max'] ) );
+			}
+			if ( ! $filled ) {
+				$missing[] = $key;
+			}
+		}
+		return $missing;
+	}
+
 	/**
 	 * Format price using calculation settings
 	 *
@@ -1369,8 +1431,9 @@ public function pwcp_enqueue_frontend_assets() {
 					<span class="pwcp-price-label">
 						<?php echo esc_html( $this->pwcp_text( 'price_label' ) ); ?>
 					</span>
-					<span class="pwcp-price-amount" id="calculatedPrice">
-						<?php echo esc_html( $this->pwcp_format_price_with_settings( 0 ) ); ?>
+					<?php $pwcp_pending_text = ( 'inline' === $pwcp_display_style || $pwcp_is_single ); ?>
+					<span class="pwcp-price-amount pwcp-price-pending<?php echo $pwcp_pending_text ? ' pwcp-price-pending--text' : ''; ?>" id="calculatedPrice">
+						<?php echo esc_html( $pwcp_pending_text ? $this->pwcp_text( 'live_more' ) : "\u{2013}" ); ?>
 					</span>
 				</div>
 

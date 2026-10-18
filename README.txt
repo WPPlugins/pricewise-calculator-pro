@@ -3,7 +3,7 @@ Contributors: devtonicstudios, hamzaafridi05
 Tags: measurement price calculator, price calculator, product add ons, cost calculator, woocommerce
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 2.0.6
+Stable tag: 2.0.7
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -24,7 +24,7 @@ The free version is the full price by formula calculator: number fields, your fo
 
 = See it working =
 
-https://www.youtube.com/watch?v=zpc9WNolELo
+https://www.youtube.com/watch?v=6hxiXJDiUkk
 
 The video shows PriceWise Pro. The free version works the same way with number fields and your formula, applied to all your products.
 
@@ -207,6 +207,10 @@ Two things to check: the calculator needs at least one field added, and the WooC
 
 == Changelog ==
 
+= 2.0.7 - 2026-10-17 =
+* Fix: the calculator showed a price before every required box was filled. An empty box counted as 1 in the formula, so a 4 by 5 metre floor at $12.50 a square metre showed $50.00 with only the width typed, then jumped to $250.00 once the length was typed. The price now waits until every required box is filled, the "1 of 2 required fields complete" line says what is left, and the server gives no price for a half-filled calculator either. Shops that set Add to Cart to Always Enabled still show the price straight away, because their customer can buy at it. A filled-in calculator, the basket and the order are priced exactly as before.
+* Tweak: until the price is ready, the total shows a dash instead of $0.00. Inline and one-box calculators, which have no required-fields line, show "Add more options to see pricing" there; you can change the words in Settings > Text & Labels.
+
 = 2.0.6 - 2026-10-17 =
 * Fix: words stay readable whatever colours you pick. The price and the words in the footer, the cost list, the title and the Add to Cart label are checked against the colour behind them and made darker or lighter only where they could not be read (with StoreWise's starter colours the footer words were dark on dark, and the purple price was faint on the light purple footer).
 * Tweak: the Global Calculator choice no longer says it works "via shortcode". It shows on every product in your shop.
@@ -253,6 +257,9 @@ Two things to check: the calculator needs at least one field added, and the WooC
 * Initial release: number-field price calculators with a live price and WooCommerce cart integration.
 
 == Upgrade Notice ==
+
+= 2.0.7 =
+The price now waits until every required box is filled, so customers no longer see a part price that changes as they type. Your calculators and settings are untouched.
 
 = 2.0.6 =
 Words on the calculator stay readable whatever colours you pick, and saving Design keeps the hover animation and card shadow. Your calculators and settings are untouched.

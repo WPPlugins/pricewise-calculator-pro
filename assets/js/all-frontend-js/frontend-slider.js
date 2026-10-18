@@ -985,12 +985,23 @@ PWCPMaterialCalculator.prototype.initializeFileUploads = function() {
      * Show ready state
      */
     PWCPMaterialCalculator.prototype.showReadyState = function() {
-        var $priceElement = this.$priceDisplay;
-        
-        if ($priceElement.length) {
-            var formattedPrice = this.formatPriceAmount(0);
-            $priceElement.text(formattedPrice);
+        this.showPriceNotReady();
+    };
+
+    /**
+     * No price yet: a dash, or the "Add more options" words where the required-progress
+     * line is hidden (inline, one-box calculators). Never $0.00, which reads as free.
+     */
+    PWCPMaterialCalculator.prototype.showPriceNotReady = function() {
+        if (!this.$priceDisplay || !this.$priceDisplay.length) {
+            return;
         }
+        var asText = !!this.progressHidden;
+        this.$priceDisplay
+            .text(asText ? pwcpLabel('live_more', __('Add more options to see pricing', 'pricewise-calculator-pro')) : '\u2013')
+            .addClass('pwcp-price-pending')
+            .toggleClass('pwcp-price-pending--text', asText);
+        this.renderBreakdown(null);
     };
 
     /**
@@ -1328,47 +1339,32 @@ PWCPMaterialCalculator.prototype.initializeFileUploads = function() {
     };
 
     /**
+     * One required box filled? It needs a number inside the box's own min and max.
+     * The live price, the "x of y required fields complete" line and the price gate
+     * all use this one rule.
+     */
+    PWCPMaterialCalculator.prototype.isRequiredFieldFilled = function(fieldKey) {
+        var value = this.fieldValues[fieldKey];
+        if (!this.userInteractedFields.has(fieldKey) || value === undefined || value === null) {
+            return false;
+        }
+        if (Array.isArray(value)) {
+            return value.length > 0;
+        }
+        if (typeof value === 'string' && $.trim(value) === '') {
+            return false;
+        }
+        return this.numberInRange(this.$form.find('input.pwcp-number-input[data-field-key="' + fieldKey + '"]').first(), value);
+    };
+
+    /**
      * Check if required fields are complete
      */
     PWCPMaterialCalculator.prototype.areRequiredFieldsComplete = function() {
         var self = this;
-        var completedRequiredCount = 0;
-        
-        this.requiredFields.forEach(function(fieldKey) {
-            var value = self.fieldValues[fieldKey];
-            var hasInteracted = self.userInteractedFields.has(fieldKey);
-            var isCompleted = false;
-            
-            var $field = self.$form.find('[data-field-key="' + fieldKey + '"]').first();
-            var fieldType = $field.attr('type');
-            
-            if (fieldType === 'range' || $field.hasClass('pwcp-modern-slider')) {
-                isCompleted = hasInteracted && value !== undefined;
-            } else if (fieldType === 'radio') {
-                var radioName = $field.attr('name');
-                isCompleted = self.$form.find('input[name="' + radioName + '"]:checked').length > 0;
-            } else if (fieldType === 'checkbox') {
-                var checkboxName = $field.attr('name');
-                isCompleted = self.$form.find('input[name="' + checkboxName + '"]:checked').length > 0;
-            } else if ($field.hasClass('pwcp-select-hidden-input')) {
-                isCompleted = hasInteracted && value !== undefined && value !== '' && value !== null;
-            } else {
-                isCompleted = hasInteracted && value !== undefined && value !== '' && value !== null;
-                
-                if (Array.isArray(value)) {
-                    isCompleted = hasInteracted && value.length > 0;
-                }
-                if (isCompleted && !self.numberInRange($field, value)) {
-                    isCompleted = false;
-                }
-            }
-            
-            if (isCompleted) {
-                completedRequiredCount++;
-            }
+        return this.requiredFields.every(function(fieldKey) {
+            return self.isRequiredFieldFilled(fieldKey);
         });
-        
-        return completedRequiredCount === this.totalRequiredFields;
     };
 
     /**
@@ -2154,6 +2150,7 @@ PWCPMaterialCalculator.prototype.updateFieldValidation = function($field) {
             this.$container.addClass('pwcp-display-inline');
         }
 
+        this.progressHidden = !!(inline || singleField);
         if (inline || singleField) {
             // Keep just the price line; drop the step/required progress.
             this.$container.find('.pwcp-progress-bar, .pwcp-progress-text').hide();
@@ -2657,16 +2654,8 @@ PWCPMaterialCalculator.prototype.saveCurrentFieldValue = function($field) {
         var self = this;
         
         this.requiredFields.forEach(function(fieldKey) {
-            var value = self.fieldValues[fieldKey];
-            var hasInteracted = self.userInteractedFields.has(fieldKey);
-            
-            if (hasInteracted && value !== undefined && value !== '' && value !== null &&
-                self.numberInRange(self.$form.find('input.pwcp-number-input[data-field-key="' + fieldKey + '"]').first(), value)) {
-                if (Array.isArray(value) && value.length > 0) {
-                    completedRequiredCount++;
-                } else if (!Array.isArray(value)) {
-                    completedRequiredCount++;
-                }
+            if (self.isRequiredFieldFilled(fieldKey)) {
+                completedRequiredCount++;
             }
         });
         
@@ -2731,7 +2720,27 @@ PWCPMaterialCalculator.prototype.saveCurrentFieldValue = function($field) {
         if (typeof isInstant === 'undefined') {
             isInstant = this.isLiveCalculation;
         }
-        
+
+        // No request and no price until every required box is filled. An empty box
+        // counted as 1 in the formula, so with only the width typed the card showed
+        // a part price that jumped once the length was typed. "Always enabled" shops
+        // still ask and show the price: their customer can buy at it straight away.
+        if (this.addToCartRequirement !== 'disabled' && !this.areRequiredFieldsComplete()) {
+            this.calculationPending = false;
+            if (this.currentCalculationXHR && this.currentCalculationXHR.readyState !== 4) {
+                this.currentCalculationXHR.abort();
+            }
+            this.showPriceNotReady();
+            this.lastCalculation = null;
+            this.$form.find('#pwcp-calculated-price-field').val(0);
+            this.disableWooCommerceAddToCart();
+            this.addToCartEnabled = false;
+            if (!isInstant) {
+                this.showError(pwcpLabel('must_complete_required', __('Please complete the required fields before adding to cart.', 'pricewise-calculator-pro')));
+            }
+            return;
+        }
+
         if (this.isCalculating) {
             // Ask again once this answer is back. Dropping it left the price for what
             // was on screen a moment ago, e.g. before a Backspace.
@@ -2808,16 +2817,27 @@ PWCPMaterialCalculator.prototype.saveCurrentFieldValue = function($field) {
             var data = response.data;
             this.followQuantity = !!data.follow_quantity;
 
-            this.updatePriceDisplay(data.calculated_price, data.formatted_price);
-            this.renderBreakdown(data.breakdown);
+            var price = parseFloat(data.calculated_price) || 0;
+            // "Always enabled" lets the customer buy before every required box is filled, at
+            // this price, so it shows, as in 2.0.6. Otherwise ask the page too: the answer can
+            // come back after a box was emptied again.
+            var ready = price > 0 && (this.addToCartRequirement === 'disabled' ||
+                (!data.incomplete && this.areRequiredFieldsComplete()));
 
-            this.lastCalculation = {
-                price: data.calculated_price,
+            if (ready) {
+                this.updatePriceDisplay(price, data.formatted_price);
+                this.renderBreakdown(data.breakdown);
+            } else {
+                this.showPriceNotReady();
+            }
+
+            this.lastCalculation = ready ? {
+                price: price,
                 formatted_price: data.formatted_price,
                 field_values: data.field_values
-            };
-            
-            this.$form.find('#pwcp-calculated-price-field').val(data.calculated_price);
+            } : null;
+
+            this.$form.find('#pwcp-calculated-price-field').val(ready ? price : 0);
             
             if (isInstant) {
                 var progressPercent = this.completedFields === this.totalRequiredFields ? 100 : 
@@ -2830,7 +2850,9 @@ PWCPMaterialCalculator.prototype.saveCurrentFieldValue = function($field) {
             }, UPDATE_DELAY_NORMAL);
             
             this.hideError();
-            this.$container.trigger('pwcp_calculation_complete', [data]);
+            if (ready) {
+                this.$container.trigger('pwcp_calculation_complete', [data]);
+            }
             
         } else {
             if (!isInstant) {
@@ -2841,10 +2863,9 @@ PWCPMaterialCalculator.prototype.saveCurrentFieldValue = function($field) {
             }
             
             // No price for what is on screen now: do not leave the last one showing.
-            this.updatePriceDisplay(0);
+            this.showPriceNotReady();
             this.$form.find('#pwcp-calculated-price-field').val(0);
             this.lastCalculation = null;
-            this.renderBreakdown(null);
             this.disableWooCommerceAddToCart();
             this.addToCartEnabled = false;
         }
@@ -2915,7 +2936,7 @@ PWCPMaterialCalculator.prototype.saveCurrentFieldValue = function($field) {
         var priceAmount = formattedPrice || this.formatPriceAmount(price);
         
         // Show the new price immediately; the fade class is only a brief flourish.
-        this.$priceDisplay.text(priceAmount).addClass('pwcp-updating');
+        this.$priceDisplay.text(priceAmount).removeClass('pwcp-price-pending pwcp-price-pending--text').addClass('pwcp-updating');
 
         setTimeout(function() {
             self.$priceDisplay.removeClass('pwcp-updating');
