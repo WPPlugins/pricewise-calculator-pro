@@ -278,7 +278,8 @@ class PWCP_Ajax_Handler extends PWCP_Base_Ajax_Handler {
      * @return void
      */
     public function handle_calculate_price() {
-        $this->verify_public_ajax_security();
+        // No nonce: a price only reads, and a cached page's nonce may have expired.
+        // See PWCP_Frontend_Calculator::pwcp_ajax_calculate_instant().
         
         $action = $this->get_post_data('action', 'text');
         
@@ -303,7 +304,8 @@ class PWCP_Ajax_Handler extends PWCP_Base_Ajax_Handler {
      * @return void
      */
     public function handle_calculate_instant() {
-        $this->verify_public_ajax_security();
+        // No nonce: a price only reads, and a cached page's nonce may have expired.
+        // See PWCP_Frontend_Calculator::pwcp_ajax_calculate_instant().
         
         $action = $this->get_post_data('action', 'text');
         

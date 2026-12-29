@@ -2,8 +2,8 @@
 Contributors: devtonicstudios, hamzaafridi05
 Tags: measurement price calculator, price calculator, product add ons, cost calculator, woocommerce
 Requires at least: 5.8
-Tested up to: 7.1
-Stable tag: 2.0.7
+Tested up to: 7.2
+Stable tag: 2.0.8
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -194,18 +194,29 @@ Two things to check: the calculator needs at least one field added, and the WooC
 
 == Screenshots ==
 
-1. A customer types the length and width they need, and the price updates on the product page.
-2. The same calculator on a phone. It goes on any WooCommerce product page.
-3. The calculator builder. Add the number fields you want to ask for, here length and width.
+1. The customer types the room size and the price updates live on the product page.
+2. The same calculator on a phone, here in a glass shop, a print shop and a tent rental shop.
+3. The calculator builder. Add the number fields you want to ask for.
 4. Write the formula once using your field names. There are buttons for round, min, max, if and the rest.
-5. The price and the numbers the customer entered go through to the WooCommerce cart.
-6. Set every word the customer sees in your own language, with no translator plugin needed.
-7. PriceWise Pro: a price table that reads a size against a quantity, with material choices, paid add ons and artwork upload.
-8. PriceWise Pro: a measurement field that works out the area, adds a waste percentage and rounds up to whole boxes.
-9. PriceWise Pro: dropdowns and radio buttons where every option carries its own price, shown one step at a time.
-10. PriceWise Pro: an itemised breakdown that shows the price, the setup fee and the total separately.
+5. The price and every number the customer typed are saved in the WooCommerce order.
+6. Pick the colors that match your store. Every word the customer sees can be in your own language too.
 
 == Changelog ==
+
+= 2.0.8 - 2026-12-07 =
+* Fix: prices keep working on product pages served from a page cache (LiteSpeed, WP Rocket, a host's own cache) or left open in a tab. The price request carried a security code that runs out after 12 to 24 hours, while a cache can serve the same page for a week, so the price stopped following the customer's numbers, or never showed, until the cache was cleared. The price needs no code now, and an old page fetches a fresh one before Add to Cart needs it.
+* Fix: on such an old page, Add to Cart could put the product in the basket without the customer's numbers, at its plain shop price. The numbers are always kept now; a logged-in customer whose page ran out is asked to refresh it instead.
+* Fix: Add to Cart is checked on your server as well as on the page. A product with a calculator goes into the basket only at the price worked out from that calculator's own boxes, with every required box filled. A request made by hand can no longer add it at its plain shop price, leave a box out, add a box of its own, send a number outside a box's limits or below zero, or set the product's base price. Shops that set Add to Cart to Always Enabled keep that choice.
+* Fix: on a variable product, Add to Cart could leave the customer's numbers behind on themes with their own quantity buttons in the cart form (StoreWise is one), so the product went into the basket at the variation's own price. The calculator now finds the real Add to Cart button.
+* Fix: a live price that cannot be loaded says so under the calculator.
+* Fix: a box label that ends in "?" or ":" no longer gets a second mark in the cart, checkout, order and emails: "How many sheets: 2", not "How many sheets?: 2".
+* Fix: a number box has one border, also on themes that give every input their own border (it showed a box inside a box).
+* Fix: Add to Cart, switched off until the calculator is filled, reads clearly: a flat light fill made from your calculator's own colours, where it was faded to half strength.
+* Fix: Usage Reports keep nothing about who asked for a price. A recorded calculation no longer carries the visitor's internet address, browser, user account or login session; the reports only ever counted calculations and their prices, so they show the same. Rows recorded before keep their counts and prices, and the visitor details in them are cleared once when the update runs.
+* Tweak: the product page no longer prints your formula in its code, and the price answer shows it to your own staff only, so your costs and margins stay yours.
+* Tweak: two new texts under Settings > Text & Labels: "Price could not be loaded" and "Page open too long".
+* Tweak: ready for PHP 8.5: the calculator import no longer calls a function PHP 8.5 deprecates.
+* Tweak: tested with WooCommerce 11.4.
 
 = 2.0.7 - 2026-10-17 =
 * Fix: the calculator showed a price before every required box was filled. An empty box counted as 1 in the formula, so a 4 by 5 metre floor at $12.50 a square metre showed $50.00 with only the width typed, then jumped to $250.00 once the length was typed. The price now waits until every required box is filled, the "1 of 2 required fields complete" line says what is left, and the server gives no price for a half-filled calculator either. Shops that set Add to Cart to Always Enabled still show the price straight away, because their customer can buy at it. A filled-in calculator, the basket and the order are priced exactly as before.
@@ -257,6 +268,9 @@ Two things to check: the calculator needs at least one field added, and the WooC
 * Initial release: number-field price calculators with a live price and WooCommerce cart integration.
 
 == Upgrade Notice ==
+
+= 2.0.8 =
+Prices keep working on cached product pages, and Add to Cart is checked on your server, so a calculator product never goes into the basket at its plain shop price. Usage Reports keep nothing about visitors. Your calculators and settings are untouched.
 
 = 2.0.7 =
 The price now waits until every required box is filled, so customers no longer see a part price that changes as they type. Your calculators and settings are untouched.

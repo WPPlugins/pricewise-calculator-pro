@@ -609,7 +609,7 @@ class PWCP_Admin_Dashboard {
         if ( $rows ) {
             foreach ( $rows as $r ) {
                 $data['top'][] = array(
-                    'name'        => $r->name ? $r->name : sprintf( __( 'Calculator #%d', 'pricewise-calculator-pro' ), (int) $r->calculator_id ),
+                    'name'        => $r->name ? $r->name : sprintf( /* translators: %d: the calculator number */ __( 'Calculator #%d', 'pricewise-calculator-pro' ), (int) $r->calculator_id ),
                     'count'       => (int) $r->cnt,
                     'avg_display' => $this->pwcp_format_money( (float) $r->avg_price ),
                 );
@@ -804,7 +804,7 @@ class PWCP_Admin_Dashboard {
             $limit
         );
 
-        $results = $wpdb->get_results( $sql, ARRAY_A );
+        $results = $wpdb->get_results( $sql, ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $sql is the $wpdb->prepare() result above; the table names are the plugin's own.
         
         // Error handling
         if ( $wpdb->last_error ) {

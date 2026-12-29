@@ -479,7 +479,7 @@ class PWCP_Admin_Import_Export {
         }
         
         // Generate filename
-        $filename = 'pwcp-' . $filename_prefix . '-export-' . date('Y-m-d-H-i-s') . '.json';
+        $filename = 'pwcp-' . $filename_prefix . '-export-' . gmdate('Y-m-d-H-i-s') . '.json';
         
         // Set headers for download
         header('Content-Type: application/json');
@@ -531,7 +531,7 @@ class PWCP_Admin_Import_Export {
         if (function_exists('finfo_open')) {
             $finfo = finfo_open(FILEINFO_MIME_TYPE);
             $mime_type = finfo_file($finfo, $_FILES['import_file']['tmp_name']);
-            finfo_close($finfo);
+            unset($finfo); // finfo_close() is deprecated as of PHP 8.5; the file check frees itself.
             
             $allowed_mimes = array('application/json', 'text/plain');
             if (!in_array($mime_type, $allowed_mimes, true)) {
@@ -609,7 +609,7 @@ class PWCP_Admin_Import_Export {
         
         if ($results['calculators_imported'] > 0) {
             $messages[] = sprintf(
-                esc_html__('Successfully imported %d calculator(s).', 'pricewise-calculator-pro'),
+                /* translators: %d: how many calculators were imported */ esc_html__('Successfully imported %d calculator(s).', 'pricewise-calculator-pro'),
                 $results['calculators_imported']
             );
         }

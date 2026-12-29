@@ -2,17 +2,22 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: PriceWise Calculator Pro 2.0.0\n"
+"Project-Id-Version: PriceWise Calculator Pro 2.0.8\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/pricewise-calculator-pro\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-06-07T18:00:24+02:00\n"
+"POT-Creation-Date: 2026-12-06T20:26:18+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: pricewise-calculator-pro\n"
+
+#. Plugin Name of the plugin
+#: pricewise-calculator-pro.php
+msgid "PriceWise - Measurement Price Calculator & Price by Formula for WooCommerce"
+msgstr ""
 
 #. Plugin URI of the plugin
 #. Author URI of the plugin
@@ -22,7 +27,7 @@ msgstr ""
 
 #. Description of the plugin
 #: pricewise-calculator-pro.php
-msgid "Build WooCommerce price calculators by size, measurement, options, or formula. Live pricing checked on the server, optional add-ons, editable cart items, and printable quotes."
+msgid "WooCommerce price calculator. Customers type a size or quantity and your formula sets the price live, re-checked on the server, into the cart. Premium adds measurement, more field types, and PDF quotes."
 msgstr ""
 
 #. Author of the plugin
@@ -30,141 +35,135 @@ msgstr ""
 msgid "Devtonic Studios"
 msgstr ""
 
-#: admin/class-pwcp-admin-calculator-form-editor.php:64
+#: admin/class-pwcp-admin-calculator-form-editor.php:59
 msgid "Calculator Form Editor requires Calculator Manager class. Please check your plugin files."
 msgstr ""
 
-#: admin/class-pwcp-admin-calculator-form-editor.php:71
+#: admin/class-pwcp-admin-calculator-form-editor.php:66
 msgid "Calculator Form Editor requires Field Manager class. Please check your plugin files."
 msgstr ""
 
-#: admin/class-pwcp-admin-calculator-form-editor.php:87
-msgid "License validation failed. Please verify your license."
-msgstr ""
-
-#: admin/class-pwcp-admin-calculator-form-editor.php:118
+#: admin/class-pwcp-admin-calculator-form-editor.php:126
 #: admin/class-pwcp-admin.php:282
 msgid "Calculator name is required."
 msgstr ""
 
-#: admin/class-pwcp-admin-calculator-form-editor.php:137
+#: admin/class-pwcp-admin-calculator-form-editor.php:145
 msgid "Calculator auto-saved successfully!"
 msgstr ""
 
-#: admin/class-pwcp-admin-calculator-form-editor.php:139
-#: admin/class-pwcp-calculator-form-templates.php:117
+#: admin/class-pwcp-admin-calculator-form-editor.php:147
+#: admin/class-pwcp-calculator-form-templates.php:107
 #: includes/class-pwcp-response-factory.php:35
 msgid "Calculator updated successfully!"
 msgstr ""
 
-#: admin/class-pwcp-admin-calculator-form-editor.php:144
-#: admin/class-pwcp-calculator-form-templates.php:116
+#: admin/class-pwcp-admin-calculator-form-editor.php:152
+#: admin/class-pwcp-calculator-form-templates.php:106
 msgid "Calculator created successfully!"
 msgstr ""
 
-#: admin/class-pwcp-admin-calculator-form-editor.php:163
+#: admin/class-pwcp-admin-calculator-form-editor.php:158
 #: includes/class-pwcp-response-factory.php:224
 msgid "Database error occurred."
 msgstr ""
 
-#: admin/class-pwcp-admin-calculator-form-editor.php:224
-#: admin/class-pwcp-admin-calculator-form-editor.php:427
+#: admin/class-pwcp-admin-calculator-form-editor.php:219
+#: admin/class-pwcp-admin-calculator-form-editor.php:422
 msgid "Auto-saved"
 msgstr ""
 
-#: admin/class-pwcp-admin-calculator-form-editor.php:257
+#: admin/class-pwcp-admin-calculator-form-editor.php:252
 msgid "Formula is empty (optional)"
 msgstr ""
 
-#: admin/class-pwcp-admin-calculator-form-editor.php:267
-#: admin/class-pwcp-admin-calculator-form-editor.php:437
+#: admin/class-pwcp-admin-calculator-form-editor.php:262
+#: admin/class-pwcp-admin-calculator-form-editor.php:432
 msgid "Formula has errors"
 msgstr ""
 
-#: admin/class-pwcp-admin-calculator-form-editor.php:273
-#: admin/class-pwcp-admin-calculator-form-editor.php:295
-#: admin/class-pwcp-admin-calculator-form-editor.php:436
+#: admin/class-pwcp-admin-calculator-form-editor.php:268
+#: admin/class-pwcp-admin-calculator-form-editor.php:290
+#: admin/class-pwcp-admin-calculator-form-editor.php:431
 msgid "Formula is valid"
 msgstr ""
 
-#: admin/class-pwcp-admin-calculator-form-editor.php:284
+#: admin/class-pwcp-admin-calculator-form-editor.php:279
 #: assets/js/all-admin-js/admin-calculator-form-core.js:746
 msgid "Unbalanced parentheses"
 msgstr ""
 
-#: admin/class-pwcp-admin-calculator-form-editor.php:309
+#: admin/class-pwcp-admin-calculator-form-editor.php:304
 msgid "Calculator ID is required for auto-save."
 msgstr ""
 
-#: admin/class-pwcp-admin-calculator-form-editor.php:327
+#: admin/class-pwcp-admin-calculator-form-editor.php:322
 msgid "No data to save."
 msgstr ""
 
-#: admin/class-pwcp-admin-calculator-form-editor.php:333
+#: admin/class-pwcp-admin-calculator-form-editor.php:328
 msgid "Auto-save failed."
 msgstr ""
 
-#: admin/class-pwcp-admin-calculator-form-editor.php:337
+#: admin/class-pwcp-admin-calculator-form-editor.php:332
 msgid "Auto-saved successfully."
 msgstr ""
 
-#: admin/class-pwcp-admin-calculator-form-editor.php:424
+#: admin/class-pwcp-admin-calculator-form-editor.php:419
 msgid "Are you sure you want to delete this field?"
 msgstr ""
 
-#: admin/class-pwcp-admin-calculator-form-editor.php:425
-#: admin/class-pwcp-admin-settings.php:1531
+#: admin/class-pwcp-admin-calculator-form-editor.php:420
+#: admin/class-pwcp-admin-settings.php:1427
 #: assets/js/all-admin-js/admin-calculator-field-formula.js:803
 #: assets/js/all-admin-js/admin-calculator-field-formula.js:1224
 #: assets/js/all-admin-js/admin-calculator-field-formula.js:1226
 msgid "Saving..."
 msgstr ""
 
-#: admin/class-pwcp-admin-calculator-form-editor.php:426
+#: admin/class-pwcp-admin-calculator-form-editor.php:421
 msgid "Saved!"
 msgstr ""
 
-#: admin/class-pwcp-admin-calculator-form-editor.php:428
-#: admin/class-pwcp-category-assignment.php:397
+#: admin/class-pwcp-admin-calculator-form-editor.php:423
 msgid "Error occurred"
 msgstr ""
 
-#: admin/class-pwcp-admin-calculator-form-editor.php:429
+#: admin/class-pwcp-admin-calculator-form-editor.php:424
 msgid "Formula is required"
 msgstr ""
 
-#: admin/class-pwcp-admin-calculator-form-editor.php:430
+#: admin/class-pwcp-admin-calculator-form-editor.php:425
 msgid "Calculator name is required"
 msgstr ""
 
-#: admin/class-pwcp-admin-calculator-form-editor.php:431
+#: admin/class-pwcp-admin-calculator-form-editor.php:426
 msgid "Please save the calculator first"
 msgstr ""
 
-#: admin/class-pwcp-admin-calculator-form-editor.php:432
+#: admin/class-pwcp-admin-calculator-form-editor.php:427
 msgid "Network error. Please check your connection."
 msgstr ""
 
-#: admin/class-pwcp-admin-calculator-form-editor.php:433
+#: admin/class-pwcp-admin-calculator-form-editor.php:428
 msgid "Request timed out. Please try again."
 msgstr ""
 
-#: admin/class-pwcp-admin-calculator-form-editor.php:434
+#: admin/class-pwcp-admin-calculator-form-editor.php:429
 #: assets/js/all-admin-js/admin-calculator-field-formula.js:1362
 msgid "Operation completed successfully"
 msgstr ""
 
-#: admin/class-pwcp-admin-calculator-form-editor.php:435
+#: admin/class-pwcp-admin-calculator-form-editor.php:430
 msgid "Field generated automatically"
 msgstr ""
 
-#: admin/class-pwcp-admin-calculator-form-editor.php:453
-#: admin/class-pwcp-admin-menus.php:554
-#: admin/class-pwcp-calculator-form-templates.php:1684
+#: admin/class-pwcp-admin-calculator-form-editor.php:448
+#: admin/class-pwcp-admin-menus.php:392
+#: admin/class-pwcp-calculator-form-templates.php:1478
 #: includes/class-pwcp-base-ajax-handler.php:267
-#: includes/class-pwcp-quotly-integration.php:85
 #: includes/class-pwcp-response-factory.php:173
-#: public/class-pwcp-frontend-calculator.php:2322
+#: public/class-pwcp-frontend-calculator.php:1830
 msgid "Calculator not found."
 msgstr ""
 
@@ -179,7 +178,8 @@ msgstr ""
 
 #: admin/class-pwcp-admin-calculator-list.php:108
 #: admin/class-pwcp-admin-calculator-list.php:791
-#: admin/class-pwcp-admin-menus.php:488
+#: admin/class-pwcp-admin-menus.php:326
+#: admin/class-pwcp-admin.php:164
 #: includes/class-pwcp-response-factory.php:36
 msgid "Calculator deleted successfully!"
 msgstr ""
@@ -190,7 +190,8 @@ msgstr ""
 
 #: admin/class-pwcp-admin-calculator-list.php:148
 #: admin/class-pwcp-admin-calculator-list.php:792
-#: admin/class-pwcp-admin-menus.php:489
+#: admin/class-pwcp-admin-menus.php:327
+#: admin/class-pwcp-admin.php:165
 #: includes/class-pwcp-response-factory.php:37
 msgid "Calculator duplicated successfully!"
 msgstr ""
@@ -212,9 +213,9 @@ msgid "View preference saved successfully!"
 msgstr ""
 
 #: admin/class-pwcp-admin-calculator-list.php:195
-#: admin/class-pwcp-admin-dashboard.php:106
+#: admin/class-pwcp-admin-dashboard.php:99
 #: admin/class-pwcp-admin-import-export.php:46
-#: admin/class-pwcp-admin-menus.php:535
+#: admin/class-pwcp-admin-menus.php:373
 #: admin/class-pwcp-admin-settings.php:89
 #: admin/class-pwcp-uninstall-prompt.php:82
 msgid "You do not have sufficient permissions to access this page."
@@ -225,10 +226,10 @@ msgid "Management Hub"
 msgstr ""
 
 #: admin/class-pwcp-admin-calculator-list.php:225
-#: admin/class-pwcp-admin-menus.php:70
-#: admin/class-pwcp-admin-menus.php:71
-#: admin/class-pwcp-admin-menus.php:322
-#: admin/class-pwcp-admin-menus.php:408
+#: admin/class-pwcp-admin-menus.php:48
+#: admin/class-pwcp-admin-menus.php:49
+#: admin/class-pwcp-admin-menus.php:181
+#: admin/class-pwcp-admin-menus.php:246
 msgid "All Calculators"
 msgstr ""
 
@@ -237,9 +238,8 @@ msgid "Manage all your calculators from one powerful interface with modern tools
 msgstr ""
 
 #: admin/class-pwcp-admin-calculator-list.php:235
-#: includes/class-pwcp-woocommerce-integration.php:2068
-#: pricewise-calculator-pro.php:60
-#: assets/js/all-frontend-js/frontend-slider.js:2807
+#: pricewise-calculator-pro.php:75
+#: assets/js/all-frontend-js/frontend-slider.js:3003
 msgid "Total"
 msgstr ""
 
@@ -247,12 +247,10 @@ msgstr ""
 #: admin/class-pwcp-admin-calculator-list.php:312
 #: admin/class-pwcp-admin-calculator-list.php:449
 #: admin/class-pwcp-admin-calculator-list.php:876
-#: admin/class-pwcp-admin-dashboard.php:259
-#: admin/class-pwcp-admin-dashboard.php:445
-#: admin/class-pwcp-admin-settings.php:1198
-#: admin/class-pwcp-calculator-form-templates.php:650
-#: includes/class-pwcp-auth-handler.php:146
-#: includes/class-pwcp-license-manager.php:50
+#: admin/class-pwcp-admin-dashboard.php:252
+#: admin/class-pwcp-admin-dashboard.php:438
+#: admin/class-pwcp-admin-settings.php:1095
+#: admin/class-pwcp-calculator-form-templates.php:598
 msgid "Active"
 msgstr ""
 
@@ -261,8 +259,8 @@ msgid "Recent"
 msgstr ""
 
 #: admin/class-pwcp-admin-calculator-list.php:256
-#: admin/class-pwcp-admin-menus.php:79
-#: admin/class-pwcp-admin-menus.php:315
+#: admin/class-pwcp-admin-menus.php:57
+#: admin/class-pwcp-admin-menus.php:174
 msgid "Add New Calculator"
 msgstr ""
 
@@ -285,8 +283,8 @@ msgstr ""
 #: admin/class-pwcp-admin-calculator-list.php:313
 #: admin/class-pwcp-admin-calculator-list.php:449
 #: admin/class-pwcp-admin-calculator-list.php:877
-#: admin/class-pwcp-admin-dashboard.php:259
-#: admin/class-pwcp-calculator-form-templates.php:653
+#: admin/class-pwcp-admin-dashboard.php:252
+#: admin/class-pwcp-calculator-form-templates.php:601
 msgid "Inactive"
 msgstr ""
 
@@ -297,22 +295,21 @@ msgstr ""
 #: admin/class-pwcp-admin-calculator-list.php:318
 #: admin/class-pwcp-admin-calculator-list.php:705
 #: admin/class-pwcp-admin-calculator-manager.php:770
-#: admin/class-pwcp-admin-dashboard.php:837
-#: includes/class-pwcp-woocommerce-integration.php:2145
+#: admin/class-pwcp-admin-dashboard.php:830
 msgid "Global"
 msgstr ""
 
 #: admin/class-pwcp-admin-calculator-list.php:319
 #: admin/class-pwcp-admin-calculator-list.php:706
 #: admin/class-pwcp-admin-calculator-manager.php:771
-#: admin/class-pwcp-admin-dashboard.php:841
+#: admin/class-pwcp-admin-dashboard.php:834
 msgid "Product"
 msgstr ""
 
 #: admin/class-pwcp-admin-calculator-list.php:320
 #: admin/class-pwcp-admin-calculator-list.php:707
 #: admin/class-pwcp-admin-calculator-manager.php:772
-#: admin/class-pwcp-admin-dashboard.php:839
+#: admin/class-pwcp-admin-dashboard.php:832
 msgid "Category"
 msgstr ""
 
@@ -372,6 +369,7 @@ msgstr ""
 msgid "Priority:"
 msgstr ""
 
+#. translators: %s: when the calculator was created
 #: admin/class-pwcp-admin-calculator-list.php:529
 #: admin/class-pwcp-admin-calculator-list.php:600
 #, php-format
@@ -394,17 +392,17 @@ msgid "Delete Calculator"
 msgstr ""
 
 #: admin/class-pwcp-admin-calculator-list.php:582
-#: admin/class-pwcp-admin-menus.php:427
+#: admin/class-pwcp-admin-menus.php:265
 msgid "Type"
 msgstr ""
 
 #: admin/class-pwcp-admin-calculator-list.php:586
-#: admin/class-pwcp-calculator-form-templates.php:181
+#: admin/class-pwcp-calculator-form-templates.php:179
 msgid "Fields"
 msgstr ""
 
 #: admin/class-pwcp-admin-calculator-list.php:590
-#: admin/class-pwcp-calculator-form-templates.php:694
+#: admin/class-pwcp-calculator-form-templates.php:647
 msgid "Priority"
 msgstr ""
 
@@ -420,21 +418,19 @@ msgstr ""
 
 #: admin/class-pwcp-admin-calculator-list.php:690
 #: admin/class-pwcp-admin-calculator-list.php:880
-#: admin/class-pwcp-admin-dashboard.php:321
+#: admin/class-pwcp-admin-dashboard.php:314
 msgid "Create Your First Calculator"
 msgstr ""
 
 #: admin/class-pwcp-admin-calculator-list.php:710
 #: admin/class-pwcp-admin-calculator-manager.php:775
-#: admin/class-pwcp-admin-dashboard.php:843
+#: admin/class-pwcp-admin-dashboard.php:836
 msgid "Unknown"
 msgstr ""
 
 #: admin/class-pwcp-admin-calculator-list.php:729
 #: admin/class-pwcp-admin-import-export.php:437
 #: admin/class-pwcp-admin-import-export.php:503
-#: admin/class-pwcp-category-assignment.php:268
-#: admin/class-pwcp-category-assignment.php:306
 #: admin/class-pwcp-uninstall-prompt.php:341
 #: includes/class-pwcp-response-factory.php:114
 #: includes/traits/trait-pwcp-security-validation.php:69
@@ -444,8 +440,6 @@ msgstr ""
 #: admin/class-pwcp-admin-calculator-list.php:733
 #: admin/class-pwcp-admin-import-export.php:442
 #: admin/class-pwcp-admin-import-export.php:508
-#: admin/class-pwcp-category-assignment.php:272
-#: admin/class-pwcp-category-assignment.php:310
 #: admin/class-pwcp-uninstall-prompt.php:345
 #: includes/class-pwcp-base-ajax-handler.php:47
 #: includes/class-pwcp-response-factory.php:132
@@ -454,24 +448,25 @@ msgid "Insufficient permissions."
 msgstr ""
 
 #: admin/class-pwcp-admin-calculator-list.php:793
-#: admin/class-pwcp-admin-menus.php:490
+#: admin/class-pwcp-admin-menus.php:328
 msgid "Selected calculators deleted successfully!"
 msgstr ""
 
 #: admin/class-pwcp-admin-calculator-list.php:794
-#: admin/class-pwcp-admin-menus.php:491
+#: admin/class-pwcp-admin-menus.php:329
 msgid "Selected calculators activated successfully!"
 msgstr ""
 
 #: admin/class-pwcp-admin-calculator-list.php:795
-#: admin/class-pwcp-admin-menus.php:492
+#: admin/class-pwcp-admin-menus.php:330
 msgid "Selected calculators deactivated successfully!"
 msgstr ""
 
 #: admin/class-pwcp-admin-calculator-list.php:796
 #: admin/class-pwcp-admin-calculator-list.php:865
-#: admin/class-pwcp-admin-menus.php:493
-#: admin/class-pwcp-calculator-form-templates.php:118
+#: admin/class-pwcp-admin-menus.php:331
+#: admin/class-pwcp-admin.php:167
+#: admin/class-pwcp-calculator-form-templates.php:108
 msgid "An error occurred. Please try again."
 msgstr ""
 
@@ -619,282 +614,278 @@ msgstr ""
 
 #: admin/class-pwcp-admin-calculator-manager.php:676
 #: admin/class-pwcp-admin-calculator-manager.php:705
-#: admin/class-pwcp-category-assignment.php:278
-#: admin/class-pwcp-category-assignment.php:319
 msgid "Invalid calculator ID."
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:90
+#: admin/class-pwcp-admin-dashboard.php:83
 #: includes/class-pwcp-response-factory.php:42
 msgid "Operation completed successfully!"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:91
+#: admin/class-pwcp-admin-dashboard.php:84
 msgid "An error occurred"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:107
+#: admin/class-pwcp-admin-dashboard.php:100
 msgid "Access Denied"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:136
+#: admin/class-pwcp-admin-dashboard.php:129
 msgid "Overview"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:139
-#: admin/class-pwcp-admin-menus.php:61
-#: admin/class-pwcp-admin-menus.php:62
-#: admin/class-pwcp-admin-menus.php:308
-#: admin/class-pwcp-admin-settings.php:1121
+#: admin/class-pwcp-admin-dashboard.php:132
+#: admin/class-pwcp-admin-menus.php:39
+#: admin/class-pwcp-admin-menus.php:40
+#: admin/class-pwcp-admin-menus.php:167
+#: admin/class-pwcp-admin-settings.php:1018
 msgid "Dashboard"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:142
+#: admin/class-pwcp-admin-dashboard.php:135
 msgid "Advanced pricing calculators for WooCommerce products with custom fields, formulas, and automatic cart updates."
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:155
+#: admin/class-pwcp-admin-dashboard.php:148
 msgid "Welcome to PriceWise!"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:156
+#: admin/class-pwcp-admin-dashboard.php:149
 msgid "Create powerful, interactive calculators for your WooCommerce products with live pricing, modern design, and seamless cart integration."
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:170
+#: admin/class-pwcp-admin-dashboard.php:163
 msgid "Performance Overview"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:171
+#: admin/class-pwcp-admin-dashboard.php:164
 msgid "Key metrics and system performance indicators"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:185
+#: admin/class-pwcp-admin-dashboard.php:178
 msgid "Total Calculators"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:188
+#: admin/class-pwcp-admin-dashboard.php:181
 msgid "Growing"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:201
+#: admin/class-pwcp-admin-dashboard.php:194
 msgid "Active Calculators"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:203
+#: admin/class-pwcp-admin-dashboard.php:196
 msgid "Operational"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:216
+#: admin/class-pwcp-admin-dashboard.php:209
 msgid "Connected Products"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:219
+#: admin/class-pwcp-admin-dashboard.php:212
 msgid "Expanding"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:233
+#: admin/class-pwcp-admin-dashboard.php:226
 msgid "Recent Calculators"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:234
+#: admin/class-pwcp-admin-dashboard.php:227
 msgid "Your latest calculator configurations and their current status"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:265
+#: admin/class-pwcp-admin-dashboard.php:258
 msgid "fields"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:267
+#: admin/class-pwcp-admin-dashboard.php:260
 msgid "ago"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:283
-#: admin/class-pwcp-admin-menus.php:455
+#: admin/class-pwcp-admin-dashboard.php:276
+#: admin/class-pwcp-admin-menus.php:293
 msgid "Edit"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:292
+#: admin/class-pwcp-admin-dashboard.php:285
 msgid "View All Calculators"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:314
+#: admin/class-pwcp-admin-dashboard.php:307
 msgid "No Calculators Yet"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:315
+#: admin/class-pwcp-admin-dashboard.php:308
 msgid "Create your first calculator to start collecting pricing data and enhancing your product pages."
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:334
+#: admin/class-pwcp-admin-dashboard.php:327
 #: admin/class-pwcp-admin-import-export.php:288
-#: admin/class-pwcp-admin-settings.php:1072
+#: admin/class-pwcp-admin-settings.php:969
 msgid "Quick Actions"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:342
-#: admin/class-pwcp-admin-settings.php:1084
-#: admin/class-pwcp-calculator-form-templates.php:158
+#: admin/class-pwcp-admin-dashboard.php:335
+#: admin/class-pwcp-admin-settings.php:981
+#: admin/class-pwcp-calculator-form-templates.php:156
 msgid "New Calculator"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:343
-#: admin/class-pwcp-admin-settings.php:1085
+#: admin/class-pwcp-admin-dashboard.php:336
+#: admin/class-pwcp-admin-settings.php:982
 msgid "Create a new pricing calculator"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:349
+#: admin/class-pwcp-admin-dashboard.php:342
 #: admin/class-pwcp-admin-import-export.php:301
-#: admin/class-pwcp-admin-settings.php:1103
+#: admin/class-pwcp-admin-settings.php:1000
 msgid "Manage Calculators"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:350
-#: admin/class-pwcp-admin-settings.php:1104
+#: admin/class-pwcp-admin-dashboard.php:343
+#: admin/class-pwcp-admin-settings.php:1001
 msgid "Edit existing calculators"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:356
+#: admin/class-pwcp-admin-dashboard.php:349
 #: admin/class-pwcp-admin-import-export.php:319
-#: admin/class-pwcp-admin-menus.php:98
-#: admin/class-pwcp-admin-menus.php:329
+#: admin/class-pwcp-admin-menus.php:67
+#: admin/class-pwcp-admin-menus.php:188
 #: admin/class-pwcp-admin-settings.php:114
-#: admin/class-pwcp-calculator-form-templates.php:186
-#: admin/class-pwcp-calculator-form-templates.php:271
+#: admin/class-pwcp-calculator-form-templates.php:184
+#: admin/class-pwcp-calculator-form-templates.php:269
 msgid "Settings"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:357
+#: admin/class-pwcp-admin-dashboard.php:350
 msgid "Configure global options"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:366
-#: admin/class-pwcp-admin-settings.php:1139
+#: admin/class-pwcp-admin-dashboard.php:359
+#: admin/class-pwcp-admin-settings.php:1036
 msgid "Products"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:367
-#: admin/class-pwcp-admin-settings.php:1140
+#: admin/class-pwcp-admin-dashboard.php:360
+#: admin/class-pwcp-admin-settings.php:1037
 msgid "Manage WooCommerce products"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:401
+#: admin/class-pwcp-admin-dashboard.php:394
 msgid "Getting Started"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:408
+#: admin/class-pwcp-admin-dashboard.php:401
 msgid "Custom Product Pricing"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:409
+#: admin/class-pwcp-admin-dashboard.php:402
 msgid "Let customers configure products with size, quantity, material options - prices update automatically based on your formulas."
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:416
+#: admin/class-pwcp-admin-dashboard.php:409
 msgid "Works With WooCommerce"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:417
+#: admin/class-pwcp-admin-dashboard.php:410
 msgid "Calculated prices sync directly to cart - no manual price entry needed. Customers see final costs before checkout."
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:424
+#: admin/class-pwcp-admin-dashboard.php:417
 msgid "Start Simple"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:425
+#: admin/class-pwcp-admin-dashboard.php:418
 msgid "Create your first calculator with 2-3 fields. Once comfortable, add complex formulas and conditional logic."
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:435
+#: admin/class-pwcp-admin-dashboard.php:428
 msgid "Plugin Diagnostics"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:443
+#: admin/class-pwcp-admin-dashboard.php:436
 msgid "Plugin Status:"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:450
-#: admin/class-pwcp-admin-settings.php:1203
+#: admin/class-pwcp-admin-dashboard.php:443
+#: admin/class-pwcp-admin-settings.php:1100
 msgid "Version:"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:457
+#: admin/class-pwcp-admin-dashboard.php:450
 msgid "Author:"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:459
+#: admin/class-pwcp-admin-dashboard.php:452
 msgid "PriceWise Team"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:466
-#: admin/class-pwcp-admin-settings.php:1219
+#: admin/class-pwcp-admin-dashboard.php:459
+#: admin/class-pwcp-admin-settings.php:1116
 msgid "Documentation"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:469
-#: admin/class-pwcp-admin-settings.php:1222
+#: admin/class-pwcp-admin-dashboard.php:462
+#: admin/class-pwcp-admin-settings.php:1119
 msgid "Support"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:499
+#: admin/class-pwcp-admin-dashboard.php:492
 msgid "Usage Reports"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:500
+#: admin/class-pwcp-admin-dashboard.php:493
 msgid "How your calculators are being used by customers"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:507
+#: admin/class-pwcp-admin-dashboard.php:500
 msgid "Usage recording is off"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:509
+#: admin/class-pwcp-admin-dashboard.php:502
 msgid "Turn on \"Record Calculator Usage\" in Settings to start collecting report data."
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:510
+#: admin/class-pwcp-admin-dashboard.php:503
 msgid "Open Settings"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:520
+#: admin/class-pwcp-admin-dashboard.php:513
 msgid "No data yet"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:521
+#: admin/class-pwcp-admin-dashboard.php:514
 msgid "Reports will appear here once customers start using your calculators."
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:529
+#: admin/class-pwcp-admin-dashboard.php:522
 msgid "Quotes calculated"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:535
-#: admin/class-pwcp-admin-dashboard.php:557
+#: admin/class-pwcp-admin-dashboard.php:528
+#: admin/class-pwcp-admin-dashboard.php:550
 msgid "Average quote"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:541
+#: admin/class-pwcp-admin-dashboard.php:534
 msgid "Last 30 days"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:547
+#: admin/class-pwcp-admin-dashboard.php:540
 msgid "Highest quote"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:555
-#: includes/class-pwcp-woocommerce-integration.php:1311
-#: includes/class-pwcp-woocommerce-integration.php:1610
-#: includes/class-pwcp-woocommerce-integration.php:2035
-#: includes/class-pwcp-woocommerce-integration.php:2084
+#: admin/class-pwcp-admin-dashboard.php:548
+#: includes/class-pwcp-woocommerce-integration.php:1033
 msgid "Calculator"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:556
+#: admin/class-pwcp-admin-dashboard.php:549
 msgid "Quotes"
 msgstr ""
 
-#: admin/class-pwcp-admin-dashboard.php:619
+#. translators: %d: the calculator number
+#: admin/class-pwcp-admin-dashboard.php:612
 #, php-format
 msgid "Calculator #%d"
 msgstr ""
@@ -1083,6 +1074,7 @@ msgstr ""
 msgid "Invalid import file format."
 msgstr ""
 
+#. translators: %d: how many calculators were imported
 #: admin/class-pwcp-admin-import-export.php:612
 #, php-format
 msgid "Successfully imported %d calculator(s)."
@@ -1096,182 +1088,105 @@ msgstr ""
 msgid "No data was imported. Please check your import file and type selection."
 msgstr ""
 
-#: admin/class-pwcp-admin-menus.php:34
-#: admin/class-pwcp-admin-menus.php:35
-#: admin/class-pwcp-admin-menus.php:288
+#: admin/class-pwcp-admin-menus.php:28
+#: admin/class-pwcp-admin-menus.php:29
+#: admin/class-pwcp-admin-menus.php:157
 msgid "PriceWise"
 msgstr ""
 
-#: admin/class-pwcp-admin-menus.php:46
-#: includes/class-pwcp-auth-handler.php:129
-#: includes/class-pwcp-license-manager.php:33
-msgid "License Activation"
-msgstr ""
-
-#: admin/class-pwcp-admin-menus.php:80
-#: admin/class-pwcp-admin-menus.php:410
-#: admin/class-pwcp-calculator-form-templates.php:211
+#: admin/class-pwcp-admin-menus.php:58
+#: admin/class-pwcp-admin-menus.php:248
+#: admin/class-pwcp-calculator-form-templates.php:209
 msgid "Add New"
 msgstr ""
 
-#: admin/class-pwcp-admin-menus.php:88
-#: admin/class-pwcp-templates.php:364
-msgid "Calculator Templates"
-msgstr ""
-
-#: admin/class-pwcp-admin-menus.php:89
-msgid "Templates"
-msgstr ""
-
-#: admin/class-pwcp-admin-menus.php:97
-#: admin/class-pwcp-calculator-form-templates.php:635
+#: admin/class-pwcp-admin-menus.php:66
+#: admin/class-pwcp-calculator-form-templates.php:583
 msgid "Calculator Settings"
 msgstr ""
 
-#: admin/class-pwcp-admin-menus.php:106
+#: admin/class-pwcp-admin-menus.php:75
 msgid "Import/Export Calculators"
 msgstr ""
 
-#: admin/class-pwcp-admin-menus.php:107
+#: admin/class-pwcp-admin-menus.php:76
 msgid "Import/Export"
 msgstr ""
 
-#: admin/class-pwcp-admin-menus.php:115
-#: admin/class-pwcp-admin-menus.php:196
-#: admin/class-pwcp-admin-menus.php:336
-msgid "License"
-msgstr ""
-
-#: admin/class-pwcp-admin-menus.php:175
-#: includes/class-pwcp-license-manager.php:478
-msgid "License Activation Required"
-msgstr ""
-
-#: admin/class-pwcp-admin-menus.php:183
-#: admin/class-pwcp-admin-menus.php:299
-#: includes/class-pwcp-auth-handler.php:222
-#: includes/class-pwcp-license-manager.php:137
-#: includes/class-pwcp-license-manager.php:438
-#: includes/class-pwcp-license-manager.php:481
-msgid "Activate License"
-msgstr ""
-
-#: admin/class-pwcp-admin-menus.php:198
-msgid "🔒 License"
-msgstr ""
-
-#: admin/class-pwcp-admin-menus.php:291
+#: admin/class-pwcp-admin-menus.php:160
 msgid "PriceWise Dashboard"
 msgstr ""
 
-#: admin/class-pwcp-admin-menus.php:419
+#. translators: %d: how many calculators
+#: admin/class-pwcp-admin-menus.php:257
 #, php-format
 msgid "Total: %d calculators"
 msgstr ""
 
-#: admin/class-pwcp-admin-menus.php:426
+#: admin/class-pwcp-admin-menus.php:264
 msgid "Name"
 msgstr ""
 
-#: admin/class-pwcp-admin-menus.php:428
-#: admin/class-pwcp-calculator-form-templates.php:646
+#: admin/class-pwcp-admin-menus.php:266
+#: admin/class-pwcp-calculator-form-templates.php:594
 msgid "Status"
 msgstr ""
 
-#: admin/class-pwcp-admin-menus.php:429
+#: admin/class-pwcp-admin-menus.php:267
 msgid "Created"
 msgstr ""
 
-#: admin/class-pwcp-admin-menus.php:430
+#: admin/class-pwcp-admin-menus.php:268
 msgid "Actions"
 msgstr ""
 
-#: admin/class-pwcp-admin-menus.php:465
+#: admin/class-pwcp-admin-menus.php:303
 msgid "No calculators found."
 msgstr ""
 
-#: admin/class-pwcp-admin-menus.php:467
+#: admin/class-pwcp-admin-menus.php:305
 msgid "Create your first calculator"
 msgstr ""
 
-#: admin/class-pwcp-admin-menus.php:533
+#: admin/class-pwcp-admin-menus.php:371
 msgid "Calculator not found or you do not have permission to edit it."
 msgstr ""
 
-#: admin/class-pwcp-admin-menus.php:673
-#: includes/class-pwcp-auth-handler.php:183
-#: includes/class-pwcp-license-manager.php:98
-msgid "License Required"
-msgstr ""
-
-#: admin/class-pwcp-admin-menus.php:676
-msgid "🔒 License Activation Required"
-msgstr ""
-
-#: admin/class-pwcp-admin-menus.php:678
-msgid "Please activate your license to access this feature."
-msgstr ""
-
-#: admin/class-pwcp-admin-menus.php:682
-msgid "Activate License Now"
-msgstr ""
-
-#: admin/class-pwcp-admin-menus.php:688
-msgid "Why activate?"
-msgstr ""
-
-#: admin/class-pwcp-admin-menus.php:690
-msgid "Your license key was sent to your email after purchase"
-msgstr ""
-
-#: admin/class-pwcp-admin-menus.php:691
-msgid "License activation unlocks all plugin features"
-msgstr ""
-
-#: admin/class-pwcp-admin-menus.php:692
-msgid "Each license works on one website"
-msgstr ""
-
-#: admin/class-pwcp-admin-menus.php:693
-msgid "You can deactivate and move anytime"
-msgstr ""
-
-#: admin/class-pwcp-admin-menus.php:730
+#: admin/class-pwcp-admin-menus.php:492
 msgid "Component Not Available"
 msgstr ""
 
-#: admin/class-pwcp-admin-menus.php:734
+#. translators: %s: the name of the plugin part
+#: admin/class-pwcp-admin-menus.php:496
 #, php-format
 msgid "The %s component could not be loaded. This may be due to a file permission issue or incomplete installation."
 msgstr ""
 
-#: admin/class-pwcp-admin-menus.php:742
+#: admin/class-pwcp-admin-menus.php:504
 msgid "Troubleshooting Steps"
 msgstr ""
 
-#: admin/class-pwcp-admin-menus.php:745
+#: admin/class-pwcp-admin-menus.php:507
 msgid "Check File Permissions"
 msgstr ""
 
-#: admin/class-pwcp-admin-menus.php:746
+#: admin/class-pwcp-admin-menus.php:508
 msgid "Ensure the plugin directory has proper read permissions."
 msgstr ""
 
-#: admin/class-pwcp-admin-menus.php:749
+#: admin/class-pwcp-admin-menus.php:511
 msgid "Reinstall Plugin"
 msgstr ""
 
-#: admin/class-pwcp-admin-menus.php:750
+#: admin/class-pwcp-admin-menus.php:512
 msgid "Deactivate and reinstall the plugin to restore missing files."
 msgstr ""
 
-#: admin/class-pwcp-admin-menus.php:753
-#: includes/class-pwcp-auth-handler.php:234
-#: includes/class-pwcp-license-manager.php:152
+#: admin/class-pwcp-admin-menus.php:515
 msgid "Contact Support"
 msgstr ""
 
-#: admin/class-pwcp-admin-menus.php:754
+#: admin/class-pwcp-admin-menus.php:516
 msgid "If the issue persists, please contact our support team."
 msgstr ""
 
@@ -1297,7 +1212,7 @@ msgstr ""
 
 #: admin/class-pwcp-admin-settings.php:157
 #: admin/class-pwcp-admin-settings.php:317
-#: admin/class-pwcp-admin-settings.php:1546
+#: admin/class-pwcp-admin-settings.php:1442
 msgid "Text & Labels"
 msgstr ""
 
@@ -1306,12 +1221,12 @@ msgid "Reset to Defaults"
 msgstr ""
 
 #: admin/class-pwcp-admin-settings.php:211
-#: admin/class-pwcp-admin-settings.php:1532
+#: admin/class-pwcp-admin-settings.php:1428
 msgid "Save Changes"
 msgstr ""
 
 #: admin/class-pwcp-admin-settings.php:240
-#: admin/class-pwcp-admin-settings.php:1392
+#: admin/class-pwcp-admin-settings.php:1289
 msgid "Invalid settings tab."
 msgstr ""
 
@@ -1336,32 +1251,32 @@ msgid "No settings data received."
 msgstr ""
 
 #: admin/class-pwcp-admin-settings.php:314
-#: admin/class-pwcp-admin-settings.php:1543
+#: admin/class-pwcp-admin-settings.php:1439
 msgid "General Settings"
 msgstr ""
 
 #: admin/class-pwcp-admin-settings.php:315
-#: admin/class-pwcp-admin-settings.php:1544
+#: admin/class-pwcp-admin-settings.php:1440
 msgid "Design & Styling"
 msgstr ""
 
 #: admin/class-pwcp-admin-settings.php:316
-#: admin/class-pwcp-admin-settings.php:1545
+#: admin/class-pwcp-admin-settings.php:1441
 msgid "Calculation Settings"
 msgstr ""
 
 #: admin/class-pwcp-admin-settings.php:331
-#: admin/class-pwcp-admin-settings.php:1549
+#: admin/class-pwcp-admin-settings.php:1445
 msgid "Configure basic calculator behavior, text labels, and messages shown to users."
 msgstr ""
 
 #: admin/class-pwcp-admin-settings.php:332
-#: admin/class-pwcp-admin-settings.php:1550
+#: admin/class-pwcp-admin-settings.php:1446
 msgid "Customize the visual appearance of your calculators to match your site design"
 msgstr ""
 
 #: admin/class-pwcp-admin-settings.php:333
-#: admin/class-pwcp-admin-settings.php:1551
+#: admin/class-pwcp-admin-settings.php:1447
 msgid "Configure how calculations are performed and displayed to users."
 msgstr ""
 
@@ -1509,659 +1424,592 @@ msgstr ""
 msgid "Record each price calculation so you can see Usage Reports on the Dashboard"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:458
-msgid "Order Email Alerts"
-msgstr ""
-
-#: admin/class-pwcp-admin-settings.php:464
-msgid "Email me the calculator details when a customer places an order"
-msgstr ""
-
-#: admin/class-pwcp-admin-settings.php:470
-msgid "Attach PDF Quote to Emails"
-msgstr ""
-
-#: admin/class-pwcp-admin-settings.php:476
-msgid "Attach the quote as a PDF to WooCommerce order emails, so customers receive it automatically"
-msgstr ""
-
-#: admin/class-pwcp-admin-settings.php:482
-msgid "Send Alerts To"
-msgstr ""
-
-#: admin/class-pwcp-admin-settings.php:488
-msgid "Email address for order alerts (defaults to the site admin email)"
-msgstr ""
-
-#: admin/class-pwcp-admin-settings.php:513
+#: admin/class-pwcp-admin-settings.php:477
 msgid "Calculator Header Colors"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:515
+#: admin/class-pwcp-admin-settings.php:479
 msgid "Customize the colors for the calculator header section including title, subtitle, and header background."
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:522
+#: admin/class-pwcp-admin-settings.php:486
 msgid "Header Background"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:523
+#: admin/class-pwcp-admin-settings.php:487
 msgid "Background color for the calculator header section with title and description"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:530
+#: admin/class-pwcp-admin-settings.php:494
 msgid "Title Text Color"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:531
+#: admin/class-pwcp-admin-settings.php:495
 msgid "Color for the main calculator title text"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:538
+#: admin/class-pwcp-admin-settings.php:502
 msgid "Subtitle Text Color"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:539
+#: admin/class-pwcp-admin-settings.php:503
 msgid "Color for the calculator description/subtitle text"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:555
+#: admin/class-pwcp-admin-settings.php:519
 msgid "Main Content Colors"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:557
+#: admin/class-pwcp-admin-settings.php:521
 msgid "Customize colors for the main calculator content area including background, text, buttons, and form elements."
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:564
+#: admin/class-pwcp-admin-settings.php:528
 msgid "Main Background"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:565
+#: admin/class-pwcp-admin-settings.php:529
 msgid "Background color for the main calculator content area"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:572
+#: admin/class-pwcp-admin-settings.php:536
 msgid "Main Text Color"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:573
+#: admin/class-pwcp-admin-settings.php:537
 msgid "Color for main content text, field labels, and descriptions"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:580
-msgid "Next Button Color"
+#: admin/class-pwcp-admin-settings.php:544
+msgid "Add to Cart Button Color"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:581
-msgid "Background color for the Next navigation button"
+#: admin/class-pwcp-admin-settings.php:545
+msgid "Background colour for the Add to Cart button inside the calculator"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:588
-msgid "Previous Button Color"
-msgstr ""
-
-#: admin/class-pwcp-admin-settings.php:589
-msgid "Background color for the Previous navigation button"
-msgstr ""
-
-#: admin/class-pwcp-admin-settings.php:596
+#: admin/class-pwcp-admin-settings.php:552
 msgid "Validation Message Background"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:597
+#: admin/class-pwcp-admin-settings.php:553
 msgid "Background color for validation and warning messages"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:604
+#: admin/class-pwcp-admin-settings.php:560
 msgid "Validation Text Color"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:605
+#: admin/class-pwcp-admin-settings.php:561
 msgid "Text color for validation and warning messages"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:612
-msgid "Shop Quote Button Color"
-msgstr ""
-
-#: admin/class-pwcp-admin-settings.php:613
-msgid "Background color for the \"Get Custom Quote\" button on shop and archive pages"
-msgstr ""
-
-#: admin/class-pwcp-admin-settings.php:631
-msgid "Option Styling Colors"
-msgstr ""
-
-#: admin/class-pwcp-admin-settings.php:633
-msgid "Customize colors for radio buttons, checkboxes, price tags, and selected option states."
-msgstr ""
-
-#: admin/class-pwcp-admin-settings.php:640
-msgid "Badge/Price Tag Background"
-msgstr ""
-
-#: admin/class-pwcp-admin-settings.php:641
-msgid "Background color for price tags like \"+20.00Rs\" and \"+50.00Rs\" displayed next to options"
-msgstr ""
-
-#: admin/class-pwcp-admin-settings.php:648
-msgid "Badge/Price Tag Text Color"
-msgstr ""
-
-#: admin/class-pwcp-admin-settings.php:649
-msgid "Text color for the price amounts displayed in price tags next to options"
-msgstr ""
-
-#: admin/class-pwcp-admin-settings.php:656
-msgid "Selection Indicator Color"
-msgstr ""
-
-#: admin/class-pwcp-admin-settings.php:657
-msgid "Color for the checkmark circle (radio) or square (checkbox) graphic indicators"
-msgstr ""
-
-#: admin/class-pwcp-admin-settings.php:664
-msgid "Selected Option Background"
-msgstr ""
-
-#: admin/class-pwcp-admin-settings.php:665
-msgid "Background color when an option is selected - the entire option background changes to this color"
-msgstr ""
-
-#: admin/class-pwcp-admin-settings.php:682
+#: admin/class-pwcp-admin-settings.php:579
 msgid "Calculator Footer Colors"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:684
+#: admin/class-pwcp-admin-settings.php:581
 msgid "Customize colors for the calculator footer section including price display, progress indicators, and completion status."
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:691
+#: admin/class-pwcp-admin-settings.php:588
 msgid "Footer Background"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:692
+#: admin/class-pwcp-admin-settings.php:589
 msgid "Background color for the calculator footer section"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:699
+#: admin/class-pwcp-admin-settings.php:596
 msgid "Price Display Color"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:700
+#: admin/class-pwcp-admin-settings.php:597
 msgid "Color for the calculated price amount in the footer"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:707
+#: admin/class-pwcp-admin-settings.php:604
 msgid "Price Label Color"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:708
+#: admin/class-pwcp-admin-settings.php:605
 msgid "Color for the \"Price:\" label text in footer section"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:715
+#: admin/class-pwcp-admin-settings.php:612
 msgid "Footer Text Color"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:716
+#: admin/class-pwcp-admin-settings.php:613
 msgid "Color for all footer text including progress indicators, completion status, and helper text"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:723
+#: admin/class-pwcp-admin-settings.php:620
 msgid "Progress Bar Color"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:724
+#: admin/class-pwcp-admin-settings.php:621
 msgid "Color for the progress bar fill that shows completion status in the footer section"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:739
+#: admin/class-pwcp-admin-settings.php:636
 msgid "Layout & Styling Options"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:741
+#: admin/class-pwcp-admin-settings.php:638
 msgid "Configure general layout, sizing, and visual effects for your calculators."
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:745
+#: admin/class-pwcp-admin-settings.php:642
 msgid "Border Radius"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:751
+#: admin/class-pwcp-admin-settings.php:648
 msgid "Border radius in pixels for calculator elements"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:758
+#: admin/class-pwcp-admin-settings.php:655
 msgid "Calculator Width"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:765
+#: admin/class-pwcp-admin-settings.php:662
 msgid "Auto"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:766
+#: admin/class-pwcp-admin-settings.php:663
 msgid "Full Width"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:767
+#: admin/class-pwcp-admin-settings.php:664
 msgid "Fixed 400px"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:768
+#: admin/class-pwcp-admin-settings.php:665
 msgid "Fixed 450px"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:769
+#: admin/class-pwcp-admin-settings.php:666
 msgid "Fixed 500px"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:770
+#: admin/class-pwcp-admin-settings.php:667
 msgid "Fixed 550px"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:771
+#: admin/class-pwcp-admin-settings.php:668
 msgid "Fixed 600px"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:773
+#: admin/class-pwcp-admin-settings.php:670
 msgid "Calculator container width"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:779
+#: admin/class-pwcp-admin-settings.php:676
 msgid "Field Spacing"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:786
+#: admin/class-pwcp-admin-settings.php:683
 msgid "Compact"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:787
+#: admin/class-pwcp-admin-settings.php:684
 msgid "Comfortable"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:788
+#: admin/class-pwcp-admin-settings.php:685
 msgid "Spacious"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:790
+#: admin/class-pwcp-admin-settings.php:687
 msgid "Vertical gap between fields (applies to the all-in-one and inline layouts)."
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:796
+#: admin/class-pwcp-admin-settings.php:693
 msgid "Custom Field Spacing (px)"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:802
+#: admin/class-pwcp-admin-settings.php:699
 msgid "Optional. Leave at 0 to use the preset above; any value above 0 overrides it."
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:824
+#: admin/class-pwcp-admin-settings.php:721
 msgid "Live Calculations"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:830
+#: admin/class-pwcp-admin-settings.php:727
 msgid "Update prices instantly as users change values"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:837
+#: admin/class-pwcp-admin-settings.php:734
 msgid "Currency Position"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:844
+#: admin/class-pwcp-admin-settings.php:741
 msgid "Left ($100)"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:845
+#: admin/class-pwcp-admin-settings.php:742
 msgid "Right (100$)"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:846
+#: admin/class-pwcp-admin-settings.php:743
 msgid "Left with space ($ 100)"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:847
+#: admin/class-pwcp-admin-settings.php:744
 msgid "Right with space (100 $)"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:849
+#: admin/class-pwcp-admin-settings.php:746
 msgid "Position of currency symbol in price display"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:856
+#: admin/class-pwcp-admin-settings.php:753
 msgid "Currency Symbol"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:862
+#: admin/class-pwcp-admin-settings.php:759
 msgid "Custom currency symbol"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:868
+#: admin/class-pwcp-admin-settings.php:765
 msgid "Note:"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:868
+#: admin/class-pwcp-admin-settings.php:765
 msgid "To change the currency symbol site-wide (including Add to Cart buttons, product pages, and checkout), change the currency in WooCommerce settings. This setting only affects the calculator display."
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:873
+#: admin/class-pwcp-admin-settings.php:770
 msgid "Go to WooCommerce Currency Settings"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:880
+#: admin/class-pwcp-admin-settings.php:777
 msgid "Decimal Places"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:886
+#: admin/class-pwcp-admin-settings.php:783
 msgid "Number of decimal places to show in prices"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:894
+#: admin/class-pwcp-admin-settings.php:791
 msgid "Thousands Separator"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:900
+#: admin/class-pwcp-admin-settings.php:797
 msgid "Character to separate thousands"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:908
+#: admin/class-pwcp-admin-settings.php:805
 msgid "Decimal Separator"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:914
+#: admin/class-pwcp-admin-settings.php:811
 msgid "Character to separate decimal places"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:947
+#. translators: %d is shown as it is: it tells the shop owner to keep it
+#: admin/class-pwcp-admin-settings.php:844
 #, php-format
 msgid "Type each word in your own language. Leave a box empty to keep the default shown under it. Keep any %d where it appears - that is where a number goes."
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:968
+#. translators: %s: the default text
+#: admin/class-pwcp-admin-settings.php:865
 #, php-format
 msgid "Default: %s"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:1122
+#: admin/class-pwcp-admin-settings.php:1019
 msgid "View overview and analytics"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:1155
+#: admin/class-pwcp-admin-settings.php:1052
 msgid "Quick Tips"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:1162
+#: admin/class-pwcp-admin-settings.php:1059
 msgid "Live Updates"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:1163
+#: admin/class-pwcp-admin-settings.php:1060
 msgid "Enable live calculation to show prices instantly as customers select options - creates a more engaging experience."
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:1170
+#: admin/class-pwcp-admin-settings.php:1067
 msgid "Reset Per Tab"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:1171
+#: admin/class-pwcp-admin-settings.php:1068
 msgid "Each tab (General, Design, Calculation) has its own reset button. Resetting one tab won't affect settings in other tabs."
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:1178
+#: admin/class-pwcp-admin-settings.php:1075
 msgid "Currency Formats"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:1179
+#: admin/class-pwcp-admin-settings.php:1076
 msgid "US: 1,234.56 | EU: 1.234,56 | Set separators to match your region."
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:1188
+#: admin/class-pwcp-admin-settings.php:1085
 msgid "System Diagnostics"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:1196
+#: admin/class-pwcp-admin-settings.php:1093
 msgid "Configuration Status:"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:1210
+#: admin/class-pwcp-admin-settings.php:1107
 msgid "Last Updated:"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:1410
+#: admin/class-pwcp-admin-settings.php:1307
 msgid "Settings reset to defaults successfully!"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:1493
+#: admin/class-pwcp-admin-settings.php:1389
 msgid "Color picker not available."
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:1498
+#: admin/class-pwcp-admin-settings.php:1394
 msgid "Color validated"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:1533
+#: admin/class-pwcp-admin-settings.php:1429
+#: admin/class-pwcp-admin.php:166
 msgid "Settings saved successfully!"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:1534
+#: admin/class-pwcp-admin-settings.php:1430
 msgid "Failed to save settings."
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:1535
+#: admin/class-pwcp-admin-settings.php:1431
 msgid "Network error occurred."
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:1536
+#: admin/class-pwcp-admin-settings.php:1432
 msgid "Are you sure you want to reset these settings to defaults?"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:1537
+#: admin/class-pwcp-admin-settings.php:1433
 msgid "Resetting..."
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:1538
+#: admin/class-pwcp-admin-settings.php:1434
 msgid "Reset failed"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:1539
+#: admin/class-pwcp-admin-settings.php:1435
 msgid "Invalid hex color format"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:1540
+#: admin/class-pwcp-admin-settings.php:1436
 #: admin/class-pwcp-enhanced-color-picker.php:306
 msgid "Valid hex color"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:1541
+#: admin/class-pwcp-admin-settings.php:1437
 msgid "Settings data not available"
 msgstr ""
 
-#: admin/class-pwcp-admin-settings.php:1552
+#: admin/class-pwcp-admin-settings.php:1448
 msgid "Translate every word your customers see into your own language."
 msgstr ""
 
+#: admin/class-pwcp-admin.php:163
+#: includes/class-pwcp-response-factory.php:34
+msgid "Calculator saved successfully!"
+msgstr ""
+
+#: admin/class-pwcp-admin.php:168
+msgid "You do not have permission to perform this action."
+msgstr ""
+
+#. translators: %s: WooCommerce, the plugin name
 #: admin/class-pwcp-admin.php:195
-#: pricewise-calculator-pro.php:720
+#: pricewise-calculator-pro.php:650
 #, php-format
 msgid "PriceWise requires %s to be installed and active for full functionality."
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:42
-#: admin/class-pwcp-calculator-form-templates.php:55
-#: admin/class-pwcp-calculator-form-templates.php:869
-#: admin/class-pwcp-calculator-form-templates.php:1615
+#: admin/class-pwcp-calculator-form-templates.php:32
+#: admin/class-pwcp-calculator-form-templates.php:45
+#: admin/class-pwcp-calculator-form-templates.php:824
+#: admin/class-pwcp-calculator-form-templates.php:1409
 #: assets/js/all-admin-js/admin-calculator-field-formula.js:50
 #: assets/js/all-admin-js/admin-calculator-form-core.js:885
 msgid "Text"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:43
-#: admin/class-pwcp-calculator-form-templates.php:870
+#: admin/class-pwcp-calculator-form-templates.php:33
+#: admin/class-pwcp-calculator-form-templates.php:825
 #: assets/js/all-admin-js/admin-calculator-field-formula.js:49
 #: assets/js/all-admin-js/admin-calculator-form-core.js:884
 msgid "Number"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:44
-#: admin/class-pwcp-calculator-form-templates.php:871
+#: admin/class-pwcp-calculator-form-templates.php:34
+#: admin/class-pwcp-calculator-form-templates.php:826
 #: assets/js/all-admin-js/admin-calculator-field-formula.js:53
 #: assets/js/all-admin-js/admin-calculator-form-core.js:887
 msgid "Dropdown"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:45
-#: admin/class-pwcp-calculator-form-templates.php:872
+#: admin/class-pwcp-calculator-form-templates.php:35
+#: admin/class-pwcp-calculator-form-templates.php:827
 msgid "Radio Buttons"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:46
-#: admin/class-pwcp-calculator-form-templates.php:873
+#: admin/class-pwcp-calculator-form-templates.php:36
+#: admin/class-pwcp-calculator-form-templates.php:828
 msgid "Checkboxes"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:47
-#: admin/class-pwcp-calculator-form-templates.php:874
+#: admin/class-pwcp-calculator-form-templates.php:37
+#: admin/class-pwcp-calculator-form-templates.php:829
 #: assets/js/all-admin-js/admin-calculator-field-formula.js:51
 #: assets/js/all-admin-js/admin-calculator-form-core.js:886
 msgid "Slider"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:48
-#: admin/class-pwcp-calculator-form-templates.php:875
+#: admin/class-pwcp-calculator-form-templates.php:38
+#: admin/class-pwcp-calculator-form-templates.php:830
 #: assets/js/all-admin-js/admin-calculator-field-formula.js:52
 msgid "File Upload"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:49
+#: admin/class-pwcp-calculator-form-templates.php:39
 msgid "Price by size"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:50
+#: admin/class-pwcp-calculator-form-templates.php:40
 msgid "Price grid"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:51
+#: admin/class-pwcp-calculator-form-templates.php:41
 msgid "Measurement"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:52
+#: admin/class-pwcp-calculator-form-templates.php:42
 msgid "Date / booking"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:53
+#: admin/class-pwcp-calculator-form-templates.php:43
 msgid "Add-ons (extras)"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:155
+#: admin/class-pwcp-calculator-form-templates.php:153
 msgid "Edit Mode"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:155
+#: admin/class-pwcp-calculator-form-templates.php:153
 msgid "Create Mode"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:162
+#: admin/class-pwcp-calculator-form-templates.php:160
 msgid "Update your calculator settings and formula for enhanced user experience"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:163
+#: admin/class-pwcp-calculator-form-templates.php:161
 msgid "Create a powerful calculator with advanced features and smart field management"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:171
+#: admin/class-pwcp-calculator-form-templates.php:169
 msgid "Basic Info"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:176
+#: admin/class-pwcp-calculator-form-templates.php:174
 msgid "Formula"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:191
-#: admin/class-pwcp-calculator-form-templates.php:280
-#: admin/class-pwcp-calculator-form-templates.php:803
+#: admin/class-pwcp-calculator-form-templates.php:189
+#: admin/class-pwcp-calculator-form-templates.php:278
+#: admin/class-pwcp-calculator-form-templates.php:756
 msgid "Layout"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:201
+#: admin/class-pwcp-calculator-form-templates.php:199
 msgid "View All"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:223
+#: admin/class-pwcp-calculator-form-templates.php:221
 #: assets/js/all-admin-js/admin-calculator-field-formula.js:1282
 #: assets/js/all-admin-js/admin-calculator-form-core.js:249
 msgid "Update Calculator"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:223
+#: admin/class-pwcp-calculator-form-templates.php:221
 #: assets/js/all-admin-js/admin-calculator-field-formula.js:1283
 #: assets/js/all-admin-js/admin-calculator-form-core.js:250
 msgid "Save Calculator"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:242
-#: admin/class-pwcp-calculator-form-templates.php:291
+#: admin/class-pwcp-calculator-form-templates.php:240
+#: admin/class-pwcp-calculator-form-templates.php:289
 msgid "Basic Information"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:251
-#: admin/class-pwcp-calculator-form-templates.php:454
+#: admin/class-pwcp-calculator-form-templates.php:249
+#: admin/class-pwcp-calculator-form-templates.php:402
 msgid "Formula Editor"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:260
-#: admin/class-pwcp-calculator-form-templates.php:565
+#: admin/class-pwcp-calculator-form-templates.php:258
+#: admin/class-pwcp-calculator-form-templates.php:513
 msgid "Input Fields"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:293
+#: admin/class-pwcp-calculator-form-templates.php:291
 msgid "Set up the fundamental details and assignment strategy for your calculator"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:301
+#: admin/class-pwcp-calculator-form-templates.php:299
 msgid "Calculator Name"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:310
+#: admin/class-pwcp-calculator-form-templates.php:308
 msgid "e.g., Mortgage Calculator, BMI Calculator"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:314
+#: admin/class-pwcp-calculator-form-templates.php:312
 msgid "A clear, descriptive name that users will see"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:320
+#: admin/class-pwcp-calculator-form-templates.php:318
 msgid "Description"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:327
+#: admin/class-pwcp-calculator-form-templates.php:325
 msgid "Brief description of what this calculator does..."
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:331
+#: admin/class-pwcp-calculator-form-templates.php:329
 msgid "Optional description to help users understand the calculator's purpose"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:338
+#: admin/class-pwcp-calculator-form-templates.php:336
 msgid "Assignment Strategy"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:340
+#: admin/class-pwcp-calculator-form-templates.php:338
 msgid "Choose how and where this calculator will be displayed"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:354
+#: admin/class-pwcp-calculator-form-templates.php:352
 msgid "Global Calculator"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:355
+#: admin/class-pwcp-calculator-form-templates.php:353
 msgid "Shows on every product in your shop"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:371
+#: admin/class-pwcp-calculator-form-templates.php:370
 msgid "Product Calculator"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:372
+#: admin/class-pwcp-calculator-form-templates.php:371
 msgid "Tied to specific products for targeted calculations"
 msgstr ""
 
@@ -2173,931 +2021,596 @@ msgstr ""
 msgid "Applied to entire product categories"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:398
-msgid "Select Categories"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:400
-msgid "Choose which product categories this calculator will be available for"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:412
-msgid "Loading Categories"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:413
-msgid "Please wait while we load your WooCommerce categories..."
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:428
-msgid "Error Loading Categories"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:429
-msgid "Unable to load product categories. Please refresh the page and try again."
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:440
-msgid "WooCommerce Required"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:441
-msgid "WooCommerce must be installed and activated to use category assignments."
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:456
+#: admin/class-pwcp-calculator-form-templates.php:404
 msgid "Define the calculation logic using field names and mathematical operators with smart field analysis"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:465
+#: admin/class-pwcp-calculator-form-templates.php:413
 msgid "Help"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:474
+#: admin/class-pwcp-calculator-form-templates.php:422
 msgid "Operators:"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:476
-#: admin/class-pwcp-calculator-form-templates.php:1172
+#: admin/class-pwcp-calculator-form-templates.php:424
+#: admin/class-pwcp-calculator-form-templates.php:966
 msgid "Addition"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:477
-#: admin/class-pwcp-calculator-form-templates.php:1173
+#: admin/class-pwcp-calculator-form-templates.php:425
+#: admin/class-pwcp-calculator-form-templates.php:967
 msgid "Subtraction"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:478
-#: admin/class-pwcp-calculator-form-templates.php:1174
+#: admin/class-pwcp-calculator-form-templates.php:426
+#: admin/class-pwcp-calculator-form-templates.php:968
 msgid "Multiplication"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:479
-#: admin/class-pwcp-calculator-form-templates.php:1175
+#: admin/class-pwcp-calculator-form-templates.php:427
+#: admin/class-pwcp-calculator-form-templates.php:969
 msgid "Division"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:480
+#: admin/class-pwcp-calculator-form-templates.php:428
 msgid "Open Parenthesis"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:481
+#: admin/class-pwcp-calculator-form-templates.php:429
 msgid "Close Parenthesis"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:485
+#: admin/class-pwcp-calculator-form-templates.php:433
 msgid "Functions:"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:487
+#: admin/class-pwcp-calculator-form-templates.php:435
 msgid "Biggest value - use for a minimum charge"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:488
+#: admin/class-pwcp-calculator-form-templates.php:436
 msgid "Smallest value - use for a maximum cap"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:489
+#: admin/class-pwcp-calculator-form-templates.php:437
 msgid "Round to the nearest whole number"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:490
+#: admin/class-pwcp-calculator-form-templates.php:438
 msgid "Round up"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:491
+#: admin/class-pwcp-calculator-form-templates.php:439
 msgid "Round down"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:492
+#: admin/class-pwcp-calculator-form-templates.php:440
 msgid "Always positive number"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:493
+#: admin/class-pwcp-calculator-form-templates.php:441
 msgid "Choose a value based on a rule"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:497
+#: admin/class-pwcp-calculator-form-templates.php:445
 msgid "Compare:"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:499
+#: admin/class-pwcp-calculator-form-templates.php:447
 msgid "Greater than"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:500
+#: admin/class-pwcp-calculator-form-templates.php:448
 msgid "Less than"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:501
+#: admin/class-pwcp-calculator-form-templates.php:449
 msgid "Greater than or equal"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:502
+#: admin/class-pwcp-calculator-form-templates.php:450
 msgid "Less than or equal"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:503
+#: admin/class-pwcp-calculator-form-templates.php:451
 msgid "Comma - separates values inside a function"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:513
+#: admin/class-pwcp-calculator-form-templates.php:461
 msgid "Enter your formula here... Example: length * width * price_per_sqft"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:523
+#: admin/class-pwcp-calculator-form-templates.php:471
 msgid "Formula not validated"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:528
+#: admin/class-pwcp-calculator-form-templates.php:476
 msgid "Formula Examples"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:532
+#: admin/class-pwcp-calculator-form-templates.php:480
 msgid "Area calculation"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:536
+#: admin/class-pwcp-calculator-form-templates.php:484
 msgid "Simple interest"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:540
+#: admin/class-pwcp-calculator-form-templates.php:488
 msgid "BMI calculation"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:544
+#: admin/class-pwcp-calculator-form-templates.php:492
 msgid "Price with tax"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:548
+#: admin/class-pwcp-calculator-form-templates.php:496
 msgid "Minimum charge of 30"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:552
+#: admin/class-pwcp-calculator-form-templates.php:500
 msgid "Round up to whole units"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:556
+#: admin/class-pwcp-calculator-form-templates.php:504
 msgid "10% off when over 100"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:567
+#: admin/class-pwcp-calculator-form-templates.php:515
 msgid "Configure the input fields that users will interact with. Click \"Add Field\" to open the field editor."
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:575
-#: admin/class-pwcp-calculator-form-templates.php:1136
+#: admin/class-pwcp-calculator-form-templates.php:523
+#: admin/class-pwcp-calculator-form-templates.php:930
 #: assets/js/all-admin-js/admin-calculator-field-formula.js:547
 msgid "Add Field"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:592
+#: admin/class-pwcp-calculator-form-templates.php:540
 #: assets/js/all-admin-js/admin-calculator-form-core.js:212
 msgid "Save Calculator First"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:593
+#: admin/class-pwcp-calculator-form-templates.php:541
 #: assets/js/all-admin-js/admin-calculator-form-core.js:213
 msgid "Please save the calculator in the Basic Information tab to start adding input fields."
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:614
+#: admin/class-pwcp-calculator-form-templates.php:562
 #: assets/js/all-admin-js/admin-calculator-field-formula.js:1129
 msgid "No Fields Yet"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:615
+#: admin/class-pwcp-calculator-form-templates.php:563
 #: assets/js/all-admin-js/admin-calculator-field-formula.js:1130
 msgid "Add input fields to collect data from users for your calculations."
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:621
+#: admin/class-pwcp-calculator-form-templates.php:569
 #: assets/js/all-admin-js/admin-calculator-field-formula.js:1136
 msgid "Add Your First Field"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:637
+#: admin/class-pwcp-calculator-form-templates.php:585
 msgid "Configure publication settings for your calculator"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:643
+#: admin/class-pwcp-calculator-form-templates.php:591
 msgid "Publication Settings"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:659
+#: admin/class-pwcp-calculator-form-templates.php:607
 msgid "Only active calculators will be displayed to users"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:673
+#: admin/class-pwcp-calculator-form-templates.php:625
 msgid "Display style"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:677
+#: admin/class-pwcp-calculator-form-templates.php:630
 msgid "Step-by-step (one question at a time)"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:680
+#: admin/class-pwcp-calculator-form-templates.php:630
+#: admin/class-pwcp-calculator-form-templates.php:839
+#: includes/class-pwcp-premium-helper.php:122
+msgid "Premium"
+msgstr ""
+
+#: admin/class-pwcp-calculator-form-templates.php:633
 msgid "All-in-one (show every field together)"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:683
+#: admin/class-pwcp-calculator-form-templates.php:636
 msgid "Inline (no box - blends into your theme)"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:689
+#: admin/class-pwcp-calculator-form-templates.php:642
 msgid "How the calculator looks on the product page. A calculator with only one field always shows as a single panel."
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:706
+#: admin/class-pwcp-calculator-form-templates.php:659
 msgid "Higher numbers = higher priority when multiple calculators are available"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:720
+#: admin/class-pwcp-calculator-form-templates.php:673
 msgid "Hide Quantity Selector"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:724
+#: admin/class-pwcp-calculator-form-templates.php:677
 msgid "Hide the quantity selector on product pages where this calculator is active"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:738
-#: includes/class-pwcp-formula-engine.php:431
+#: admin/class-pwcp-calculator-form-templates.php:691
+#: includes/class-pwcp-formula-engine.php:285
 msgid "Minimum charge"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:743
+#: admin/class-pwcp-calculator-form-templates.php:696
 msgid "Never charge less than this for a job. Leave at 0 for no minimum."
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:747
+#: admin/class-pwcp-calculator-form-templates.php:700
 msgid "One-time setup fee"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:752
+#: admin/class-pwcp-calculator-form-templates.php:705
 msgid "Added once to the price (not per item). Leave at 0 for none."
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:756
+#: admin/class-pwcp-calculator-form-templates.php:709
 msgid "Variable product price"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:759
+#: admin/class-pwcp-calculator-form-templates.php:712
 msgid "Replace - the calculator decides the whole price"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:760
+#: admin/class-pwcp-calculator-form-templates.php:713
 msgid "Add on top - chosen variation price + the calculator"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:761
+#: admin/class-pwcp-calculator-form-templates.php:714
 msgid "Use base_price in the formula"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:765
+#: admin/class-pwcp-calculator-form-templates.php:718
 msgid "Only matters for variable products (size/colour with their own prices). \"Replace\" ignores the variation price. \"Add on top\" charges the variation price plus the calculator. \"Use base_price\" lets you put base_price in your formula, e.g. base_price + area * 10."
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:769
+#: admin/class-pwcp-calculator-form-templates.php:722
 msgid "Purchase button"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:772
+#: admin/class-pwcp-calculator-form-templates.php:725
 msgid "Add to cart (default)"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:773
+#: admin/class-pwcp-calculator-form-templates.php:726
 msgid "Buy now - skip the cart, go straight to checkout"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:777
+#: admin/class-pwcp-calculator-form-templates.php:730
 msgid "\"Buy now\" turns the button into one-click checkout: it adds the configured item and sends the customer straight to checkout, skipping the cart. Best for made-to-order products bought one at a time. The price is still worked out and checked on the server."
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:781
+#: admin/class-pwcp-calculator-form-templates.php:734
 msgid "Shipping weight formula (optional)"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:783
+#: admin/class-pwcp-calculator-form-templates.php:736
 msgid "e.g. area * 0.45"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:786
+#: admin/class-pwcp-calculator-form-templates.php:739
 msgid "For weight-based shipping on made-to-order items (e.g. banners). Works out the line's weight from the customer's choices, same formula style as pricing. Uses your store's weight unit. Leave blank to use the product's normal weight."
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:790
+#: admin/class-pwcp-calculator-form-templates.php:743
 msgid "Shipping dimensions from field (optional)"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:792
+#: admin/class-pwcp-calculator-form-templates.php:745
 msgid "measurement field key, e.g. size"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:795
+#: admin/class-pwcp-calculator-form-templates.php:748
 msgid "The key of a measurement field. The width/length/height the customer enters become the item's shipping size (in your store's dimension unit). Leave blank to use the product's normal size."
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:804
+#: admin/class-pwcp-calculator-form-templates.php:757
 msgid "A live preview of your calculator, the way customers see it. Set each field's width on its card in the Fields tab; the rows update here."
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:817
+#: admin/class-pwcp-calculator-form-templates.php:770
 #: assets/js/all-admin-js/admin-calculator-field-formula.js:541
 msgid "Add New Field"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:830
+#: admin/class-pwcp-calculator-form-templates.php:783
 msgid "Basic Settings"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:834
+#: admin/class-pwcp-calculator-form-templates.php:787
 msgid "Field Label"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:840
+#: admin/class-pwcp-calculator-form-templates.php:793
 msgid "e.g., Product Price, Quantity"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:848
+#: admin/class-pwcp-calculator-form-templates.php:801
 msgid "Field Key"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:854
+#: admin/class-pwcp-calculator-form-templates.php:807
 msgid "e.g., product_price, quantity"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:859
+#: admin/class-pwcp-calculator-form-templates.php:812
 msgid "Used in formulas (lowercase, underscores only)"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:865
+#: admin/class-pwcp-calculator-form-templates.php:818
 msgid "Field Type"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:876
+#: admin/class-pwcp-calculator-form-templates.php:831
 msgid "Price by size (table)"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:877
+#: admin/class-pwcp-calculator-form-templates.php:832
 msgid "Price grid (size × quantity)"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:878
+#: admin/class-pwcp-calculator-form-templates.php:833
 msgid "Sell by measurement (area / length / volume / weight)"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:879
+#: admin/class-pwcp-calculator-form-templates.php:834
 msgid "Date / booking (single date or date range)"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:880
+#: admin/class-pwcp-calculator-form-templates.php:835
 msgid "Add-ons (optional extras)"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:888
+#: admin/class-pwcp-calculator-form-templates.php:856
 msgid "Default Value"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:894
+#: admin/class-pwcp-calculator-form-templates.php:862
 msgid "Optional default value"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:903
+#: admin/class-pwcp-calculator-form-templates.php:871
 msgid "Required Field"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:909
-msgid "Show only if (optional)"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:915
-msgid "e.g. add_engraving > 0"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:918
-msgid "Leave blank to always show. Format: field_key operator value. Operators: > < >= <= == !=. Combine rules with && (and) or || (or), e.g. material == mesh && size > 10, or type == flyer || type == brochure."
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:925
+#: admin/class-pwcp-calculator-form-templates.php:879
 msgid "Field Options"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:929
+#: admin/class-pwcp-calculator-form-templates.php:883
 msgid "Min Value"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:936
+#: admin/class-pwcp-calculator-form-templates.php:890
 msgid "Max Value"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:943
+#: admin/class-pwcp-calculator-form-templates.php:897
 msgid "Step"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:953
+#: admin/class-pwcp-calculator-form-templates.php:907
 msgid "Price per unit (optional)"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:955
-#: admin/class-pwcp-templates.php:392
+#: admin/class-pwcp-calculator-form-templates.php:909
 msgid "e.g. 4.50"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:958
+#: admin/class-pwcp-calculator-form-templates.php:912
 msgid "No-formula pricing: price = this field value x this rate (e.g. area x 4.50). Used only when the Formula tab is left empty; if you write a formula, your formula is used instead. Leave blank for none."
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:964
-msgid "Options (one per line)"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:969
-msgid "Small|10"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:969
-msgid "Medium|20"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:969
-msgid "Large|30"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:972
-#: assets/js/all-admin-js/admin-calculator-field-formula.js:581
-msgid "Format: Label|Value (e.g., Small|10)"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:978
-msgid "Allowed File Types"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:981
-msgid "Images Only (JPG, PNG, GIF)"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:982
-msgid "PDF Only"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:983
-msgid "PDF and Documents"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:984
-msgid "Images and PDF"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:985
-msgid "All Files"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:991
-msgid "Maximum File Size (MB)"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:996
-msgid "Maximum file size in megabytes (1-50 MB)"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1002
-msgid "Measure by"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1005
-msgid "Area (Width × Length)"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1006
-msgid "Linear length"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1007
-msgid "Volume (Width × Length × Height)"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1008
-#: public/class-pwcp-frontend-calculator.php:1697
-msgid "Weight"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1012
-msgid "The customer enters the dimensions; the calculator works out the size and your formula prices it. Reference this field by its key, e.g. size * 12.50"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1015
-msgid "Unit label"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1017
-msgid "e.g. m², sq ft, m, kg"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1020
-msgid "Shown next to the size on the product page (the unit you price in)."
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1023
-msgid "Add waste %"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1028
-msgid "Pads the measured size by this % (e.g. 10 for flooring/tiles). Leave at 0 for none."
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1031
-msgid "Round up to whole units (coverage per unit)"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1036
-msgid "e.g. one box covers 2.5 — rounds the size up to whole boxes. Leave at 0 to sell the exact size."
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1042
-msgid "Table type"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1045
-msgid "By size band — customer enters a measurement, gets that band's price"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1046
-msgid "By quantity tiers — customer enters a quantity, charged quantity × the tier's unit price"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1050
-msgid "Each row above is min|max|price. For quantity tiers, price is the per-unit price (e.g. 1|99|2.00, 100|499|1.40, 500|999999|0.95)."
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1053
-msgid "Import from CSV"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1055
-msgid "Choose CSV file"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1056
-msgid "CSV columns: min, max, price — one row per line. This fills the rows box above."
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1062
-msgid "Option style"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1065
-msgid "Text (normal list)"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1066
-msgid "Colour swatches"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1067
-msgid "Image swatches"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1071
-msgid "Show options as colour circles or image tiles. Add a 3rd part to each option line above — Label|Price|Swatch. Swatch is a hex colour (e.g. Red|5|#e23b3b) or an image URL (e.g. Oak|10|https://site.com/oak.jpg)."
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1074
-msgid "Swatch images"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1075
-msgid "Choose images from library"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1076
-msgid "Pick one or more images from your media library. Each one is added to the options box above as a new line (Name|0|image-url). Then set each price and rename if you like."
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1082
-msgid "Left dropdown label"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1084
-#: admin/class-pwcp-templates.php:74
-#: admin/class-pwcp-templates.php:99
-#: admin/class-pwcp-templates.php:309
-#: admin/class-pwcp-templates.php:335
-#: includes/class-pwcp-activator.php:262
-#: public/class-pwcp-frontend-calculator.php:1876
-msgid "Size"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1089
-msgid "Right dropdown label"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1091
-#: admin/class-pwcp-templates.php:73
-#: admin/class-pwcp-templates.php:86
-#: admin/class-pwcp-templates.php:294
-#: admin/class-pwcp-templates.php:310
-#: includes/class-pwcp-activator.php:245
-#: public/class-pwcp-frontend-calculator.php:1877
-msgid "Quantity"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1094
-msgid "The grid lives in the Options box above. First line = the right-dropdown choices (e.g. 100|250|500|1000). Each next line = a left-dropdown choice then its price for each column, e.g. 4x6|20|35|60|100. The price shown is the total for that size + quantity, so turn the WooCommerce quantity off for these products."
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1100
-msgid "Date type"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1103
-msgid "Single date (just recorded, no price)"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1104
-msgid "Date range (price per night/day)"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1110
-msgid "Count the range as"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1113
-msgid "Nights (to minus from)"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1114
-msgid "Days (nights + 1)"
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1118
-msgid "For a date range, the field gives the number of nights/days. Price it with \"Price per unit\" above (e.g. 50 per night), or use the field key in a formula. Single dates add nothing to the price."
-msgstr ""
-
-#: admin/class-pwcp-calculator-form-templates.php:1129
+#: admin/class-pwcp-calculator-form-templates.php:923
 #: admin/class-pwcp-uninstall-prompt.php:260
 msgid "Cancel"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1146
+#: admin/class-pwcp-calculator-form-templates.php:940
 msgid "Formula Editor Help"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1158
+#: admin/class-pwcp-calculator-form-templates.php:952
 msgid "Basic Formula Syntax"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1161
+#: admin/class-pwcp-calculator-form-templates.php:955
 msgid "Field References"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1163
+#: admin/class-pwcp-calculator-form-templates.php:957
 msgid "Use exact field keys from your Fields tab:"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1165
+#: admin/class-pwcp-calculator-form-templates.php:959
 msgid "Must match exactly - case sensitive!"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1170
+#: admin/class-pwcp-calculator-form-templates.php:964
 msgid "Mathematical Operators"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1176
+#: admin/class-pwcp-calculator-form-templates.php:970
 msgid "Parentheses for grouping"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1181
+#: admin/class-pwcp-calculator-form-templates.php:975
 msgid "Numbers & Decimals"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1183
+#: admin/class-pwcp-calculator-form-templates.php:977
 msgid "Whole numbers:"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1184
+#: admin/class-pwcp-calculator-form-templates.php:978
 msgid "Decimals:"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1185
+#: admin/class-pwcp-calculator-form-templates.php:979
 msgid "Percentages:"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1185
+#: admin/class-pwcp-calculator-form-templates.php:979
 msgid "(15% markup)"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1191
+#: admin/class-pwcp-calculator-form-templates.php:985
 msgid "Common Formula Examples"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1194
+#: admin/class-pwcp-calculator-form-templates.php:988
 msgid "Basic Calculations"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1196
+#: admin/class-pwcp-calculator-form-templates.php:990
 msgid "Simple total:"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1198
+#: admin/class-pwcp-calculator-form-templates.php:992
 msgid "With tax:"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1200
+#: admin/class-pwcp-calculator-form-templates.php:994
 msgid "Area pricing:"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1206
+#: admin/class-pwcp-calculator-form-templates.php:1000
 msgid "Advanced Examples"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1208
+#: admin/class-pwcp-calculator-form-templates.php:1002
 msgid "Volume calculation:"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1210
+#: admin/class-pwcp-calculator-form-templates.php:1004
 msgid "Discount pricing:"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1212
+#: admin/class-pwcp-calculator-form-templates.php:1006
 msgid "Complex formula:"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1221
+#: admin/class-pwcp-calculator-form-templates.php:1015
 msgid "What's NOT Supported"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1224
+#: admin/class-pwcp-calculator-form-templates.php:1018
 msgid "Mathematical Functions"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1226
+#: admin/class-pwcp-calculator-form-templates.php:1020
 msgid "Advanced functions are not supported:"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1233
+#: admin/class-pwcp-calculator-form-templates.php:1027
 msgid "Conditional Logic"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1235
+#: admin/class-pwcp-calculator-form-templates.php:1029
 msgid "No if/then statements:"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1238
+#: admin/class-pwcp-calculator-form-templates.php:1032
 msgid "Use separate calculators for conditions."
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1243
+#: admin/class-pwcp-calculator-form-templates.php:1037
 msgid "Text Operations"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1245
+#: admin/class-pwcp-calculator-form-templates.php:1039
 msgid "No text concatenation:"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1247
+#: admin/class-pwcp-calculator-form-templates.php:1041
 msgid "Only numerical calculations supported."
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1253
+#: admin/class-pwcp-calculator-form-templates.php:1047
 msgid "Common Mistakes"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1256
+#: admin/class-pwcp-calculator-form-templates.php:1050
 msgid "Field Name Errors"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1258
-#: admin/class-pwcp-calculator-form-templates.php:1260
-#: admin/class-pwcp-calculator-form-templates.php:1268
-#: admin/class-pwcp-calculator-form-templates.php:1270
+#: admin/class-pwcp-calculator-form-templates.php:1052
+#: admin/class-pwcp-calculator-form-templates.php:1054
+#: admin/class-pwcp-calculator-form-templates.php:1062
+#: admin/class-pwcp-calculator-form-templates.php:1064
 msgid "Wrong:"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1258
+#: admin/class-pwcp-calculator-form-templates.php:1052
 msgid "(spaces)"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1259
-#: admin/class-pwcp-calculator-form-templates.php:1261
-#: admin/class-pwcp-calculator-form-templates.php:1269
-#: admin/class-pwcp-calculator-form-templates.php:1271
+#: admin/class-pwcp-calculator-form-templates.php:1053
+#: admin/class-pwcp-calculator-form-templates.php:1055
+#: admin/class-pwcp-calculator-form-templates.php:1063
+#: admin/class-pwcp-calculator-form-templates.php:1065
 msgid "Right:"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1260
+#: admin/class-pwcp-calculator-form-templates.php:1054
 msgid "(wrong case)"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1261
+#: admin/class-pwcp-calculator-form-templates.php:1055
 msgid "(exact match)"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1266
+#: admin/class-pwcp-calculator-form-templates.php:1060
 msgid "Syntax Errors"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1276
+#: admin/class-pwcp-calculator-form-templates.php:1070
 msgid "Missing Fields"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1278
+#: admin/class-pwcp-calculator-form-templates.php:1072
 msgid "Create fields first in Fields tab, then reference them. The editor shows warnings for missing fields."
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1291
+#: admin/class-pwcp-calculator-form-templates.php:1085
 msgid "Got it, Thanks!"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1559
-#: admin/class-pwcp-calculator-form-templates.php:1613
+#: admin/class-pwcp-calculator-form-templates.php:1353
+#: admin/class-pwcp-calculator-form-templates.php:1407
 #: assets/js/all-admin-js/admin-calculator-form-core.js:783
 msgid "New Field"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1565
+#: admin/class-pwcp-calculator-form-templates.php:1359
 #: assets/js/all-admin-js/admin-calculator-field-formula.js:960
 msgid "Required"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1571
-#: admin/class-pwcp-calculator-form-templates.php:1620
+#: admin/class-pwcp-calculator-form-templates.php:1365
+#: admin/class-pwcp-calculator-form-templates.php:1414
 #: assets/js/all-admin-js/admin-calculator-field-formula.js:540
 msgid "Edit Field"
 msgstr ""
 
-#: admin/class-pwcp-calculator-form-templates.php:1577
-#: admin/class-pwcp-calculator-form-templates.php:1626
+#: admin/class-pwcp-calculator-form-templates.php:1371
+#: admin/class-pwcp-calculator-form-templates.php:1420
 msgid "Remove Field"
-msgstr ""
-
-#: admin/class-pwcp-category-assignment.php:288
-msgid "Categories retrieved successfully"
-msgstr ""
-
-#: admin/class-pwcp-category-assignment.php:293
-msgid "Error retrieving categories."
-msgstr ""
-
-#: admin/class-pwcp-category-assignment.php:326
-msgid "Invalid categories data format."
-msgstr ""
-
-#: admin/class-pwcp-category-assignment.php:348
-msgid "Category assignments saved successfully!"
-msgstr ""
-
-#: admin/class-pwcp-category-assignment.php:352
-msgid "Failed to save category assignments."
-msgstr ""
-
-#: admin/class-pwcp-category-assignment.php:357
-msgid "Error saving category assignments."
-msgstr ""
-
-#: admin/class-pwcp-category-assignment.php:394
-msgid "Loading categories..."
-msgstr ""
-
-#: admin/class-pwcp-category-assignment.php:395
-msgid "Saving assignments..."
-msgstr ""
-
-#: admin/class-pwcp-category-assignment.php:396
-msgid "Assignments saved!"
-msgstr ""
-
-#: admin/class-pwcp-category-assignment.php:398
-msgid "No categories available"
-msgstr ""
-
-#: admin/class-pwcp-category-assignment.php:399
-msgid "Select categories for this calculator"
-msgstr ""
-
-#: admin/class-pwcp-category-assignment.php:418
-msgid "WooCommerce is required for category assignments."
-msgstr ""
-
-#: admin/class-pwcp-category-assignment.php:431
-msgid "Category Assignment"
-msgstr ""
-
-#: admin/class-pwcp-category-assignment.php:434
-msgid "Select which product categories this calculator applies to:"
-msgstr ""
-
-#. translators: %d: Number of products in category
-#: admin/class-pwcp-category-assignment.php:458
-#, php-format
-msgid "(%d products)"
-msgstr ""
-
-#: admin/class-pwcp-category-assignment.php:469
-msgid "No categories found. Please create some product categories first."
-msgstr ""
-
-#: admin/class-pwcp-category-assignment.php:473
-msgid "Manage Product Categories"
 msgstr ""
 
 #: admin/class-pwcp-delete-warning.php:32
@@ -3118,6 +2631,7 @@ msgstr ""
 msgid "Visual color picker for %s"
 msgstr ""
 
+#. translators: %s: the name of the colour setting
 #: admin/class-pwcp-enhanced-color-picker.php:175
 #, php-format
 msgid "Visual picker for %s"
@@ -3127,6 +2641,7 @@ msgstr ""
 msgid "Reset to default"
 msgstr ""
 
+#. translators: %s: the name of the colour setting
 #: admin/class-pwcp-enhanced-color-picker.php:197
 #, php-format
 msgid "Reset %s to default color"
@@ -3156,294 +2671,7 @@ msgstr ""
 msgid "Minimum value must be less than maximum value."
 msgstr ""
 
-#: admin/class-pwcp-field-manager.php:70
-msgid "Options are required for this field type."
-msgstr ""
-
-#: admin/class-pwcp-templates.php:29
-msgid "Flooring (by area, with waste & boxes)"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:30
-msgid "Customer enters room size; adds 10% waste and rounds up to whole boxes. Great for flooring, tiles, laminate, turf."
-msgstr ""
-
-#: admin/class-pwcp-templates.php:33
-msgid "Room size"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:38
-msgid "Curtains by size (price bands)"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:39
-msgid "Price by drop-length band, scaled by track width. Great for curtains, blinds, shutters."
-msgstr ""
-
-#: admin/class-pwcp-templates.php:42
-msgid "Curtain drop (cm)"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:43
-msgid "Track width (cm)"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:48
-msgid "Topsoil / aggregates (by volume)"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:49
-msgid "Price by volume (m3). Great for topsoil, sand, gravel, mulch, concrete."
-msgstr ""
-
-#: admin/class-pwcp-templates.php:52
-msgid "Length (m)"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:53
-msgid "Width (m)"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:54
-msgid "Depth (cm)"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:59
-msgid "Fabric by the metre"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:60
-msgid "Price per metre with a fabric-type choice. Great for fabric, rope, cable, trim."
-msgstr ""
-
-#: admin/class-pwcp-templates.php:63
-msgid "How many metres?"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:64
-msgid "Fabric type"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:69
-msgid "Print & signs (with artwork upload)"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:70
-msgid "Size, material, finishing, artwork upload, and 10% off over 100. Great for printing, banners, stickers, signage."
-msgstr ""
-
-#: admin/class-pwcp-templates.php:75
-msgid "Material"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:76
-#: admin/class-pwcp-templates.php:121
-msgid "Finishing"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:77
-msgid "Upload your artwork"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:82
-msgid "Custom apparel / merch"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:83
-msgid "Garment, print colours, logo upload, and 15% off 50+. Great for t-shirts, hoodies, embroidery."
-msgstr ""
-
-#: admin/class-pwcp-templates.php:87
-msgid "Garment"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:88
-msgid "Number of print colours"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:89
-msgid "Upload your logo"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:94
-msgid "Cut-to-size (with minimum charge)"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:95
-msgid "Price by area with a $30 minimum charge and a thickness option. Great for glass, mirrors, acrylic, worktops."
-msgstr ""
-
-#: admin/class-pwcp-templates.php:100
-msgid "Thickness"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:105
-msgid "Picture framing"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:106
-msgid "Priced by frame length, plus a glass option. Great for picture framing, canvas, art."
-msgstr ""
-
-#: admin/class-pwcp-templates.php:109
-msgid "Picture width (cm)"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:110
-msgid "Picture height (cm)"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:111
-msgid "Glass"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:116
-msgid "Large-format banner (by area)"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:117
-msgid "Price by area with an optional finishing add-on. Great for banners, posters, vinyl, large-format print."
-msgstr ""
-
-#: admin/class-pwcp-templates.php:120
-msgid "Banner size"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:126
-msgid "Bulk pricing (quantity tiers)"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:127
-msgid "Per-unit price drops as quantity rises. Great for printing, stickers, business cards, packaging."
-msgstr ""
-
-#: admin/class-pwcp-templates.php:130
-msgid "How many?"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:268
-msgid "My calculator"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:277
-msgid "Priced by length. Edit the rate any time in the Formula tab."
-msgstr ""
-
-#: admin/class-pwcp-templates.php:280
-#: public/class-pwcp-frontend-calculator.php:1687
-#: public/class-pwcp-frontend-calculator.php:1692
-#: public/class-pwcp-frontend-calculator.php:1703
-msgid "Length"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:291
-msgid "Priced by quantity, cheaper per unit as the amount goes up. Edit the tiers in the field."
-msgstr ""
-
-#: admin/class-pwcp-templates.php:301
-msgid "Priced by a size x quantity table. Edit the grid (sizes and prices) to match yours."
-msgstr ""
-
-#: admin/class-pwcp-templates.php:306
-msgid "Options"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:319
-msgid "Priced by the options the customer picks. Edit the options and their prices."
-msgstr ""
-
-#: admin/class-pwcp-templates.php:322
-msgid "Choose an option"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:323
-msgid "Extras"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:332
-msgid "Priced by area (width x length). Edit the rate any time in the Formula tab."
-msgstr ""
-
-#: admin/class-pwcp-templates.php:365
-msgid "Pick a ready-made calculator to start from. It creates a draft you can edit, then set to active and assign to a product."
-msgstr ""
-
-#: admin/class-pwcp-templates.php:368
-msgid "Sorry, that template could not be created. Please try again."
-msgstr ""
-
-#: admin/class-pwcp-templates.php:372
-msgid "Not sure where to start? Guided setup"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:373
-msgid "Answer a few questions and we build the calculator for you. You can fine-tune everything afterwards."
-msgstr ""
-
-#: admin/class-pwcp-templates.php:377
-msgid "Calculator name"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:378
-msgid "e.g. Custom Banners"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:381
-msgid "How is it priced?"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:383
-msgid "By area (width x length)"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:384
-msgid "By length"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:385
-msgid "By quantity (bulk price breaks)"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:386
-msgid "By a size x quantity table"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:387
-msgid "By options the customer picks"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:391
-#: admin/class-pwcp-templates.php:415
-msgid "Price per unit"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:395
-msgid "Unit"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:396
-msgid "e.g. m², sq ft, m"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:398
-msgid "Create my calculator"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:415
-msgid "Starting price per item"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:423
-msgid "Or pick a ready-made template"
-msgstr ""
-
-#: admin/class-pwcp-templates.php:434
-msgid "Use this template"
-msgstr ""
-
 #: admin/class-pwcp-uninstall-notices.php:84
-#: includes/class-pwcp-auth-handler.php:394
-#: includes/class-pwcp-license-manager.php:435
 msgid "PriceWise:"
 msgstr ""
 
@@ -3586,7 +2814,7 @@ msgid "Invalid choice."
 msgstr ""
 
 #: includes/class-pwcp-activator.php:136
-#: includes/class-pwcp-woocommerce-integration.php:346
+#: includes/class-pwcp-woocommerce-integration.php:438
 msgid "Price Calculator"
 msgstr ""
 
@@ -3595,8 +2823,8 @@ msgid "Calculate Price"
 msgstr ""
 
 #: includes/class-pwcp-activator.php:138
-#: public/class-pwcp-frontend-calculator.php:1027
-#: public/class-pwcp-frontend-calculator.php:1256
+#: public/class-pwcp-frontend-calculator.php:1357
+#: public/class-pwcp-frontend-calculator.php:1590
 msgid "Add to Cart"
 msgstr ""
 
@@ -3605,8 +2833,8 @@ msgid "Total Price:"
 msgstr ""
 
 #: includes/class-pwcp-activator.php:140
-#: pricewise-calculator-pro.php:71
-#: public/class-pwcp-frontend-calculator.php:1037
+#: pricewise-calculator-pro.php:87
+#: public/class-pwcp-frontend-calculator.php:1367
 msgid "This field is required"
 msgstr ""
 
@@ -3615,12 +2843,13 @@ msgid "Error calculating price. Please try again."
 msgstr ""
 
 #: includes/class-pwcp-activator.php:142
-#: public/class-pwcp-frontend-calculator.php:937
-#: public/class-pwcp-frontend-calculator.php:1023
-#: public/class-pwcp-frontend-calculator.php:1255
+#: public/class-pwcp-frontend-calculator.php:1264
+#: public/class-pwcp-frontend-calculator.php:1353
+#: public/class-pwcp-frontend-calculator.php:1589
 msgid "Calculating..."
 msgstr ""
 
+#. translators: %current% and %total% are shown as they are: the step number and the number of steps
 #: includes/class-pwcp-activator.php:143
 #, php-format
 msgid "Step %current% of %total%"
@@ -3634,252 +2863,77 @@ msgstr ""
 msgid "A working example that charges 12 per square unit. Edit it or delete it."
 msgstr ""
 
-#: includes/class-pwcp-ajax-handler.php:126
-#: includes/class-pwcp-ajax-handler.php:165
+#: includes/class-pwcp-activator.php:245
+msgid "Length"
+msgstr ""
+
+#: includes/class-pwcp-activator.php:262
+msgid "Width"
+msgstr ""
+
+#: includes/class-pwcp-ajax-handler.php:115
+#: includes/class-pwcp-ajax-handler.php:154
 msgid "Field data is required."
 msgstr ""
 
-#: includes/class-pwcp-ajax-handler.php:130
-#: includes/class-pwcp-ajax-handler.php:169
-#: includes/class-pwcp-ajax-handler.php:203
-#: includes/class-pwcp-ajax-handler.php:231
-#: includes/class-pwcp-ajax-handler.php:262
+#: includes/class-pwcp-ajax-handler.php:119
+#: includes/class-pwcp-ajax-handler.php:158
+#: includes/class-pwcp-ajax-handler.php:192
+#: includes/class-pwcp-ajax-handler.php:220
+#: includes/class-pwcp-ajax-handler.php:251
 msgid "Field Manager not available."
 msgstr ""
 
-#: includes/class-pwcp-ajax-handler.php:227
+#: includes/class-pwcp-ajax-handler.php:216
 msgid "No field order provided."
 msgstr ""
 
-#: includes/class-pwcp-ajax-handler.php:258
+#: includes/class-pwcp-ajax-handler.php:247
 msgid "Field key is required."
 msgstr ""
 
-#: includes/class-pwcp-ajax-handler.php:282
+#: includes/class-pwcp-ajax-handler.php:271
 msgid "Field key is valid."
 msgstr ""
 
-#: includes/class-pwcp-ajax-handler.php:297
-#: includes/class-pwcp-ajax-handler.php:322
+#: includes/class-pwcp-ajax-handler.php:287
+#: includes/class-pwcp-ajax-handler.php:313
 msgid "Invalid action specified."
 msgstr ""
 
-#: includes/class-pwcp-ajax-handler.php:304
+#: includes/class-pwcp-ajax-handler.php:294
 msgid "Calculator service is temporarily unavailable."
 msgstr ""
 
-#: includes/class-pwcp-ajax-handler.php:328
+#: includes/class-pwcp-ajax-handler.php:319
 msgid "Invalid calculator specified."
 msgstr ""
 
-#: includes/class-pwcp-ajax-handler.php:335
+#: includes/class-pwcp-ajax-handler.php:326
 msgid "Live calculation service is temporarily unavailable."
 msgstr ""
 
-#: includes/class-pwcp-ajax-handler.php:352
-msgid "Security check failed. Please refresh the page and try again."
-msgstr ""
-
-#: includes/class-pwcp-ajax-handler.php:356
-msgid "No file was received."
-msgstr ""
-
-#: includes/class-pwcp-ajax-handler.php:362
-msgid "File is too large (maximum 10 MB)."
-msgstr ""
-
-#: includes/class-pwcp-ajax-handler.php:395
-msgid "Upload failed. Please use an image, PDF or Word file."
-msgstr ""
-
-#: includes/class-pwcp-ajax-handler.php:474
+#: includes/class-pwcp-ajax-handler.php:341
 msgid "Authentication required."
 msgstr ""
 
-#: includes/class-pwcp-ajax-handler.php:486
+#: includes/class-pwcp-ajax-handler.php:353
 msgid "Invalid admin action specified."
 msgstr ""
 
-#: includes/class-pwcp-ajax-handler.php:505
+#: includes/class-pwcp-ajax-handler.php:367
 msgid "The requested action is not recognized."
 msgstr ""
 
-#: includes/class-pwcp-ajax-handler.php:519
+#: includes/class-pwcp-ajax-handler.php:381
 msgid "Form editor service is not available."
 msgstr ""
 
-#: includes/class-pwcp-ajax-handler.php:526
+#: includes/class-pwcp-ajax-handler.php:388
 msgid "The requested form editor function is not available."
 msgstr ""
 
-#: includes/class-pwcp-ajax-handler.php:541
-msgid "Category management service is not available."
-msgstr ""
-
-#: includes/class-pwcp-ajax-handler.php:545
-#: includes/class-pwcp-ajax-handler.php:568
-msgid "Insufficient permissions to manage categories."
-msgstr ""
-
-#: includes/class-pwcp-ajax-handler.php:552
-msgid "The requested category function is not available."
-msgstr ""
-
-#: includes/class-pwcp-ajax-handler.php:572
-msgid "WooCommerce is not active."
-msgstr ""
-
-#: includes/class-pwcp-ajax-handler.php:586
-#: includes/class-pwcp-ajax-handler.php:612
-msgid "Error loading categories. Please try again."
-msgstr ""
-
-#: includes/class-pwcp-ajax-handler.php:605
-msgid "Categories loaded successfully"
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:135
-#: includes/class-pwcp-license-manager.php:39
-msgid "License Active"
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:140
-#: includes/class-pwcp-license-manager.php:44
-msgid "License Key:"
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:145
-#: includes/class-pwcp-license-manager.php:49
-msgid "Status:"
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:150
-#: includes/class-pwcp-license-manager.php:54
-msgid "Domain:"
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:155
-msgid "Activated:"
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:161
-#: includes/class-pwcp-license-manager.php:65
-msgid "Expires:"
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:171
-#: includes/class-pwcp-license-manager.php:80
-msgid "Deactivate License"
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:174
-msgid "Deactivate to use on another website."
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:192
-msgid "Your license key is invalid or has been deactivated."
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:194
-msgid "Your license has expired. Please renew to continue using the plugin."
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:196
-msgid "License verification failed."
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:203
-msgid "Please enter your license key to activate this installation."
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:211
-msgid "License Key"
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:227
-#: includes/class-pwcp-license-manager.php:145
-msgid "Need Help?"
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:229
-#: includes/class-pwcp-license-manager.php:147
-msgid "Your license key was sent to your email after purchase."
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:230
-#: includes/class-pwcp-license-manager.php:148
-msgid "Each license can be used on one website only."
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:231
-msgid "You can deactivate and move your license anytime."
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:285
-msgid "Connection failed. Please check your internet connection and try again."
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:312
-#: includes/class-pwcp-auth-handler.php:427
-#: includes/class-pwcp-license-manager.php:273
-msgid "License activated successfully!"
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:317
-msgid "Invalid license key. Please check and try again."
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:332
-msgid "No license found to deactivate."
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:363
-msgid "License deactivated locally. Server connection failed."
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:365
-msgid "License deactivated successfully. You can use it on another site now."
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:395
-msgid "License activation required."
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:397
-msgid "Activate Now"
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:427
-#: includes/class-pwcp-auth-handler.php:433
-#: includes/class-pwcp-auth-handler.php:462
-msgid "Success!"
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:433
-#: includes/class-pwcp-license-manager.php:310
-msgid "License deactivated successfully."
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:445
-msgid "Connection Error!"
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:445
-msgid "Could not connect to license server."
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:451
-msgid "Invalid License!"
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:451
-msgid "The license key is invalid."
-msgstr ""
-
-#: includes/class-pwcp-auth-handler.php:462
-msgid "Error!"
-msgstr ""
-
+#. translators: %s: the names of the missing fields
 #: includes/class-pwcp-base-ajax-handler.php:165
 #, php-format
 msgid "Missing required fields: %s"
@@ -3897,118 +2951,38 @@ msgstr ""
 msgid "Calculator service not available."
 msgstr ""
 
-#: includes/class-pwcp-formula-engine.php:362
-#: includes/class-pwcp-woocommerce-integration.php:2059
+#: includes/class-pwcp-formula-engine.php:264
 msgid "Price"
 msgstr ""
 
-#: includes/class-pwcp-formula-engine.php:438
+#: includes/class-pwcp-formula-engine.php:292
 msgid "Setup fee"
 msgstr ""
 
-#: includes/class-pwcp-formula-engine.php:1016
+#: includes/class-pwcp-formula-engine.php:559
 msgid "Unbalanced parentheses ( )"
 msgstr ""
 
-#: includes/class-pwcp-formula-engine.php:1041
+#: includes/class-pwcp-formula-engine.php:584
 msgid "Formula has a syntax error - please check your operators and functions."
 msgstr ""
 
-#: includes/class-pwcp-license-manager.php:59
-msgid "Activated On:"
+#. translators: %s: URL to the premium version page
+#: includes/class-pwcp-premium-helper.php:94
+#, php-format
+msgid "This is a premium feature. <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"pwcp-upgrade-link\">Upgrade to Premium</a> to unlock it."
 msgstr ""
 
-#: includes/class-pwcp-license-manager.php:71
-msgid "Last Verified:"
+#: includes/class-pwcp-premium-helper.php:108
+msgid "Upgrade to Premium"
 msgstr ""
 
-#: includes/class-pwcp-license-manager.php:85
-#: includes/class-pwcp-license-manager.php:110
-#: includes/class-pwcp-license-manager.php:177
-#: includes/class-pwcp-license-manager.php:182
-msgid "Check License Status"
+#: includes/class-pwcp-premium-helper.php:121
+msgid "Upgrade to Premium to unlock"
 msgstr ""
 
-#: includes/class-pwcp-license-manager.php:89
-msgid "Deactivate this license if you want to use it on another website."
-msgstr ""
-
-#: includes/class-pwcp-license-manager.php:106
-msgid "License Suspended"
-msgstr ""
-
-#: includes/class-pwcp-license-manager.php:113
-msgid "If your license has been reactivated, click the button above to refresh the status."
-msgstr ""
-
-#: includes/class-pwcp-license-manager.php:126
-msgid "Enter Your License Key"
-msgstr ""
-
-#: includes/class-pwcp-license-manager.php:149
-msgid "You can deactivate and move your license to a different site anytime."
-msgstr ""
-
-#: includes/class-pwcp-license-manager.php:163
-msgid "Checking..."
-msgstr ""
-
-#: includes/class-pwcp-license-manager.php:248
-msgid "Could not connect to license server. Please check your internet connection and try again."
-msgstr ""
-
-#: includes/class-pwcp-license-manager.php:279
-msgid "Failed to activate license. Please check your license key."
-msgstr ""
-
-#: includes/class-pwcp-license-manager.php:289
-msgid "No active license found."
-msgstr ""
-
-#: includes/class-pwcp-license-manager.php:303
-msgid "Could not connect to license server. Your license will be deactivated locally."
-msgstr ""
-
-#: includes/class-pwcp-license-manager.php:436
-msgid "Please activate your license to use this plugin."
-msgstr ""
-
-#: includes/class-pwcp-license-manager.php:479
-msgid "Your plugin features are limited."
-msgstr ""
-
-#: includes/class-pwcp-quotly-integration.php:62
-msgid "Quotes are not available right now."
-msgstr ""
-
-#: includes/class-pwcp-quotly-integration.php:67
-msgid "Security check failed. Please refresh and try again."
-msgstr ""
-
-#: includes/class-pwcp-quotly-integration.php:76
-msgid "Missing product or calculator."
-msgstr ""
-
-#: includes/class-pwcp-quotly-integration.php:80
-msgid "Calculator is not available."
-msgstr ""
-
-#: includes/class-pwcp-quotly-integration.php:111
-msgid "Please complete the calculator to get a price first."
-msgstr ""
-
-#: includes/class-pwcp-quotly-integration.php:119
-#: assets/js/all-frontend-js/frontend-slider.js:1129
-msgid "Could not add this to your quote. Please try again."
-msgstr ""
-
-#: includes/class-pwcp-quotly-integration.php:123
-#: assets/js/all-frontend-js/frontend-slider.js:1112
-msgid "Added to your quote."
-msgstr ""
-
-#: includes/class-pwcp-response-factory.php:34
-msgid "Calculator saved successfully!"
+#: includes/class-pwcp-premium-helper.php:148
+msgid "Premium Feature"
 msgstr ""
 
 #: includes/class-pwcp-response-factory.php:64
@@ -4040,6 +3014,7 @@ msgstr ""
 msgid "Field not found."
 msgstr ""
 
+#. translators: %s: what was not found, such as Calculator
 #: includes/class-pwcp-response-factory.php:182
 #, php-format
 msgid "%s not found."
@@ -4099,620 +3074,416 @@ msgstr ""
 msgid "Not installed"
 msgstr ""
 
-#: includes/class-pwcp-woocommerce-integration.php:221
-msgid "Update cart"
-msgstr ""
-
-#: includes/class-pwcp-woocommerce-integration.php:227
+#: includes/class-pwcp-woocommerce-integration.php:192
 msgid "Buy Now"
 msgstr ""
 
-#: includes/class-pwcp-woocommerce-integration.php:250
+#: includes/class-pwcp-woocommerce-integration.php:342
 msgid "This product can only be purchased with quantity 1 due to custom calculator settings."
 msgstr ""
 
-#: includes/class-pwcp-woocommerce-integration.php:303
+#: includes/class-pwcp-woocommerce-integration.php:395
 msgid "Quantity locked for this calculator"
 msgstr ""
 
-#: includes/class-pwcp-woocommerce-integration.php:490
+#: includes/class-pwcp-woocommerce-integration.php:582
 msgid "Get Custom Quote"
 msgstr ""
 
-#: includes/class-pwcp-woocommerce-integration.php:928
-#: includes/class-pwcp-woocommerce-integration.php:1037
-msgid "Edit options"
-msgstr ""
-
-#: includes/class-pwcp-woocommerce-integration.php:1009
-msgid "URL to edit this configured item on the product page."
-msgstr ""
-
-#: includes/class-pwcp-woocommerce-integration.php:1318
+#: includes/class-pwcp-woocommerce-integration.php:1040
 msgid "Calculated Price"
 msgstr ""
 
-#: includes/class-pwcp-woocommerce-integration.php:1465
+#: includes/class-pwcp-woocommerce-integration.php:1187
 msgid "Calculator Used"
 msgstr ""
 
-#. translators: %s: order number
-#: includes/class-pwcp-woocommerce-integration.php:1597
-#, php-format
-msgid "New calculator order #%s"
-msgstr ""
-
-#: includes/class-pwcp-woocommerce-integration.php:1601
-#: includes/class-pwcp-woocommerce-integration.php:2007
-#, php-format
-msgid "Order #%s"
-msgstr ""
-
-#: includes/class-pwcp-woocommerce-integration.php:1612
-msgid "Calculated price"
-msgstr ""
-
-#: includes/class-pwcp-woocommerce-integration.php:1621
-msgid "View order:"
-msgstr ""
-
-#: includes/class-pwcp-woocommerce-integration.php:1690
-msgid "Download PDF"
-msgstr ""
-
-#: includes/class-pwcp-woocommerce-integration.php:1692
-#: includes/class-pwcp-woocommerce-integration.php:1711
-msgid "View / Print"
-msgstr ""
-
-#: includes/class-pwcp-woocommerce-integration.php:1709
-msgid "Download PDF quote"
-msgstr ""
-
-#: includes/class-pwcp-woocommerce-integration.php:1738
-msgid "You are not allowed to view this quote."
-msgstr ""
-
-#: includes/class-pwcp-woocommerce-integration.php:1956
-#, php-format
-msgid "Quote for order #%s"
-msgstr ""
-
-#: includes/class-pwcp-woocommerce-integration.php:1995
-msgid "Print / Save as PDF"
-msgstr ""
-
-#: includes/class-pwcp-woocommerce-integration.php:2006
-msgid "Quote"
-msgstr ""
-
-#: includes/class-pwcp-woocommerce-integration.php:2017
-msgid "Prepared for"
-msgstr ""
-
-#: includes/class-pwcp-woocommerce-integration.php:2072
-#, php-format
-msgid "Thank you for your business. Generated by %s."
-msgstr ""
-
-#: includes/class-pwcp-woocommerce-integration.php:2125
-msgid "Assigned Product-Specific Calculators"
-msgstr ""
-
-#: includes/class-pwcp-woocommerce-integration.php:2136
-msgid "Select product-specific calculators for this product. Note: Global and category calculators are applied automatically."
-msgstr ""
-
-#: includes/class-pwcp-woocommerce-integration.php:2140
-msgid "Calculator Priority System"
-msgstr ""
-
-#: includes/class-pwcp-woocommerce-integration.php:2141
-msgid "This product may have calculators from multiple sources:"
-msgstr ""
-
-#: includes/class-pwcp-woocommerce-integration.php:2143
-msgid "Product-Specific"
-msgstr ""
-
-#: includes/class-pwcp-woocommerce-integration.php:2143
-msgid "Calculators assigned above (highest priority)"
-msgstr ""
-
-#: includes/class-pwcp-woocommerce-integration.php:2144
-msgid "Category-Based"
-msgstr ""
-
-#: includes/class-pwcp-woocommerce-integration.php:2144
-msgid "Calculators assigned to this product's categories"
-msgstr ""
-
-#: includes/class-pwcp-woocommerce-integration.php:2145
-msgid "Calculators set to appear on all products (lowest priority)"
-msgstr ""
-
-#: includes/class-pwcp-woocommerce-integration.php:2147
-msgid "The highest priority calculator will be displayed. Within each type, admin priority numbers determine order."
-msgstr ""
-
-#: pricewise-calculator-pro.php:52
-#: public/class-pwcp-frontend-calculator.php:1030
-#: assets/js/all-frontend-js/frontend-slider.js:2268
-msgid "NEXT →"
-msgstr ""
-
-#: pricewise-calculator-pro.php:52
-msgid "Next button"
-msgstr ""
-
-#: pricewise-calculator-pro.php:53
-#: public/class-pwcp-frontend-calculator.php:1029
-msgid "← PREV"
-msgstr ""
-
-#: pricewise-calculator-pro.php:53
-msgid "Previous button"
-msgstr ""
-
-#: pricewise-calculator-pro.php:54
-#: public/class-pwcp-frontend-calculator.php:1031
-#: assets/js/all-frontend-js/frontend-slider.js:2272
-msgid "Complete"
-msgstr ""
-
-#: pricewise-calculator-pro.php:54
-msgid "Complete button (final step)"
-msgstr ""
-
-#: pricewise-calculator-pro.php:55
-#: public/class-pwcp-frontend-calculator.php:1024
-#: assets/js/all-frontend-js/frontend-slider.js:2275
+#: pricewise-calculator-pro.php:71
+#: public/class-pwcp-frontend-calculator.php:1354
+#: assets/js/all-frontend-js/frontend-slider.js:2374
 msgid "Calculate"
 msgstr ""
 
-#: pricewise-calculator-pro.php:55
+#: pricewise-calculator-pro.php:71
 msgid "Calculate button"
 msgstr ""
 
-#: pricewise-calculator-pro.php:56
-msgid "of"
-msgstr ""
-
-#: pricewise-calculator-pro.php:56
-msgid "Step counter word, as in \"2 of 3\""
-msgstr ""
-
-#: pricewise-calculator-pro.php:59
+#: pricewise-calculator-pro.php:74
 msgid "Total price"
 msgstr ""
 
-#: pricewise-calculator-pro.php:59
+#: pricewise-calculator-pro.php:74
 msgid "Price label"
 msgstr ""
 
-#: pricewise-calculator-pro.php:60
+#: pricewise-calculator-pro.php:75
 msgid "Breakdown total label"
 msgstr ""
 
-#: pricewise-calculator-pro.php:63
-#: assets/js/all-frontend-js/frontend-slider.js:2303
+#: pricewise-calculator-pro.php:76
+msgid "Discount"
+msgstr ""
+
+#: pricewise-calculator-pro.php:76
+msgid "Breakdown discount line (a discount plugin such as DiscountWise)"
+msgstr ""
+
+#. translators: %d: how many required fields the calculator has
+#: pricewise-calculator-pro.php:79
+#: assets/js/all-frontend-js/frontend-slider.js:2402
 #, php-format,js-format
 msgid "of %d required fields complete"
 msgstr ""
 
-#: pricewise-calculator-pro.php:63
+#. translators: %d is shown as it is: keep it in the text
+#: pricewise-calculator-pro.php:79
 #, php-format
 msgid "Required progress (keep %d for the number)"
 msgstr ""
 
-#: pricewise-calculator-pro.php:64
-#: assets/js/all-frontend-js/frontend-slider.js:2324
+#. translators: %d: how many optional fields are still empty
+#: pricewise-calculator-pro.php:80
+#: assets/js/all-frontend-js/frontend-slider.js:2423
 #, php-format,js-format
 msgid "%d optional fields remaining"
 msgstr ""
 
-#: pricewise-calculator-pro.php:64
+#. translators: %d is shown as it is: keep it in the text
+#: pricewise-calculator-pro.php:80
 #, php-format
 msgid "Optional remaining, many (keep %d)"
 msgstr ""
 
-#: pricewise-calculator-pro.php:65
-#: assets/js/all-frontend-js/frontend-slider.js:2321
+#. translators: %d is shown as it is: keep it in the text
+#: pricewise-calculator-pro.php:81
+#: assets/js/all-frontend-js/frontend-slider.js:2420
 msgid "1 optional field remaining"
 msgstr ""
 
-#: pricewise-calculator-pro.php:65
+#. translators: %d is shown as it is: keep it in the text
+#: pricewise-calculator-pro.php:81
 msgid "Optional remaining, one"
 msgstr ""
 
-#: pricewise-calculator-pro.php:66
-#: assets/js/all-frontend-js/frontend-slider.js:2317
+#: pricewise-calculator-pro.php:82
+#: assets/js/all-frontend-js/frontend-slider.js:2416
 msgid "All optional fields filled"
 msgstr ""
 
-#: pricewise-calculator-pro.php:67
+#: pricewise-calculator-pro.php:83
 msgid "Updates as you select"
 msgstr ""
 
-#: pricewise-calculator-pro.php:67
+#: pricewise-calculator-pro.php:83
 msgid "Hint when live pricing is on"
 msgstr ""
 
-#: pricewise-calculator-pro.php:68
+#: pricewise-calculator-pro.php:84
 msgid "Click calculate when ready"
 msgstr ""
 
-#: pricewise-calculator-pro.php:68
+#: pricewise-calculator-pro.php:84
 msgid "Hint when live pricing is off"
 msgstr ""
 
-#: pricewise-calculator-pro.php:71
+#: pricewise-calculator-pro.php:87
 msgid "Field is required"
 msgstr ""
 
-#: pricewise-calculator-pro.php:72
-#: public/class-pwcp-frontend-calculator.php:1035
-#: assets/js/all-frontend-js/frontend-slider.js:1024
-#: assets/js/all-frontend-js/frontend-slider.js:1527
+#: pricewise-calculator-pro.php:88
+#: public/class-pwcp-frontend-calculator.php:1365
+#: assets/js/all-frontend-js/frontend-slider.js:1118
+#: assets/js/all-frontend-js/frontend-slider.js:1609
+#: assets/js/all-frontend-js/frontend-slider.js:2800
 msgid "Please complete the required fields before adding to cart."
 msgstr ""
 
-#: pricewise-calculator-pro.php:72
+#: pricewise-calculator-pro.php:88
 msgid "Must complete required (before cart)"
 msgstr ""
 
-#: pricewise-calculator-pro.php:73
-#: public/class-pwcp-frontend-calculator.php:1036
-#: assets/js/all-frontend-js/frontend-slider.js:1030
+#: pricewise-calculator-pro.php:89
+#: public/class-pwcp-frontend-calculator.php:1366
+#: assets/js/all-frontend-js/frontend-slider.js:1124
 msgid "Please complete the calculator to get your price before adding to cart."
 msgstr ""
 
-#: pricewise-calculator-pro.php:73
+#: pricewise-calculator-pro.php:89
 msgid "Must complete calculator (before cart)"
 msgstr ""
 
-#: pricewise-calculator-pro.php:74
-#: public/class-pwcp-frontend-calculator.php:1034
-#: assets/js/all-frontend-js/frontend-slider.js:2824
+#: pricewise-calculator-pro.php:90
+#: public/class-pwcp-frontend-calculator.php:1364
+#: assets/js/all-frontend-js/frontend-slider.js:3020
 msgid "Calculation timed out. Please try again."
 msgstr ""
 
-#: pricewise-calculator-pro.php:74
+#: pricewise-calculator-pro.php:90
 msgid "Calculation timed out"
 msgstr ""
 
-#: pricewise-calculator-pro.php:77
-#: public/class-pwcp-frontend-calculator.php:1052
-msgid "Uploading…"
+#: pricewise-calculator-pro.php:91
+#: assets/js/all-frontend-js/frontend-slider.js:2868
+msgid "The price could not be loaded. Please try again."
 msgstr ""
 
-#: pricewise-calculator-pro.php:77
-msgid "File uploading"
+#: pricewise-calculator-pro.php:91
+msgid "Price could not be loaded"
 msgstr ""
 
-#: pricewise-calculator-pro.php:78
-#: public/class-pwcp-frontend-calculator.php:1053
-msgid "Uploaded"
+#: pricewise-calculator-pro.php:92
+msgid "This page was open for a long time. Please refresh it and add the product again."
 msgstr ""
 
-#: pricewise-calculator-pro.php:78
-msgid "File uploaded"
+#: pricewise-calculator-pro.php:92
+msgid "Page open too long (logged-in customer, Add to Cart)"
 msgstr ""
 
-#: pricewise-calculator-pro.php:79
-#: public/class-pwcp-frontend-calculator.php:1049
-msgid "File size exceeds maximum allowed size"
-msgstr ""
-
-#: pricewise-calculator-pro.php:79
-msgid "File too large"
-msgstr ""
-
-#: pricewise-calculator-pro.php:80
-#: public/class-pwcp-frontend-calculator.php:1051
-msgid "Error uploading file"
-msgstr ""
-
-#: pricewise-calculator-pro.php:80
-msgid "File upload error"
-msgstr ""
-
-#: pricewise-calculator-pro.php:83
-#: public/class-pwcp-frontend-calculator.php:795
+#: pricewise-calculator-pro.php:95
+#: public/class-pwcp-frontend-calculator.php:1034
 msgid "Ready to start - select your options above"
 msgstr ""
 
-#: pricewise-calculator-pro.php:83
+#: pricewise-calculator-pro.php:95
 msgid "Live: ready to start"
 msgstr ""
 
-#: pricewise-calculator-pro.php:84
+#: pricewise-calculator-pro.php:96
 msgid "Great start! Keep adding options"
 msgstr ""
 
-#: pricewise-calculator-pro.php:84
+#: pricewise-calculator-pro.php:96
 msgid "Live: great start"
 msgstr ""
 
-#: pricewise-calculator-pro.php:85
+#: pricewise-calculator-pro.php:97
 msgid "Live price updates as you select"
 msgstr ""
 
-#: pricewise-calculator-pro.php:85
+#: pricewise-calculator-pro.php:97
 msgid "Live: updating"
 msgstr ""
 
-#: pricewise-calculator-pro.php:86
+#: pricewise-calculator-pro.php:98
+#: assets/js/all-frontend-js/frontend-slider.js:1062
 msgid "Add more options to see pricing"
 msgstr ""
 
-#: pricewise-calculator-pro.php:86
+#: pricewise-calculator-pro.php:98
 msgid "Live: add more"
 msgstr ""
 
-#: pricewise-calculator-pro.php:97
-msgid "Buttons & navigation"
+#: pricewise-calculator-pro.php:109
+msgid "Button"
 msgstr ""
 
-#: pricewise-calculator-pro.php:98
+#: pricewise-calculator-pro.php:110
 msgid "Price area"
 msgstr ""
 
-#: pricewise-calculator-pro.php:99
+#: pricewise-calculator-pro.php:111
 msgid "Progress & status"
 msgstr ""
 
-#: pricewise-calculator-pro.php:100
+#: pricewise-calculator-pro.php:112
 msgid "Validation messages"
 msgstr ""
 
-#: pricewise-calculator-pro.php:101
-msgid "File upload"
-msgstr ""
-
-#: pricewise-calculator-pro.php:102
+#: pricewise-calculator-pro.php:113
 msgid "Live price messages"
 msgstr ""
 
-#: pricewise-calculator-pro.php:169
+#: pricewise-calculator-pro.php:190
 msgid "PriceWise: Includes directory not found. Please reinstall the plugin."
 msgstr ""
 
-#: pricewise-calculator-pro.php:300
+#: pricewise-calculator-pro.php:298
 msgid "PriceWise: Frontend calculator file is missing."
 msgstr ""
 
-#: pricewise-calculator-pro.php:511
-msgid "System Configuration Required:"
-msgstr ""
-
-#: pricewise-calculator-pro.php:512
-msgid "Please complete system setup."
-msgstr ""
-
+#. translators: %s: the missing file name
 #: pricewise-calculator-pro.php:514
-msgid "Configure Now"
-msgstr ""
-
-#: pricewise-calculator-pro.php:518
-msgid "Configuration Required:"
-msgstr ""
-
-#: pricewise-calculator-pro.php:519
-msgid "Please contact administrator."
-msgstr ""
-
-#: pricewise-calculator-pro.php:584
 #, php-format
 msgid "PriceWise: Required file %s is missing. Please reinstall the plugin."
 msgstr ""
 
-#: pricewise-calculator-pro.php:796
+#: pricewise-calculator-pro.php:715
 msgid "Cloning is forbidden."
 msgstr ""
 
-#: pricewise-calculator-pro.php:803
+#: pricewise-calculator-pro.php:722
 msgid "Unserializing instances is forbidden."
 msgstr ""
 
-#: public/class-pwcp-frontend-calculator.php:776
+#: public/class-pwcp-frontend-calculator.php:1014
 msgid "Please click calculate to see pricing"
 msgstr ""
 
-#: public/class-pwcp-frontend-calculator.php:810
+#: public/class-pwcp-frontend-calculator.php:1049
 msgid "Calculator configuration issue"
 msgstr ""
 
-#: public/class-pwcp-frontend-calculator.php:825
+#: public/class-pwcp-frontend-calculator.php:1064
 msgid "Select your options to see pricing"
 msgstr ""
 
-#: public/class-pwcp-frontend-calculator.php:884
+#: public/class-pwcp-frontend-calculator.php:1170
 msgid "Keep selecting options to build your quote"
 msgstr ""
 
-#: public/class-pwcp-frontend-calculator.php:1020
-#: assets/js/all-frontend-js/frontend-slider.js:1059
-msgid "Add to Quote"
-msgstr ""
-
-#: public/class-pwcp-frontend-calculator.php:1025
-#: assets/js/all-frontend-js/frontend-slider.js:2764
-#: assets/js/all-frontend-js/frontend-slider.js:2821
+#: public/class-pwcp-frontend-calculator.php:1355
+#: assets/js/all-frontend-js/frontend-slider.js:2957
+#: assets/js/all-frontend-js/frontend-slider.js:3017
 msgid "Calculation error occurred"
 msgstr ""
 
-#: public/class-pwcp-frontend-calculator.php:1026
+#: public/class-pwcp-frontend-calculator.php:1356
 msgid "Please fill in all required fields"
 msgstr ""
 
-#: public/class-pwcp-frontend-calculator.php:1028
+#: public/class-pwcp-frontend-calculator.php:1358
 msgid "Reset"
 msgstr ""
 
-#: public/class-pwcp-frontend-calculator.php:1032
-#: public/class-pwcp-frontend-calculator.php:1353
+#: public/class-pwcp-frontend-calculator.php:1359
+msgid "← PREV"
+msgstr ""
+
+#: public/class-pwcp-frontend-calculator.php:1360
+#: assets/js/all-frontend-js/frontend-slider.js:2367
+msgid "NEXT →"
+msgstr ""
+
+#: public/class-pwcp-frontend-calculator.php:1361
+#: assets/js/all-frontend-js/frontend-slider.js:2371
+msgid "Complete"
+msgstr ""
+
+#: public/class-pwcp-frontend-calculator.php:1362
+#: public/class-pwcp-frontend-calculator.php:1656
 msgid "We need this to calculate your price"
 msgstr ""
 
-#: public/class-pwcp-frontend-calculator.php:1038
-#: assets/js/all-frontend-js/frontend-slider.js:1464
+#: public/class-pwcp-frontend-calculator.php:1368
+#: assets/js/all-frontend-js/frontend-slider.js:1546
 msgid "Add to Cart is always enabled"
 msgstr ""
 
-#: public/class-pwcp-frontend-calculator.php:1039
-#: assets/js/all-frontend-js/frontend-slider.js:1468
+#: public/class-pwcp-frontend-calculator.php:1369
+#: assets/js/all-frontend-js/frontend-slider.js:1550
 msgid "All required fields complete"
 msgstr ""
 
-#: public/class-pwcp-frontend-calculator.php:1040
-#: assets/js/all-frontend-js/frontend-slider.js:1472
+#. translators: %d: how many required fields
+#: public/class-pwcp-frontend-calculator.php:1370
+#: assets/js/all-frontend-js/frontend-slider.js:1554
 #, php-format,js-format
 msgid "Complete all %d required fields to enable this"
 msgstr ""
 
-#: public/class-pwcp-frontend-calculator.php:1041
-#: assets/js/all-frontend-js/frontend-slider.js:1470
+#. translators: %d: how many required fields
+#: public/class-pwcp-frontend-calculator.php:1371
+#: assets/js/all-frontend-js/frontend-slider.js:1552
 msgid "Complete the required field to enable this"
 msgstr ""
 
-#: public/class-pwcp-frontend-calculator.php:1042
-#: assets/js/all-frontend-js/frontend-slider.js:1477
-#: assets/js/all-frontend-js/frontend-slider.js:2331
+#: public/class-pwcp-frontend-calculator.php:1372
+#: assets/js/all-frontend-js/frontend-slider.js:1559
+#: assets/js/all-frontend-js/frontend-slider.js:2430
 msgid "All fields complete"
 msgstr ""
 
-#: public/class-pwcp-frontend-calculator.php:1043
-#: assets/js/all-frontend-js/frontend-slider.js:1481
+#. translators: %d: how many fields
+#: public/class-pwcp-frontend-calculator.php:1373
+#: assets/js/all-frontend-js/frontend-slider.js:1563
 #, php-format,js-format
 msgid "Complete all %d fields to enable this"
 msgstr ""
 
-#: public/class-pwcp-frontend-calculator.php:1044
-#: assets/js/all-frontend-js/frontend-slider.js:1479
+#. translators: %d: how many fields
+#: public/class-pwcp-frontend-calculator.php:1374
+#: assets/js/all-frontend-js/frontend-slider.js:1561
 msgid "Complete the field to enable this"
 msgstr ""
 
-#: public/class-pwcp-frontend-calculator.php:1045
-#: assets/js/all-frontend-js/frontend-slider.js:1521
+#: public/class-pwcp-frontend-calculator.php:1375
+#: assets/js/all-frontend-js/frontend-slider.js:1603
 msgid "Complete the first field to enable this"
 msgstr ""
 
-#: public/class-pwcp-frontend-calculator.php:1046
-#: assets/js/all-frontend-js/frontend-slider.js:1523
+#. translators: %d: how many fields
+#: public/class-pwcp-frontend-calculator.php:1376
+#: assets/js/all-frontend-js/frontend-slider.js:1605
 #, php-format,js-format
 msgid "Complete first %d fields to enable this"
 msgstr ""
 
-#: public/class-pwcp-frontend-calculator.php:1047
-#: assets/js/all-frontend-js/frontend-slider.js:1518
-#: assets/js/all-frontend-js/frontend-slider.js:1519
+#. translators: %d: the number 1
+#: public/class-pwcp-frontend-calculator.php:1377
+#: assets/js/all-frontend-js/frontend-slider.js:1600
+#: assets/js/all-frontend-js/frontend-slider.js:1601
 #, php-format,js-format
 msgid "First %d field complete"
 msgid_plural "First %d fields complete"
 msgstr[0] ""
 msgstr[1] ""
 
-#: public/class-pwcp-frontend-calculator.php:1048
+#. translators: %d: how many fields
+#: public/class-pwcp-frontend-calculator.php:1378
 #, php-format
 msgid "First %d fields complete"
 msgstr ""
 
-#: public/class-pwcp-frontend-calculator.php:1050
+#. translators: %d: how many fields
+#: public/class-pwcp-frontend-calculator.php:1379
+msgid "File size exceeds maximum allowed size"
+msgstr ""
+
+#: public/class-pwcp-frontend-calculator.php:1380
 msgid "File type is not allowed"
 msgstr ""
 
-#: public/class-pwcp-frontend-calculator.php:1082
+#: public/class-pwcp-frontend-calculator.php:1381
+msgid "Error uploading file"
+msgstr ""
+
+#: public/class-pwcp-frontend-calculator.php:1382
+msgid "Uploading…"
+msgstr ""
+
+#: public/class-pwcp-frontend-calculator.php:1383
+msgid "Uploaded"
+msgstr ""
+
+#: public/class-pwcp-frontend-calculator.php:1412
 msgid "This calculator has no fields configured yet."
 msgstr ""
 
-#: public/class-pwcp-frontend-calculator.php:1257
+#: public/class-pwcp-frontend-calculator.php:1591
 msgid "Please check your inputs and try again."
 msgstr ""
 
-#: public/class-pwcp-frontend-calculator.php:1646
+#: public/class-pwcp-frontend-calculator.php:1771
 msgid "Enter a number..."
 msgstr ""
 
-#: public/class-pwcp-frontend-calculator.php:1691
-#: public/class-pwcp-frontend-calculator.php:1702
-msgid "Width"
-msgstr ""
-
-#: public/class-pwcp-frontend-calculator.php:1693
-msgid "Height"
-msgstr ""
-
-#. translators: 1: + or - sign, 2: percentage number
-#: public/class-pwcp-frontend-calculator.php:1838
-#, php-format
-msgid "%1$s%2$s%%"
-msgstr ""
-
-#. translators: 1: + or - sign, 2: formatted money amount
-#: public/class-pwcp-frontend-calculator.php:1842
-#, php-format
-msgid "%1$s%2$s / unit"
-msgstr ""
-
-#. translators: 1: + or - sign, 2: formatted money amount
-#: public/class-pwcp-frontend-calculator.php:1846
-#, php-format
-msgid "%1$s%2$s / unit of size"
-msgstr ""
-
-#: public/class-pwcp-frontend-calculator.php:1899
-#: public/class-pwcp-frontend-calculator.php:1900
-#: public/class-pwcp-frontend-calculator.php:1914
-#: public/class-pwcp-frontend-calculator.php:1915
-msgid "Choose…"
-msgstr ""
-
-#: public/class-pwcp-frontend-calculator.php:2007
-msgid "From"
-msgstr ""
-
-#: public/class-pwcp-frontend-calculator.php:2011
-msgid "To"
-msgstr ""
-
-#: public/class-pwcp-frontend-calculator.php:2040
-msgid "Enter your text here..."
-msgstr ""
-
-#: public/class-pwcp-frontend-calculator.php:2078
-#: public/class-pwcp-frontend-calculator.php:2098
-msgid "Select an option"
-msgstr ""
-
-#: public/class-pwcp-frontend-calculator.php:2230
-msgid "Click to upload or drag and drop"
-msgstr ""
-
-#: public/class-pwcp-frontend-calculator.php:2234
-#, php-format
-msgid "Maximum file size: %d MB"
-msgstr ""
-
-#: public/class-pwcp-frontend-calculator.php:2256
-msgid "Remove file"
-msgstr ""
-
-#: public/class-pwcp-frontend-calculator.php:2286
+#. translators: %s: a price, such as $4.00
+#: public/class-pwcp-frontend-calculator.php:1794
 #, php-format
 msgid "+%s"
 msgstr ""
 
-#: public/class-pwcp-frontend-calculator.php:2288
+#. translators: %s: a price, such as $4.00
+#: public/class-pwcp-frontend-calculator.php:1796
 #, php-format
 msgid "-%s"
 msgstr ""
 
-#: public/class-pwcp-frontend-calculator.php:2313
+#: public/class-pwcp-frontend-calculator.php:1821
 msgid "Calculator ID is required."
 msgstr ""
 
-#: public/class-pwcp-frontend-calculator.php:2317
+#: public/class-pwcp-frontend-calculator.php:1825
 msgid "Calculator database not available."
 msgstr ""
 
@@ -4842,6 +3613,10 @@ msgstr ""
 
 #: assets/js/all-admin-js/admin-calculator-field-formula.js:546
 msgid "Update Field"
+msgstr ""
+
+#: assets/js/all-admin-js/admin-calculator-field-formula.js:581
+msgid "Format: Label|Value (e.g., Small|10)"
 msgstr ""
 
 #: assets/js/all-admin-js/admin-calculator-field-formula.js:587
@@ -4982,34 +3757,46 @@ msgstr ""
 msgid "Failed to copy."
 msgstr ""
 
-#: assets/js/all-frontend-js/frontend-slider.js:1080
+#: assets/js/all-frontend-js/frontend-slider.js:1153
+msgid "Add to Quote"
+msgstr ""
+
+#: assets/js/all-frontend-js/frontend-slider.js:1174
 msgid "Please complete the required fields before adding to a quote."
 msgstr ""
 
-#: assets/js/all-frontend-js/frontend-slider.js:1084
+#: assets/js/all-frontend-js/frontend-slider.js:1178
 msgid "Please complete the calculator to get your price first."
 msgstr ""
 
-#: assets/js/all-frontend-js/frontend-slider.js:1117
+#: assets/js/all-frontend-js/frontend-slider.js:1203
+msgid "Added to your quote."
+msgstr ""
+
+#: assets/js/all-frontend-js/frontend-slider.js:1208
 msgid "View quote"
 msgstr ""
 
-#: assets/js/all-frontend-js/frontend-slider.js:1124
+#: assets/js/all-frontend-js/frontend-slider.js:1215
 msgid "Could not add this to your quote."
 msgstr ""
 
-#: assets/js/all-frontend-js/frontend-slider.js:1735
+#: assets/js/all-frontend-js/frontend-slider.js:1220
+msgid "Could not add this to your quote. Please try again."
+msgstr ""
+
+#: assets/js/all-frontend-js/frontend-slider.js:1817
 msgid "day(s)"
 msgstr ""
 
-#: assets/js/all-frontend-js/frontend-slider.js:1735
+#: assets/js/all-frontend-js/frontend-slider.js:1817
 msgid "night(s)"
 msgstr ""
 
-#: assets/js/all-frontend-js/frontend-slider.js:2297
+#: assets/js/all-frontend-js/frontend-slider.js:2396
 msgid "All required fields filled"
 msgstr ""
 
-#: assets/js/all-frontend-js/frontend-slider.js:2302
+#: assets/js/all-frontend-js/frontend-slider.js:2401
 msgid "of 1 required field complete"
 msgstr ""

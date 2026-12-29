@@ -74,8 +74,31 @@ class PWCP_Frontend_Calculator extends PWCP_Base_Ajax_Handler {
 		// Frontend assets and shortcode
 		add_action( 'wp_enqueue_scripts', array( $this, 'pwcp_enqueue_frontend_assets' ) );
 		add_shortcode( 'pwcp_calculator', array( $this, 'pwcp_calculator_shortcode' ) );
+		add_action( 'wp_ajax_pwcp_fresh_nonce', array( $this, 'pwcp_fresh_nonce' ) );
+		add_action( 'wp_ajax_nopriv_pwcp_fresh_nonce', array( $this, 'pwcp_fresh_nonce' ) );
 		
 		add_action( 'wp_head', array( $this, 'pwcp_output_dynamic_css' ), 100 );
+	}
+	
+	/**
+	 * A fresh nonce for a page that came out of a cache, or a tab left open for a day.
+	 *
+	 * The nonce printed in a product page expires after 12 to 24 hours, and a page cache can
+	 * keep handing that page out for a week. Add to Cart still checks it for a logged-in
+	 * customer, so the page asks for a new one here when it is old and goes on. The answer is
+	 * this visitor's own: the same one any fresh page would give them.
+	 *
+	 * @since 2.0.8
+	 * @return void
+	 */
+	public function pwcp_fresh_nonce() {
+		nocache_headers();
+		wp_send_json_success(
+			array(
+				'nonce'       => wp_create_nonce( 'pwcp_calculator_action' ),
+				'server_time' => time(),
+			)
+		);
 	}
 	
 	/**
@@ -652,8 +675,28 @@ $css .= 'background: #ffffff;';
 		// The plus and minus are drawn in the button colour when it reads on its own tint (3:1 for
 		// controls), else in the readable dark or white: a pale button colour stays usable.
 		$pwcp_qty_ink   = ( $this->pwcp_contrast_ratio( $pwcp_atc, $this->pwcp_tint( $pwcp_atc, 0.90 ) ) >= 3 ) ? $pwcp_atc : $this->pwcp_readable_text_color( $this->pwcp_tint( $pwcp_atc, 0.90 ) );
+		/*
+		 * Until the form is filled Add to Cart is switched off. It is never faded: at half strength
+		 * its words read about 1.2 to 1.5 to 1, and greyed-out words still have to be read. It is a
+		 * flat fill a step from the calculator's background towards its text colour, with the text
+		 * colour on it, checked to read 4.5 to 1. The not-allowed pointer says it cannot be clicked yet.
+		 */
+		$pwcp_off_bg    = $this->pwcp_mix( $background_color, $text_color, 0.12 );
+		$pwcp_off_ink   = $this->pwcp_readable_on( $text_color, array( $pwcp_off_bg ), 4.5 );
 		$css .= '.pwcp-calculator-container.pwcp-modern-design .pwcp-cart-action .single_add_to_cart_button,.pwcp-calculator-container .pwcp-cart-action button.single_add_to_cart_button{background:' . esc_attr( $pwcp_atc ) . ' !important;background-color:' . esc_attr( $pwcp_atc ) . ' !important;color:' . esc_attr( $pwcp_atc_label ) . ' !important;box-shadow:0 2px 8px rgba(' . $pwcp_atc_rgb . ',.25) !important;}';
 		$css .= '.pwcp-calculator-container.pwcp-modern-design .pwcp-cart-action .single_add_to_cart_button:hover,.pwcp-calculator-container.pwcp-modern-design .pwcp-cart-action .single_add_to_cart_button:focus{background:' . esc_attr( $pwcp_atc_hover ) . ' !important;background-color:' . esc_attr( $pwcp_atc_hover ) . ' !important;color:' . esc_attr( $pwcp_atc_label ) . ' !important;box-shadow:0 4px 14px rgba(' . $pwcp_atc_rgb . ',.32) !important;}';
+		// ":not(#pwcp-off)" (no element has that id) lifts these above a theme's own label rule: StoreWise's
+		// label-on-accent rule outranked its own disabled rule and ours, so the words of a switched-off
+		// Add to Cart stayed white on the grey. WooCommerce's own half-strength fade is undone too.
+		$pwcp_atc_off = array();
+		foreach ( array( '.pwcp-calculator-container.pwcp-modern-design .pwcp-cart-action .single_add_to_cart_button', '.pwcp-calculator-container .pwcp-cart-action button.single_add_to_cart_button' ) as $pwcp_btn ) {
+			foreach ( array( ':disabled', '.pwcp-disabled' ) as $pwcp_state ) {
+				foreach ( array( '', ':hover', ':focus' ) as $pwcp_more ) {
+					$pwcp_atc_off[] = $pwcp_btn . $pwcp_state . $pwcp_more . ':not(#pwcp-off)';
+				}
+			}
+		}
+		$css .= implode( ',', $pwcp_atc_off ) . '{background:' . esc_attr( $pwcp_off_bg ) . ' !important;background-color:' . esc_attr( $pwcp_off_bg ) . ' !important;color:' . esc_attr( $pwcp_off_ink ) . ' !important;box-shadow:none !important;opacity:1 !important;cursor:not-allowed !important;transform:none !important;}';
 		$css .= '.pwcp-cart-action .pwcp-qty{border-color:' . esc_attr( $this->pwcp_tint( $pwcp_atc, 0.75 ) ) . ' !important;}';
 		$css .= '.pwcp-cart-action .pwcp-qty-btn{background:' . esc_attr( $this->pwcp_tint( $pwcp_atc, 0.90 ) ) . ' !important;color:' . esc_attr( $pwcp_qty_ink ) . ' !important;}';
 		$css .= '.pwcp-cart-action .pwcp-qty-btn:hover{background:' . esc_attr( $this->pwcp_tint( $pwcp_atc, 0.82 ) ) . ' !important;}';
@@ -751,7 +794,7 @@ $css .= 'background: #ffffff;';
 		$css .= '.pwcp-date-readout{margin-top:8px;font-weight:700;color:#844CA9;font-size:15px;}';
 		$css .= '.pwcp-date-readout:empty{display:none;}';
 
-		wp_register_style( 'pwcp-dynamic-inline', false );
+		wp_register_style( 'pwcp-dynamic-inline', false, array(), PWCP_PLUGIN_VERSION );
 		wp_enqueue_style( 'pwcp-dynamic-inline' );
 		wp_add_inline_style( 'pwcp-dynamic-inline', $css );
 	}
@@ -871,6 +914,31 @@ $css .= 'background: #ffffff;';
 	}
 
 	/**
+	 * A colour part of the way from one colour to another: 0 keeps the first, 1 is the second. A switched-off
+	 * Add to Cart is the calculator's background 0.12 of the way to its text colour, on a light or a dark card.
+	 *
+	 * @param string $hex_a First hex colour.
+	 * @param string $hex_b Second hex colour.
+	 * @param float  $share Share of the second colour, 0 to 1.
+	 * @return string Hex colour (a light grey when either colour is not a six-digit hex).
+	 */
+	private function pwcp_mix( $hex_a, $hex_b, $share ) {
+		$a = ltrim( (string) $hex_a, '#' );
+		$b = ltrim( (string) $hex_b, '#' );
+		if ( 6 !== strlen( $a ) || ! ctype_xdigit( $a ) || 6 !== strlen( $b ) || ! ctype_xdigit( $b ) ) {
+			return '#e7e7e7';
+		}
+		$share = max( 0.0, min( 1.0, (float) $share ) );
+		$out   = '#';
+		foreach ( array( 0, 2, 4 ) as $i ) {
+			$ca   = hexdec( substr( $a, $i, 2 ) );
+			$cb   = hexdec( substr( $b, $i, 2 ) );
+			$out .= sprintf( '%02x', (int) round( $ca + ( $cb - $ca ) * $share ) );
+		}
+		return $out;
+	}
+
+	/**
 	 * Adjust color brightness
 	 *
 	 * @param string $hex_color Hex color.
@@ -921,8 +989,15 @@ $css .= 'background: #ffffff;';
 	 * Called by PWCP_Ajax_Handler router
 	 */
 	public function pwcp_ajax_calculate_instant() {
-		// Verify nonce using base class helper
-		$this->verify_public_ajax_security( 'pwcp_calculator_action', 'pwcp_nonce' );
+		/*
+		 * No nonce on the price. A price only reads: it changes nothing and every visitor may
+		 * ask for it. A page cache (LiteSpeed, WP Rocket, a host's own) can hand out a product
+		 * page for days, long after the nonce printed in it expired (12 to 24 hours), and the
+		 * price then came back refused: no price showed and Add to Cart stayed off until the
+		 * cache was cleared. Add to Cart keeps its own checks.
+		 */
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- public, read-only price; see above.
+		nocache_headers();
 		
 		try {
 			$this->pwcp_load_admin_settings();
@@ -1071,7 +1146,10 @@ $css .= 'background: #ffffff;';
 					'base_price'             => $base_price,
 					'selection_count'        => $selection_count,
 					'is_live_calculation'    => true,
-					'calculation_breakdown'  => $this->pwcp_get_calculation_breakdown( $calculator->formula, $sanitized_values ),
+					// The formula holds the shop's costs and margin: its own staff only.
+					'calculation_breakdown'  => current_user_can( 'manage_woocommerce' ) ? $this->pwcp_get_calculation_breakdown( $calculator->formula, $sanitized_values ) : null,
+					// The server's clock, so a page that came from a cache knows how old it is.
+					'server_time'            => time(),
 					'breakdown'              => $breakdown,
 					// Ask again when the quantity changes: a quantity discount may apply.
 					'follow_quantity'        => has_filter( 'pwcp_price_after_discounts' ),
@@ -1094,6 +1172,8 @@ $css .= 'background: #ffffff;';
 			);
 		}
 		
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+
 		wp_die();
 	}
 	
@@ -1108,6 +1188,10 @@ $css .= 'background: #ffffff;';
 	 * @return string[] Field keys.
 	 */
 	private function pwcp_live_missing_required( $values, $fields ) {
+		// One rule for the live price and for Add to Cart: PWCP_Formula_Engine::missing_required().
+		if ( class_exists( 'PWCP_Formula_Engine' ) && method_exists( 'PWCP_Formula_Engine', 'missing_required' ) ) {
+			return PWCP_Formula_Engine::missing_required( $values, $fields );
+		}
 		$missing = array();
 		foreach ( (array) $fields as $field ) {
 			if ( empty( $field->field_required ) ) {
@@ -1252,6 +1336,11 @@ public function pwcp_enqueue_frontend_assets() {
 			array(
 				'ajax_url'                => esc_url( admin_url( 'admin-ajax.php' ) ),
 				'nonce'                   => wp_create_nonce( 'pwcp_calculator_action' ),
+				// When this page was made, and how long its nonce lasts. A page cache can hand it
+				// out for days; the script compares this with the server's clock and fetches a
+				// fresh nonce once a quarter of that time has gone.
+				'rendered_at'             => time(),
+				'nonce_life'              => (int) apply_filters( 'nonce_life', DAY_IN_SECONDS, 'pwcp_calculator_action' ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own filter, read the way wp_create_nonce() reads it.
 				'currency_symbol'         => esc_js( $this->get_setting( 'calculation', 'currency_symbol', '$' ) ),
 				'currency_position'       => esc_js( $this->get_setting( 'calculation', 'currency_position', 'left' ) ),
 				'decimal_separator'       => esc_js( $this->get_setting( 'calculation', 'decimal_separator', '.' ) ),
@@ -1278,15 +1367,15 @@ public function pwcp_enqueue_frontend_assets() {
 					'field_required'                 => esc_html__( 'This field is required', 'pricewise-calculator-pro' ),
 					'tooltip_always_enabled'         => esc_html__( 'Add to Cart is always enabled', 'pricewise-calculator-pro' ),
 					'tooltip_all_required_done'      => esc_html__( 'All required fields complete', 'pricewise-calculator-pro' ),
-					'tooltip_complete_required_x'    => esc_html__( 'Complete all %d required fields to enable this', 'pricewise-calculator-pro' ),
+					'tooltip_complete_required_x'    => /* translators: %d: how many required fields */ esc_html__( 'Complete all %d required fields to enable this', 'pricewise-calculator-pro' ),
 					'tooltip_complete_required_1'    => esc_html__( 'Complete the required field to enable this', 'pricewise-calculator-pro' ),
 					'tooltip_all_fields_done'        => esc_html__( 'All fields complete', 'pricewise-calculator-pro' ),
-					'tooltip_complete_fields_x'      => esc_html__( 'Complete all %d fields to enable this', 'pricewise-calculator-pro' ),
+					'tooltip_complete_fields_x'      => /* translators: %d: how many fields */ esc_html__( 'Complete all %d fields to enable this', 'pricewise-calculator-pro' ),
 					'tooltip_complete_field_1'       => esc_html__( 'Complete the field to enable this', 'pricewise-calculator-pro' ),
 					'tooltip_complete_first_1'       => esc_html__( 'Complete the first field to enable this', 'pricewise-calculator-pro' ),
-					'tooltip_complete_first_x'       => esc_html__( 'Complete first %d fields to enable this', 'pricewise-calculator-pro' ),
-					'tooltip_first_x_done'           => esc_html__( 'First %d field complete', 'pricewise-calculator-pro' ),
-					'tooltip_first_x_plural_done'    => esc_html__( 'First %d fields complete', 'pricewise-calculator-pro' ),
+					'tooltip_complete_first_x'       => /* translators: %d: how many fields */ esc_html__( 'Complete first %d fields to enable this', 'pricewise-calculator-pro' ),
+					'tooltip_first_x_done'           => /* translators: %d: the number 1 */ esc_html__( 'First %d field complete', 'pricewise-calculator-pro' ),
+					'tooltip_first_x_plural_done'    => /* translators: %d: how many fields */ esc_html__( 'First %d fields complete', 'pricewise-calculator-pro' ),
 					'file_too_large'         => esc_html__( 'File size exceeds maximum allowed size', 'pricewise-calculator-pro' ),
 'file_type_not_allowed'  => esc_html__( 'File type is not allowed', 'pricewise-calculator-pro' ),
 'file_upload_error'      => esc_html__( 'Error uploading file', 'pricewise-calculator-pro' ),
@@ -1480,7 +1569,8 @@ public function pwcp_enqueue_frontend_assets() {
 				array(
 					'calculator_id'          => $calculator_id,
 					'product_id'             => $product_id,
-					'formula'                => $calculator->formula,
+					// No formula here: the server works out every price, and a formula holds the
+					// shop's own costs and margin, which no customer needs to read in the page.
 					'base_price'             => $product ? floatval( $product->get_price() ) : 0,
 					'currency_symbol'        => $currency_symbol,
 					'currency_position'      => $this->get_setting( 'calculation', 'currency_position', 'left' ),
@@ -1701,9 +1791,9 @@ private function pwcp_format_option_price( $value ) {
     $price = floatval( $value );
     
     if ( $price > 0 ) {
-        return sprintf( __( '+%s', 'pricewise-calculator-pro' ), $this->pwcp_format_price_with_settings( $price ) );
+        return sprintf( /* translators: %s: a price, such as $4.00 */ __( '+%s', 'pricewise-calculator-pro' ), $this->pwcp_format_price_with_settings( $price ) );
     } elseif ( $price < 0 ) {
-        return sprintf( __( '-%s', 'pricewise-calculator-pro' ), $this->pwcp_format_price_with_settings( abs( $price ) ) );
+        return sprintf( /* translators: %s: a price, such as $4.00 */ __( '-%s', 'pricewise-calculator-pro' ), $this->pwcp_format_price_with_settings( abs( $price ) ) );
     } else {
         return $this->pwcp_format_price_with_settings( 0 );
     }
@@ -2076,10 +2166,7 @@ private function pwcp_format_option_price( $value ) {
 	 */
 	private function pwcp_log_calculation( $calculator_id, $product_id, $values, $price, $base_price ) {
 		if ( class_exists( 'PWCP_Database' ) ) {
-			$token = function_exists( 'wp_get_session_token' ) && wp_get_session_token() 
-				? wp_get_session_token() 
-				: wp_generate_uuid4();
-			
+			// No session, account or address with it (2.0.8): the row is the price, not the visitor.
 			PWCP_Database::pwcp_save_calculation_log(
 				array(
 					'calculator_id'   => $calculator_id,
@@ -2087,7 +2174,6 @@ private function pwcp_format_option_price( $value ) {
 					'field_values'    => $values,
 					'calculated_price' => $price,
 					'base_price'      => $base_price,
-					'session_id'      => $token,
 				)
 			);
 		}

@@ -179,7 +179,7 @@ class PWCP_Response_Factory {
         } else {
             $clean_type = sanitize_text_field($resource_type);
             $message = sprintf(
-                __('%s not found.', 'pricewise-calculator-pro'),
+                /* translators: %s: what was not found, such as Calculator */ __('%s not found.', 'pricewise-calculator-pro'),
                 $clean_type
             );
         }

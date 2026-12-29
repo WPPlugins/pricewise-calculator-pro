@@ -172,7 +172,7 @@ class PWCP_Enhanced_Color_Picker {
                        value="<?php echo esc_attr($current_value); ?>" 
                        class="pwcp-visual-picker"
                        data-target="<?php echo esc_attr($field_id); ?>_text"
-                       aria-label="<?php echo esc_attr(sprintf(__('Visual picker for %s', 'pricewise-calculator-pro'), $label)); ?>">
+                       aria-label="<?php echo esc_attr(sprintf(/* translators: %s: the name of the colour setting */ __('Visual picker for %s', 'pricewise-calculator-pro'), $label)); ?>">
                        
                 <input type="text" 
                        name="<?php echo esc_attr($option_group); ?>[<?php echo esc_attr($field_name); ?>]" 
@@ -194,7 +194,7 @@ class PWCP_Enhanced_Color_Picker {
                         data-target="<?php echo esc_attr($field_id); ?>"
                         data-default="<?php echo esc_attr($default_value); ?>"
                         title="<?php echo esc_attr__('Reset to default', 'pricewise-calculator-pro'); ?>"
-                        aria-label="<?php echo esc_attr(sprintf(__('Reset %s to default color', 'pricewise-calculator-pro'), $label)); ?>">
+                        aria-label="<?php echo esc_attr(sprintf(/* translators: %s: the name of the colour setting */ __('Reset %s to default color', 'pricewise-calculator-pro'), $label)); ?>">
                     ↺
                 </button>
             </div>

@@ -203,8 +203,9 @@ class PWCP_Formula_Engine {
 	 * @return float Calculated price (callers should clamp to >= 0).
 	 */
 	public static function compute_total( $calculator, $values, $fields, $base_price = 0.0 ) {
-		$values     = is_array( $values ) ? $values : array();
 		$fields     = is_array( $fields ) ? $fields : array();
+		// Only this calculator's own boxes: a request cannot add one of its own.
+		$values     = self::visible_values( is_array( $values ) ? $values : array(), $fields );
 		$base_price = max( 0.0, (float) $base_price );
 
 		$mode = self::get_price_mode( $calculator );
@@ -242,8 +243,9 @@ class PWCP_Formula_Engine {
 	 * @return array{lines: array<int, array{label:string, amount:float}>, total: float}
 	 */
 	public static function breakdown( $calculator, $values, $fields, $base_price = 0.0 ) {
-		$values     = is_array( $values ) ? $values : array();
 		$fields     = is_array( $fields ) ? $fields : array();
+		// Only this calculator's own boxes: a request cannot add one of its own.
+		$values     = self::visible_values( is_array( $values ) ? $values : array(), $fields );
 		$base_price = max( 0.0, (float) $base_price );
 		$mode       = self::get_price_mode( $calculator );
 
@@ -318,9 +320,19 @@ class PWCP_Formula_Engine {
 		$field      = self::find_field( $field_key, $fields );
 		$field_type = $field ? sanitize_text_field( $field->field_type ?? '' ) : '';
 
-		// Number fields submit a numeric value directly.
+		// Number fields submit a numeric value directly. A typed number stays inside the limits
+		// the shop set for its box, and never goes below zero unless the shop's own minimum is
+		// lower, so no answer can take money off the price (the page applies the same limits).
 		if ( is_numeric( $item ) ) {
-			return (float) $item;
+			$num = (float) $item;
+			if ( $field ) {
+				$rules = json_decode( (string) ( $field->field_validation ?? '' ), true );
+				$num   = ( is_array( $rules ) && isset( $rules['min'] ) && is_numeric( $rules['min'] ) ) ? max( (float) $rules['min'], $num ) : max( 0.0, $num );
+				if ( is_array( $rules ) && isset( $rules['max'] ) && is_numeric( $rules['max'] ) && (float) $rules['max'] > 0 ) {
+					$num = min( (float) $rules['max'], $num );
+				}
+			}
+			return $num;
 		}
 
 		if ( ! $field ) {
@@ -350,6 +362,64 @@ class PWCP_Formula_Engine {
 		}
 
 		return 0.0;
+	}
+
+	/**
+	 * The answers a customer can really have given: only this calculator's own boxes.
+	 *
+	 * The page never sends anything else, so an honest request is unchanged. A hand-made one
+	 * cannot add a box of its own (a "-100" to take money off, or its own base_price).
+	 *
+	 * @since 2.0.8
+	 * @param array $values Map of field_key => value.
+	 * @param array $fields Field row objects.
+	 * @return array
+	 */
+	public static function visible_values( $values, $fields ) {
+		$values = (array) $values;
+		$fields = (array) $fields;
+		foreach ( array_keys( $values ) as $key ) {
+			if ( ! self::find_field( (string) $key, $fields ) ) {
+				unset( $values[ $key ] );
+			}
+		}
+		return $values;
+	}
+
+	/**
+	 * Required boxes the customer did not answer: empty, or a number outside the box's own
+	 * minimum and maximum (a 0 left in a box whose minimum is 1). The live price and Add to
+	 * Cart use this one rule.
+	 *
+	 * @since 2.0.8
+	 * @param array $values Map of field_key => value.
+	 * @param array $fields Field row objects.
+	 * @return string[] Field keys.
+	 */
+	public static function missing_required( $values, $fields ) {
+		$values  = self::visible_values( $values, $fields );
+		$missing = array();
+		foreach ( (array) $fields as $field ) {
+			if ( empty( $field->field_required ) ) {
+				continue;
+			}
+			$key   = sanitize_key( $field->field_key ?? '' );
+			$value = isset( $values[ $key ] ) ? $values[ $key ] : null;
+			if ( is_array( $value ) ) {
+				$filled = '' !== trim( implode( '', array_filter( $value, 'is_scalar' ) ) );
+			} else {
+				$text   = is_scalar( $value ) ? trim( (string) $value ) : '';
+				$rules  = json_decode( (string) ( $field->field_validation ?? '' ), true );
+				$rules  = is_array( $rules ) ? $rules : array();
+				$filled = is_numeric( $text )
+					&& ! ( isset( $rules['min'] ) && (float) $text < floatval( $rules['min'] ) )
+					&& ! ( isset( $rules['max'] ) && (float) $text > floatval( $rules['max'] ) );
+			}
+			if ( ! $filled ) {
+				$missing[] = $key;
+			}
+		}
+		return $missing;
 	}
 
 	/**
@@ -651,7 +721,7 @@ class PWCP_Formula_Parser {
 				continue;
 			}
 
-			throw new Exception( 'Unexpected character: ' . $c );
+			throw new Exception( 'Unexpected character: ' . esc_html( $c ) );
 		}
 
 		return $tokens;
@@ -670,7 +740,7 @@ class PWCP_Formula_Parser {
 
 	private function expect_op( $val ) {
 		if ( ! $this->is_op( $val ) ) {
-			throw new Exception( 'Expected "' . $val . '"' );
+			throw new Exception( 'Expected "' . esc_html( $val ) . '"' );
 		}
 		$this->pos++;
 	}
@@ -913,7 +983,7 @@ class PWCP_Formula_Parser {
 				return (float) pow( (float) $args[0], (float) $args[1] );
 
 			default:
-				throw new Exception( 'Unknown function: ' . $name );
+				throw new Exception( 'Unknown function: ' . esc_html( $name ) );
 		}
 	}
 }

@@ -162,7 +162,7 @@ abstract class PWCP_Base_Ajax_Handler {
         
         if (!empty($missing_fields)) {
             $message = sprintf(
-                __('Missing required fields: %s', 'pricewise-calculator-pro'),
+                /* translators: %s: the names of the missing fields */ __('Missing required fields: %s', 'pricewise-calculator-pro'),
                 implode(', ', $missing_fields)
             );
             $this->send_error_response($message);

@@ -91,7 +91,7 @@ function pwcp_delete_all_data() {
     $export_files = glob($upload_dir['basedir'] . '/pwcp-*.json');
     if (is_array($export_files)) {
         foreach ($export_files as $file) {
-            @unlink($file);
+            wp_delete_file($file);
         }
     }
     
@@ -153,7 +153,8 @@ function pwcp_force_remove_directory($dir) {
     }
     
     if (!is_dir($dir)) {
-        return @unlink($dir);
+        wp_delete_file($dir);
+        return !file_exists($dir);
     }
     
     // Use WordPress filesystem if available
@@ -183,11 +184,10 @@ function pwcp_force_remove_directory($dir) {
         if (is_dir($path)) {
             pwcp_force_remove_directory($path);
         } else {
-            @chmod($path, 0666); // Try to fix permissions
-            @unlink($path);
+            wp_delete_file($path);
         }
     }
     
-    @chmod($dir, 0777); // Try to fix directory permissions
-    return @rmdir($dir);
+    // The last fallback when WP_Filesystem is not available here (uninstall has no screen to ask for FTP details).
+    return @rmdir($dir); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir, WordPress.PHP.NoSilencedErrors.Discouraged -- the plugin's own folder, emptied above.
 }

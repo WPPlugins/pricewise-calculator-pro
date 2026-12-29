@@ -140,7 +140,7 @@ class PWCP_Activator {
                 'required_field_message' => esc_html__('This field is required', 'pricewise-calculator-pro'),
                 'calculation_error_message' => esc_html__('Error calculating price. Please try again.', 'pricewise-calculator-pro'),
                 'loading_message' => esc_html__('Calculating...', 'pricewise-calculator-pro'),
-                'step_progress_text' => esc_html__('Step %current% of %total%', 'pricewise-calculator-pro')
+                'step_progress_text' => /* translators: %current% and %total% are shown as they are: the step number and the number of steps */ esc_html__('Step %current% of %total%', 'pricewise-calculator-pro')
             ),
             'pwcp_advanced' => array(
                 'enable_field_optimization' => 'yes',

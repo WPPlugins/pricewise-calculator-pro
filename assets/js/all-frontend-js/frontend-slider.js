@@ -30,6 +30,9 @@
     const UPDATE_DELAY_SHORT = 50;
     const UPDATE_DELAY_NORMAL = 100;
     const INITIAL_CALC_DELAY = 500;
+    // WordPress nonces last 12 to 24 hours (half to all of nonce_life). A page older than a
+    // quarter of that gets a fresh one: 6 hours on a shop that keeps the WordPress default.
+    const NONCE_LIFE_DEFAULT = 24 * 3600;
 
     /**
      * PWCP Material Calculator Constructor
@@ -44,7 +47,57 @@
         
         this.initializeDOMCache();
         this.initializeState();
+        PWCPMaterialCalculator.instances.push(this);
         this.init();
+    }
+
+    /** Every calculator on the page, so a fresh nonce reaches them all. */
+    PWCPMaterialCalculator.instances = [];
+
+    /**
+     * Fetch a fresh nonce for this page and put it everywhere the page sends one.
+     *
+     * A page cache can hand out a product page for days, long after the nonce printed in it
+     * expired. The price needs no nonce, but Add to Cart checks it for a logged-in customer,
+     * so an old page (or one whose request was refused) asks the server for a new one. One
+     * request at a time; every caller gets the same answer.
+     *
+     * @return {jQuery.Promise} Resolves with the new nonce.
+     */
+    var pwcpFreshNonceRequest = null;
+    function pwcpRefreshNonce() {
+        if (pwcpFreshNonceRequest) {
+            return pwcpFreshNonceRequest;
+        }
+        var url = (typeof pwcpFrontend !== 'undefined' && pwcpFrontend.ajax_url) ? pwcpFrontend.ajax_url : '/wp-admin/admin-ajax.php';
+        pwcpFreshNonceRequest = $.ajax({
+            url: url,
+            type: 'POST',
+            dataType: 'json',
+            cache: false,
+            timeout: AJAX_TIMEOUT,
+            data: { action: 'pwcp_fresh_nonce' }
+        }).then(function(response) {
+            if (!response || !response.success || !response.data || !response.data.nonce) {
+                return $.Deferred().reject().promise();
+            }
+            var nonce = String(response.data.nonce);
+            if (typeof pwcpFrontend !== 'undefined') {
+                pwcpFrontend.nonce = nonce;
+                if (response.data.server_time) {
+                    pwcpFrontend.rendered_at = response.data.server_time;
+                }
+            }
+            $.each(PWCPMaterialCalculator.instances, function(i, calculator) {
+                calculator.config.nonce = nonce;
+            });
+            $('input[name="pwcp_nonce"]').val(nonce);
+            return nonce;
+        });
+        pwcpFreshNonceRequest.always(function() {
+            pwcpFreshNonceRequest = null;
+        });
+        return pwcpFreshNonceRequest;
     }
 
     /**
@@ -103,6 +156,14 @@
      * Find WooCommerce Add to Cart button
      */
     PWCPMaterialCalculator.prototype.findAddToCartButton = function() {
+        // The real Add to Cart button first: in the calculator's footer (moved there on a simple
+        // product) or in the cart form. A theme's own buttons in the cart form, such as StoreWise's
+        // quantity steppers, came first in the page and took the click, so on a variable product the
+        // customer's numbers were never put into the form.
+        var $real = $('.pwcp-cart-action .single_add_to_cart_button, form.cart .single_add_to_cart_button').first();
+        if ($real.length) {
+            return $real;
+        }
         var selectors = [
             'button[name="add-to-cart"]',
             'input[name="add-to-cart"]', 
@@ -2779,18 +2840,35 @@ PWCPMaterialCalculator.prototype.saveCurrentFieldValue = function($field) {
             data: requestData,
             timeout: AJAX_TIMEOUT,
             success: function(response) {
+                self.retriedWithFreshNonce = false;
                 self.handleCalculationResponse(response, isInstant);
+                if (response && response.success && response.data) {
+                    self.checkPageAge(response.data.server_time);
+                }
             },
             error: function(xhr, status, error) {
                 if (status === 'abort') {
                     return;
                 }
-                
+
+                // Refused (an older PriceWise behind a cache, or a firewall that wants the
+                // nonce): fetch a fresh one and ask once more.
+                if (xhr && xhr.status === 403 && !self.retriedWithFreshNonce) {
+                    self.retriedWithFreshNonce = true;
+                    pwcpRefreshNonce().then(function() {
+                        self.performInstantCalculation(isInstant);
+                    });
+                    return;
+                }
+
                 if (!isInstant || status === 'timeout') {
                     self.handleCalculationError(xhr, status, error);
+                } else {
+                    // A live price that could not be loaded says so, never a silent blank.
+                    self.showError(pwcpLabel('price_unavailable', __('The price could not be loaded. Please try again.', 'pricewise-calculator-pro')));
                 }
             },
-            complete: function() {
+complete: function() {
                 self.isCalculating = false;
                 self.setCalculatingState(false);
                 self.currentCalculationXHR = null;
@@ -2800,6 +2878,25 @@ PWCPMaterialCalculator.prototype.saveCurrentFieldValue = function($field) {
                 }
             }
         });
+    };
+
+    /**
+     * Fetch a fresh nonce once the page is old enough for its own to run out, before Add to
+     * Cart needs it. Measured with the server's clock on both ends (when the page was made,
+     * and now), so a visitor's wrong clock cannot matter.
+     *
+     * @param {number} serverTime The server's time from the last price.
+     */
+    PWCPMaterialCalculator.prototype.checkPageAge = function(serverTime) {
+        var made = (typeof pwcpFrontend !== 'undefined') ? parseInt(pwcpFrontend.rendered_at, 10) : 0;
+        var life = (typeof pwcpFrontend !== 'undefined') ? parseInt(pwcpFrontend.nonce_life, 10) : 0;
+        var now = parseInt(serverTime, 10);
+        if (!(life > 0)) {
+            life = NONCE_LIFE_DEFAULT;
+        }
+        if (made > 0 && now > 0 && now - made > life / 4) {
+            pwcpRefreshNonce();
+        }
     };
 
     /**

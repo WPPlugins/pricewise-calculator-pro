@@ -266,7 +266,7 @@ class PWCP_Admin_Calculator_Manager extends PWCP_Base_Ajax_Handler {
             array_merge(array($status, current_time('mysql')), $calculator_ids)
         );
         
-        $result = $wpdb->query($sql);
+        $result = $wpdb->query($sql); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $sql is the $wpdb->prepare() result above; the table name is the plugin's own.
         return $result !== false;
     }
     

@@ -106,6 +106,8 @@ class PWCP_WooCommerce_Integration {
 		add_filter('woocommerce_cart_item_quantity', array($this, 'pwcp_lock_cart_quantity'), 10, 3);
 		add_filter('woocommerce_is_sold_individually', array($this, 'pwcp_force_sold_individually'), 10, 2);
 		add_filter('woocommerce_add_to_cart_validation', array($this, 'pwcp_validate_cart_quantity'), 10, 4);
+		// A calculator product goes into the basket only at the price its calculator works out.
+		add_filter('woocommerce_add_to_cart_validation', array($this, 'pwcp_validate_calculator_add_to_cart'), 20, 4);
 		
 		// Enqueue assets
 		add_action('wp_enqueue_scripts', array($this, 'pwcp_enqueue_frontend_styles'));
@@ -200,6 +202,133 @@ public function pwcp_enqueue_frontend_styles() {
 		}
 		
 		return $text;
+	}
+
+	/**
+	 * Refuse an Add to Cart the calculator did not price.
+	 *
+	 * The page only offers Add to Cart once the calculator is filled in, but a hand-made
+	 * request can skip the page: add the product with no answers at its plain shop price,
+	 * leave a required box out, or name a calculator that is not used here. All of that is
+	 * checked here, before WooCommerce adds anything. "Always Enabled" in the Add to Cart
+	 * setting still lets the product go in without the calculator, as the shop owner chose.
+	 *
+	 * @since 2.0.8
+	 * @param bool $passed       Validation so far.
+	 * @param int  $product_id   Product ID.
+	 * @param int  $quantity     Quantity.
+	 * @param int  $variation_id Variation ID.
+	 * @return bool
+	 */
+	public function pwcp_validate_calculator_add_to_cart($passed, $product_id, $quantity, $variation_id = 0) {
+		if (!$passed || !class_exists('PWCP_Formula_Engine') || !class_exists('PWCP_Database')) {
+			return $passed;
+		}
+		$allowed = $this->pwcp_calculator_ids_for_product($product_id);
+		if (empty($allowed)) {
+			return $passed;
+		}
+
+		$general        = get_option('pwcp_general_settings', array());
+		$always_enabled = is_array($general) && isset($general['add_to_cart_requirement']) && 'disabled' === $general['add_to_cart_requirement'];
+		$calculator_id  = isset($_POST['pwcp_calculator_id']) ? absint(wp_unslash($_POST['pwcp_calculator_id'])) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- read-only check; the nonce is checked below before anything is stored.
+		if (!$calculator_id && $always_enabled) {
+			return $passed;
+		}
+
+		$calculator = in_array($calculator_id, $allowed, true) ? PWCP_Database::pwcp_get_calculator($calculator_id) : null;
+		// A logged-in customer whose page nonce ran out is asked to refresh. Before 2.0.8 the
+		// product then went into the basket without the customer's numbers, at its plain price.
+		if ($calculator && !$this->pwcp_cart_nonce_ok()) {
+			wc_add_notice($this->pwcp_customer_text('page_expired'), 'error');
+			return false;
+		}
+		if ($calculator) {
+			$fields = PWCP_Database::pwcp_get_calculator_fields($calculator_id);
+			$values = PWCP_Formula_Engine::visible_values($this->pwcp_posted_field_values(), $fields);
+			$price  = (float) PWCP_Formula_Engine::compute_total($calculator, $values, $fields, $this->pwcp_get_base_price($product_id, $variation_id));
+			$priced = $price > 0;
+			if ($priced && ($always_enabled || array() === PWCP_Formula_Engine::missing_required($values, $fields))) {
+				return $passed;
+			}
+			if ($always_enabled && !$priced) {
+				return $passed;
+			}
+		}
+
+		wc_add_notice($this->pwcp_customer_text('must_complete_calculator'), 'error');
+		return false;
+	}
+
+	/**
+	 * IDs of the calculators a product may be priced by: in the free build, the active global ones.
+	 *
+	 * @since 2.0.8
+	 * @param int $product_id Product ID.
+	 * @return int[]
+	 */
+	private function pwcp_calculator_ids_for_product($product_id) {
+		return array_values(array_unique(array_map('absint', wp_list_pluck($this->pwcp_get_product_calculators($product_id), 'id'))));
+	}
+
+	/**
+	 * Whether the nonce sent with Add to Cart can be accepted.
+	 *
+	 * A visitor who is not logged in has no account a forged request could act for, and
+	 * their page may come from a cache that kept an expired nonce for days, so for them a
+	 * refused nonce is no reason to lose their numbers: the price is worked out again on
+	 * the server and the calculator must be one used on this product either way. A logged-in
+	 * customer's nonce must still be valid (the page script fetches a fresh one when the page
+	 * is old).
+	 *
+	 * @since 2.0.8
+	 * @return bool
+	 */
+	private function pwcp_cart_nonce_ok() {
+		$nonce = isset($_POST['pwcp_nonce']) ? sanitize_text_field(wp_unslash($_POST['pwcp_nonce'])) : '';
+		return (bool) wp_verify_nonce($nonce, 'pwcp_calculator_action') || !is_user_logged_in();
+	}
+
+	/**
+	 * The calculator answers posted with Add to Cart, decoded and cleaned like the live price's.
+	 *
+	 * @since 2.0.8
+	 * @return array Map of field_key => value.
+	 */
+	private function pwcp_posted_field_values() {
+		$json = isset($_POST['pwcp_field_values']) ? wp_unslash($_POST['pwcp_field_values']) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- decoded and sanitized below.
+		return ('' !== $json && class_exists('PWCP_Input_Sanitizer')) ? PWCP_Input_Sanitizer::sanitize_calculation_values($json) : array();
+	}
+
+	/**
+	 * A customer-facing text from Settings, Text & Labels, or its default.
+	 *
+	 * @since 2.0.8
+	 * @param string $key Label key.
+	 * @return string
+	 */
+	private function pwcp_customer_text($key) {
+		$saved = get_option('pwcp_text_settings', array());
+		if (is_array($saved) && isset($saved[$key]) && is_string($saved[$key]) && '' !== $saved[$key]) {
+			return $saved[$key];
+		}
+		$labels = function_exists('pwcp_customer_text_labels') ? pwcp_customer_text_labels() : array();
+		return isset($labels[$key]['default']) ? $labels[$key]['default'] : '';
+	}
+
+	/**
+	 * A field label as the cart, checkout, order and its emails show it. WooCommerce puts its own
+	 * colon after it, so a label that ends in "?" or ":" read "How many sheets?:" (until 2.0.7).
+	 * The saved order keeps the label as written.
+	 *
+	 * @since 2.0.8
+	 * @param string $label Field label.
+	 * @return string
+	 */
+	private function pwcp_label_before_colon($label) {
+		$label = rtrim((string) $label);
+		$clean = rtrim((string) preg_replace('/[?:]+$/', '', $label));
+		return '' === $clean ? $label : $clean;
 	}
 
 	/**
@@ -770,64 +899,40 @@ private function pwcp_get_global_calculators() {
 	}
 
 	public function pwcp_add_calculator_data_to_cart($cart_item_data, $product_id, $variation_id) {
-		if (!isset($_POST['pwcp_calculated_price']) || !isset($_POST['pwcp_calculator_id'])) {
-			return $cart_item_data;
-		}
-		
-		// FIXED: Read calculator_id from correct POST field
-		$calculator_id = isset($_POST['pwcp_calculator_id']) ? absint($_POST['pwcp_calculator_id']) : 0;
-		$calculated_price = floatval($_POST['pwcp_calculated_price']);
-		
-		// FIXED: Proper JSON handling without corrupting data
-		$field_values_json = isset($_POST['pwcp_field_values']) ? wp_unslash($_POST['pwcp_field_values']) : '';
-		$nonce = isset($_POST['pwcp_nonce']) ? sanitize_text_field($_POST['pwcp_nonce']) : '';
-		
-		if (!wp_verify_nonce($nonce, 'pwcp_calculator_action')) {
-			return $cart_item_data;
-		}
-		
-		if ($calculator_id <= 0 || $calculated_price <= 0) {
-			return $cart_item_data;
-		}
-		
-		$field_values = array();
-		if (!empty($field_values_json)) {
-			$decoded_values = json_decode($field_values_json, true);
-			
-			// Validate JSON decode succeeded
-			if (json_last_error() === JSON_ERROR_NONE && is_array($decoded_values)) {
-				foreach ($decoded_values as $key => $value) {
-					$sanitized_key = sanitize_key($key);
-					if (is_array($value)) {
-						$field_values[$sanitized_key] = array_map('sanitize_text_field', $value);
-					} else {
-						$field_values[$sanitized_key] = sanitize_text_field($value);
-					}
-				}
-			}
-		}
-		
-		if (class_exists('PWCP_Database')) {
-			$calculator = PWCP_Database::pwcp_get_calculator($calculator_id);
-			if (!$calculator) {
-				return $cart_item_data;
-			}
-		} else {
+		if (!isset($_POST['pwcp_calculator_id'])) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- see pwcp_cart_nonce_ok() below.
 			return $cart_item_data;
 		}
 
-		// SECURITY: never trust the browser-submitted price. Recompute the formula
-		// server-side from the submitted field values and use that as the
-		// authoritative line price. The client value is only a display hint.
-		// $base_price is the selected variation's price (0 for simple products);
-		// how it combines with the calculator is set per calculator (replace/add/formula).
-		$base_price   = $this->pwcp_get_base_price($product_id, $variation_id);
-		$server_price = $calculated_price;
-		if (class_exists('PWCP_Formula_Engine')) {
-			$calculator_fields = PWCP_Database::pwcp_get_calculator_fields($calculator_id);
-			$server_price = (float) PWCP_Formula_Engine::compute_total($calculator, $field_values, $calculator_fields, $base_price);
+		$calculator_id = absint(wp_unslash($_POST['pwcp_calculator_id'])); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- see pwcp_cart_nonce_ok() below.
+
+		// Checked in pwcp_validate_calculator_add_to_cart() as well, which stops a refused add with
+		// a message; this is the second line, never an add without the customer's numbers.
+		if (!$this->pwcp_cart_nonce_ok()) {
+			return $cart_item_data;
 		}
-		$server_price = max(0, round($server_price, 2));
+
+		// Only a calculator used on this product may price it.
+		if ($calculator_id <= 0 || !in_array($calculator_id, $this->pwcp_calculator_ids_for_product($product_id), true)) {
+			return $cart_item_data;
+		}
+
+		if (!class_exists('PWCP_Database') || !class_exists('PWCP_Formula_Engine')) {
+			return $cart_item_data;
+		}
+		$calculator = PWCP_Database::pwcp_get_calculator($calculator_id);
+		if (!$calculator) {
+			return $cart_item_data;
+		}
+
+		// SECURITY: never trust the browser. The line price is worked out here from the customer's
+		// own boxes (only this calculator's fields, each inside its limits). The price the page
+		// showed is a display hint only and is not read: a request that sent 0 or nothing there
+		// went in at the plain shop price before 2.0.8. $base_price is the selected variation's
+		// price (or the product's own); how it combines is set per calculator (replace/add/formula).
+		$calculator_fields = PWCP_Database::pwcp_get_calculator_fields($calculator_id);
+		$field_values      = PWCP_Formula_Engine::visible_values($this->pwcp_posted_field_values(), $calculator_fields);
+		$base_price        = $this->pwcp_get_base_price($product_id, $variation_id);
+		$server_price      = max(0, round((float) PWCP_Formula_Engine::compute_total($calculator, $field_values, $calculator_fields, $base_price), 2));
 
 		if ($server_price <= 0) {
 			return $cart_item_data;
@@ -951,7 +1056,7 @@ private function pwcp_get_global_calculators() {
 				$value = $this->pwcp_label_for_value($value, $key, $calculator_data['calculator_id']);
 				
 				$item_data[] = array(
-					'key' => $label,
+					'key' => $this->pwcp_label_before_colon($label),
 					'value' => $value,
 					'display' => $this->pwcp_is_uploaded_file_url($value) ? $this->pwcp_file_link_html($value) : ''
 				);
@@ -1082,6 +1187,11 @@ private function pwcp_get_global_calculators() {
 			return esc_html__('Calculator Used', 'pricewise-calculator-pro');
 		}
 		
+		// A calculator answer's label, on a calculator line only: WooCommerce adds the colon itself.
+		if ($item && is_callable(array($item, 'get_meta')) && $item->get_meta('_pwcp_calculator_id')) {
+			return $this->pwcp_label_before_colon($display_key);
+		}
+
 		return $display_key;
 	}
 	

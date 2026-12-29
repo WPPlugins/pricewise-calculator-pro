@@ -344,7 +344,7 @@ class PWCP_Field_Manager {
                     created_at, updated_at';
         
         if ($calculator_id) {
-            return $wpdb->get_row(
+            return $wpdb->get_row( // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- prepared; $columns and the table name are the plugin's own.
                 $wpdb->prepare(
                     "SELECT {$columns} FROM `{$fields_table}` WHERE id = %d AND calculator_id = %d",
                     $field_id,
@@ -352,7 +352,7 @@ class PWCP_Field_Manager {
                 )
             );
         } else {
-            return $wpdb->get_row(
+            return $wpdb->get_row( // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- prepared; $columns and the table name are the plugin's own.
                 $wpdb->prepare(
                     "SELECT {$columns} FROM `{$fields_table}` WHERE id = %d",
                     $field_id

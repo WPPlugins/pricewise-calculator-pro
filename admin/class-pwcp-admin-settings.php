@@ -841,7 +841,7 @@ class PWCP_Admin_Settings extends PWCP_Base_Ajax_Handler {
         }
         ?>
         <p class="description" style="margin:0 0 18px;">
-            <?php esc_html_e('Type each word in your own language. Leave a box empty to keep the default shown under it. Keep any %d where it appears - that is where a number goes.', 'pricewise-calculator-pro'); ?>
+            <?php /* translators: %d is shown as it is: it tells the shop owner to keep it */ esc_html_e('Type each word in your own language. Leave a box empty to keep the default shown under it. Keep any %d where it appears - that is where a number goes.', 'pricewise-calculator-pro'); ?>
         </p>
         <?php foreach ($groups as $group_key => $group_title) :
             if (empty($by_group[$group_key])) {
@@ -862,7 +862,7 @@ class PWCP_Admin_Settings extends PWCP_Base_Ajax_Handler {
                                     <input type="text" name="pwcp_text_settings[<?php echo esc_attr($key); ?>]" value="<?php echo esc_attr($field_value); ?>" placeholder="<?php echo esc_attr($placeholder); ?>" class="pwcp-input-modern">
                                     <div class="pwcp-input-highlight"></div>
                                 </div>
-                                <div class="pwcp-field-hint"><?php printf(esc_html__('Default: %s', 'pricewise-calculator-pro'), esc_html($placeholder)); ?></div>
+                                <div class="pwcp-field-hint"><?php printf(/* translators: %s: the default text */ esc_html__('Default: %s', 'pricewise-calculator-pro'), esc_html($placeholder)); ?></div>
                             </div>
                         </td>
                     </tr>

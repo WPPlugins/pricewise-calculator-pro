@@ -443,18 +443,22 @@ class PWCP_Database {
 		
 		$table_name = $wpdb->prefix . 'pwcp_calculation_logs';
 		
+		// A row says which calculator worked out which price, and nothing about who asked (2.0.8): no
+		// internet address, browser, user account or login session. The Usage Reports only count rows and
+		// average their prices. An order's own rows keep their "order_<id>_item_<id>" reference.
+		$session = isset($log_data['session_id']) ? sanitize_text_field($log_data['session_id']) : '';
 		$result = $wpdb->insert(
 			$table_name,
 			array(
 				'calculator_id' => absint($log_data['calculator_id']),
 				'product_id' => isset($log_data['product_id']) ? absint($log_data['product_id']) : null,
-				'user_id' => get_current_user_id() ?: null,
-				'session_id' => isset($log_data['session_id']) ? sanitize_text_field($log_data['session_id']) : '',
+				'user_id' => null,
+				'session_id' => (0 === strpos($session, 'order_')) ? $session : '',
 				'field_values' => wp_json_encode($log_data['field_values'] ?? array()),
 				'calculated_price' => floatval($log_data['calculated_price'] ?? 0),
 				'base_price' => isset($log_data['base_price']) ? floatval($log_data['base_price']) : 0,
-				'user_ip' => self::pwcp_get_user_ip(),
-				'user_agent' => isset($_SERVER['HTTP_USER_AGENT']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'])) : '',
+				'user_ip' => '',
+				'user_agent' => '',
 				'created_at' => current_time('mysql')
 			),
 			array('%d', '%d', '%d', '%s', '%s', '%f', '%f', '%s', '%s', '%s')
@@ -463,21 +467,34 @@ class PWCP_Database {
 		return $result ? $wpdb->insert_id : false;
 	}
 	
-	private static function pwcp_get_user_ip() {
-		$ip = '';
-		
-		if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
-			$ip = wp_unslash($_SERVER['HTTP_CLIENT_IP']);
-		} elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-			$parts = explode(',', wp_unslash($_SERVER['HTTP_X_FORWARDED_FOR']));
-			$ip = trim($parts[0]);
-		} elseif (!empty($_SERVER['REMOTE_ADDR'])) {
-			$ip = wp_unslash($_SERVER['REMOTE_ADDR']);
+	/**
+	 * Rows saved before 2.0.8 kept the visitor's internet address, browser, user account and
+	 * login session. Blank those four once; the counts and prices the reports use stay as they
+	 * are. Returns the number of rows changed (0 when there is no log table yet), or false when
+	 * the database refused the change.
+	 */
+	public static function pwcp_forget_visitors_in_logs() {
+		global $wpdb;
+
+		$table_name = $wpdb->prefix . 'pwcp_calculation_logs';
+		if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table_name)) !== $table_name) {
+			return 0;
 		}
-		
-		$ip = trim($ip);
-		
-		return filter_var($ip, FILTER_VALIDATE_IP) ? $ip : '';
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- the table name is the prefix and a fixed string; values go through prepare().
+		$changed = $wpdb->query(
+			$wpdb->prepare(
+				"UPDATE {$table_name} SET user_ip = '', user_agent = '', user_id = NULL,
+				 session_id = CASE WHEN session_id LIKE %s THEN session_id ELSE '' END
+				 WHERE (user_ip IS NOT NULL AND user_ip <> '') OR (user_agent IS NOT NULL AND user_agent <> '')
+				    OR user_id IS NOT NULL OR (session_id IS NOT NULL AND session_id <> '' AND session_id NOT LIKE %s)",
+				$wpdb->esc_like('order_') . '%',
+				$wpdb->esc_like('order_') . '%'
+			)
+		);
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
+
+		return false === $changed ? false : (int) $changed;
 	}
 	
 	/**
@@ -694,10 +711,10 @@ class PWCP_Database {
 				  {$limit_clause}";
 		
 		if (!empty($prepare_values)) {
-			return $wpdb->get_results($wpdb->prepare($query, ...$prepare_values));
+			return $wpdb->get_results($wpdb->prepare($query, ...$prepare_values)); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- prepared here; ORDER BY is whitelisted and LIMIT prepared above.
 		}
 		
-		return $wpdb->get_results($query);
+		return $wpdb->get_results($query); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- no values to prepare: ORDER BY is whitelisted and LIMIT prepared above.
 	}
 	
 	/**

@@ -3,19 +3,17 @@
  * Plugin Name: PriceWise - Measurement Price Calculator & Price by Formula for WooCommerce
  * Plugin URI: https://devtonicstudios.com
  * Description: WooCommerce price calculator. Customers type a size or quantity and your formula sets the price live, re-checked on the server, into the cart. Premium adds measurement, more field types, and PDF quotes.
- * Version: 2.0.7
+ * Version: 2.0.8
  * Author: Devtonic Studios
  * Author URI: https://devtonicstudios.com
  * Text Domain: pricewise-calculator-pro
  * Domain Path: /languages
  * Requires at least: 5.8
- * Tested up to: 7.1
  * Requires PHP: 7.4
  * WC requires at least: 5.0
- * WC tested up to: 11.2
+ * WC tested up to: 11.4
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Network: false
  */
 
 if (!defined('ABSPATH')) {
@@ -25,7 +23,7 @@ if (!defined('ABSPATH')) {
 define('PWCP_PLUGIN_FILE', __FILE__);
 define('PWCP_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('PWCP_PLUGIN_URL', plugin_dir_url(__FILE__));
-define('PWCP_PLUGIN_VERSION', '2.0.7');
+define('PWCP_PLUGIN_VERSION', '2.0.8');
 define('PWCP_TEXT_DOMAIN', 'pricewise-calculator-pro');
 define('PWCP_PLUGIN_BASENAME', plugin_basename(__FILE__));
 
@@ -78,8 +76,8 @@ function pwcp_customer_text_labels() {
         'breakdown_discount' => array( 'default' => __( 'Discount', 'pricewise-calculator-pro' ), 'label' => __( 'Breakdown discount line (a discount plugin such as DiscountWise)', 'pricewise-calculator-pro' ), 'group' => 'price' ),
 
         // Progress & status.
-        'required_progress'      => array( 'default' => __( 'of %d required fields complete', 'pricewise-calculator-pro' ), 'label' => __( 'Required progress (keep %d for the number)', 'pricewise-calculator-pro' ), 'group' => 'status' ),
-        'optional_remaining'     => array( 'default' => __( '%d optional fields remaining', 'pricewise-calculator-pro' ),   'label' => __( 'Optional remaining, many (keep %d)', 'pricewise-calculator-pro' ), 'group' => 'status' ),
+        'required_progress'      => array( 'default' => /* translators: %d: how many required fields the calculator has */ __( 'of %d required fields complete', 'pricewise-calculator-pro' ), 'label' => /* translators: %d is shown as it is: keep it in the text */ __( 'Required progress (keep %d for the number)', 'pricewise-calculator-pro' ), 'group' => 'status' ),
+        'optional_remaining'     => array( 'default' => /* translators: %d: how many optional fields are still empty */ __( '%d optional fields remaining', 'pricewise-calculator-pro' ),   'label' => /* translators: %d is shown as it is: keep it in the text */ __( 'Optional remaining, many (keep %d)', 'pricewise-calculator-pro' ), 'group' => 'status' ),
         'optional_remaining_one' => array( 'default' => __( '1 optional field remaining', 'pricewise-calculator-pro' ),     'label' => __( 'Optional remaining, one', 'pricewise-calculator-pro' ), 'group' => 'status' ),
         'optional_all_filled'    => array( 'default' => __( 'All optional fields filled', 'pricewise-calculator-pro' ),     'label' => __( 'All optional fields filled', 'pricewise-calculator-pro' ), 'group' => 'status' ),
         'live_hint'              => array( 'default' => __( 'Updates as you select', 'pricewise-calculator-pro' ),          'label' => __( 'Hint when live pricing is on', 'pricewise-calculator-pro' ), 'group' => 'status' ),
@@ -90,6 +88,8 @@ function pwcp_customer_text_labels() {
         'must_complete_required'   => array( 'default' => __( 'Please complete the required fields before adding to cart.', 'pricewise-calculator-pro' ),              'label' => __( 'Must complete required (before cart)', 'pricewise-calculator-pro' ), 'group' => 'validation' ),
         'must_complete_calculator' => array( 'default' => __( 'Please complete the calculator to get your price before adding to cart.', 'pricewise-calculator-pro' ), 'label' => __( 'Must complete calculator (before cart)', 'pricewise-calculator-pro' ), 'group' => 'validation' ),
         'timeout'                  => array( 'default' => __( 'Calculation timed out. Please try again.', 'pricewise-calculator-pro' ),                                'label' => __( 'Calculation timed out', 'pricewise-calculator-pro' ), 'group' => 'validation' ),
+        'price_unavailable'        => array( 'default' => __( 'The price could not be loaded. Please try again.', 'pricewise-calculator-pro' ),                       'label' => __( 'Price could not be loaded', 'pricewise-calculator-pro' ), 'group' => 'validation' ),
+        'page_expired'             => array( 'default' => __( 'This page was open for a long time. Please refresh it and add the product again.', 'pricewise-calculator-pro' ), 'label' => __( 'Page open too long (logged-in customer, Add to Cart)', 'pricewise-calculator-pro' ), 'group' => 'validation' ),
 
         // Live price messages.
         'live_ready'   => array( 'default' => __( 'Ready to start - select your options above', 'pricewise-calculator-pro' ), 'label' => __( 'Live: ready to start', 'pricewise-calculator-pro' ), 'group' => 'live' ),
@@ -372,6 +372,7 @@ final class PriceWise_Calculator_Pro {
         register_deactivation_hook(PWCP_PLUGIN_FILE, array('PWCP_Deactivator', 'pwcp_deactivate'));
 
         add_action('init', array($this, 'pwcp_init'));
+        add_action('init', array($this, 'pwcp_forget_log_visitors'), 1);
         add_action('plugins_loaded', array($this, 'pwcp_load_textdomain'));
         add_action('plugins_loaded', array($this, 'pwcp_init_components'), 11);
         add_action('wp_loaded', array($this, 'pwcp_init_woocommerce'), 20);
@@ -456,6 +457,21 @@ final class PriceWise_Calculator_Pro {
     /**
      * Initialize plugin
      */
+    /**
+     * PriceWise tracks no one (2.0.8). Usage Reports rows no longer keep who asked for a price, and
+     * the rows saved before keep it no longer either: blanked once, here, so a shop that updates
+     * without opening wp-admin is covered too. The reports read only counts and prices.
+     */
+    public function pwcp_forget_log_visitors() {
+        if (get_option('pwcp_log_visitors_forgotten') || !class_exists('PWCP_Database')) {
+            return;
+        }
+        // false = the database refused the change: try again on a later page.
+        if (false !== PWCP_Database::pwcp_forget_visitors_in_logs()) {
+            update_option('pwcp_log_visitors_forgotten', 1);
+        }
+    }
+
     public function pwcp_init() {
         if ($this->loader) {
             $this->loader->pwcp_run();
@@ -495,7 +511,7 @@ final class PriceWise_Calculator_Pro {
             printf(
                 '<div class="notice notice-error"><p>%s</p></div>',
                 sprintf(
-                    esc_html__('PriceWise: Required file %s is missing. Please reinstall the plugin.', 'pricewise-calculator-pro'),
+                    /* translators: %s: the missing file name */ esc_html__('PriceWise: Required file %s is missing. Please reinstall the plugin.', 'pricewise-calculator-pro'),
                     '<code>' . esc_html($filename) . '</code>'
                 )
             );
@@ -557,7 +573,7 @@ final class PriceWise_Calculator_Pro {
 
         if (!empty($migration_queries)) {
             foreach ($migration_queries as $query) {
-                $result = $wpdb->query($query);
+                $result = $wpdb->query($query); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- ALTER TABLE on the plugin's own table, built from fixed strings above.
 
                 if ($result === false && defined('PWCP_DEBUG') && PWCP_DEBUG) {
                     error_log('PWCP Column Migration Error: ' . $wpdb->last_error . ' - Query: ' . $query);
@@ -631,7 +647,7 @@ final class PriceWise_Calculator_Pro {
         if (!class_exists('WooCommerce')) {
             $class = 'notice notice-warning';
             $message = sprintf(
-                esc_html__('PriceWise requires %s to be installed and active for full functionality.', 'pricewise-calculator-pro'),
+                /* translators: %s: WooCommerce, the plugin name */ esc_html__('PriceWise requires %s to be installed and active for full functionality.', 'pricewise-calculator-pro'),
                 '<strong>WooCommerce</strong>'
             );
 

@@ -68,7 +68,7 @@ class PWCP_Calculator_Form_Templates {
         global $wpdb;
         $table = $wpdb->prefix . 'pwcp_calculator_fields';
         $cols = 'id, calculator_id, field_key, field_label, field_type, field_options, field_validation, field_default, field_required, field_order, created_at, updated_at';
-        return $wpdb->get_results(
+        return $wpdb->get_results( // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- prepared; $cols and $table are the plugin's own.
             $wpdb->prepare("SELECT {$cols} FROM `{$table}` WHERE calculator_id = %d ORDER BY field_order ASC", $calculator_id)
         );
     }
@@ -113,7 +113,7 @@ class PWCP_Calculator_Form_Templates {
             printf(
                 '<div class="notice notice-%1$s is-dismissible"><p>%2$s</p></div>',
                 esc_attr($notice['type']),
-                $notice['text']
+                wp_kses_post($notice['text'])
             );
         }
     }

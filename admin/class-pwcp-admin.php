@@ -160,12 +160,12 @@ class PWCP_Admin extends PWCP_Base_Ajax_Handler {
      */
     private function display_admin_notice($message_type) {
         $messages = array(
-            'calculator_saved'      => array('type' => 'success', 'text' => 'Calculator saved successfully!'),
-            'calculator_deleted'    => array('type' => 'success', 'text' => 'Calculator deleted successfully!'),
-            'calculator_duplicated' => array('type' => 'success', 'text' => 'Calculator duplicated successfully!'),
-            'settings_saved'        => array('type' => 'success', 'text' => 'Settings saved successfully!'),
-            'error'                 => array('type' => 'error',   'text' => 'An error occurred. Please try again.'),
-            'permission_error'      => array('type' => 'error',   'text' => 'You do not have permission to perform this action.'),
+            'calculator_saved'      => array('type' => 'success', 'text' => __('Calculator saved successfully!', 'pricewise-calculator-pro')),
+            'calculator_deleted'    => array('type' => 'success', 'text' => __('Calculator deleted successfully!', 'pricewise-calculator-pro')),
+            'calculator_duplicated' => array('type' => 'success', 'text' => __('Calculator duplicated successfully!', 'pricewise-calculator-pro')),
+            'settings_saved'        => array('type' => 'success', 'text' => __('Settings saved successfully!', 'pricewise-calculator-pro')),
+            'error'                 => array('type' => 'error',   'text' => __('An error occurred. Please try again.', 'pricewise-calculator-pro')),
+            'permission_error'      => array('type' => 'error',   'text' => __('You do not have permission to perform this action.', 'pricewise-calculator-pro')),
         );
 
         if (isset($messages[$message_type])) {
@@ -173,7 +173,7 @@ class PWCP_Admin extends PWCP_Base_Ajax_Handler {
             printf(
                 '<div class="notice notice-%s is-dismissible"><p>%s</p></div>',
                 esc_attr($message['type']),
-                esc_html__($message['text'], 'pricewise-calculator-pro')
+                esc_html($message['text'])
             );
         }
     }
@@ -192,7 +192,7 @@ class PWCP_Admin extends PWCP_Base_Ajax_Handler {
             '<div class="notice notice-warning"><p>%s</p></div>',
             wp_kses_post(
                 sprintf(
-                    __('PriceWise requires %s to be installed and active for full functionality.', 'pricewise-calculator-pro'),
+                    /* translators: %s: WooCommerce, the plugin name */ __('PriceWise requires %s to be installed and active for full functionality.', 'pricewise-calculator-pro'),
                     '<strong>WooCommerce</strong>'
                 )
             )
@@ -208,7 +208,7 @@ class PWCP_Admin extends PWCP_Base_Ajax_Handler {
         $table = $wpdb->prefix . 'pwcp_calculators';
         $sql   = "SELECT id, name FROM {$table} WHERE status = %s ORDER BY name ASC";
 
-        return $wpdb->get_results( $wpdb->prepare($sql, 'active') );
+        return $wpdb->get_results( $wpdb->prepare($sql, 'active') ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- prepared here; the table name is the plugin's own.
     }
 
     /**

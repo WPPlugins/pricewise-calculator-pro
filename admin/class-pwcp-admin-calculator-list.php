@@ -526,7 +526,7 @@ class PWCP_Admin_Calculator_List extends PWCP_Base_Ajax_Handler {
                             <span class="pwcp-meta-inline-value">
                                 <?php 
                                 printf( 
-                                    esc_html__('Created %s', 'pricewise-calculator-pro'), 
+                                    /* translators: %s: when the calculator was created */ esc_html__('Created %s', 'pricewise-calculator-pro'), 
                                     esc_html($created_date) 
                                 ); 
                                 ?>
@@ -597,7 +597,7 @@ class PWCP_Admin_Calculator_List extends PWCP_Base_Ajax_Handler {
                     <span class="pwcp-created-date">
                         <?php 
                         printf( 
-                            esc_html__('Created %s', 'pricewise-calculator-pro'), 
+                            /* translators: %s: when the calculator was created */ esc_html__('Created %s', 'pricewise-calculator-pro'), 
                             esc_html($created_date) 
                         ); 
                         ?>

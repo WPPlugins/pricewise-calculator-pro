@@ -1932,8 +1932,8 @@
    14. WooCommerce Integration
    ================================================================= */
 
+/* Add to Cart until the form is filled: not faded (its words read), drawn flat by the dynamic CSS. */
 .pwcp-disabled {
-    opacity: 0.5;
     cursor: not-allowed;
 }
 
@@ -2363,3 +2363,12 @@
 /* End Responsive Design */
 
 
+/* One border on a number box. The box around it draws the edge, so the input itself never draws a
+   second one, also on themes that give every input their own border (a box inside a box). The
+   inline layout's input keeps its own outline. */
+.pwcp-calculator-container.pwcp-modern-design:not(.pwcp-display-inline) .pwcp-number-input-container > input.pwcp-number-input {
+    border: 0 !important;
+    border-radius: inherit !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}

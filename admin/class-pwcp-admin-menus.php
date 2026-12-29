@@ -254,7 +254,7 @@ class PWCP_Admin_Menus {
             <?php endif; ?>
 
             <div class="pwcp-calculator-stats">
-                <p><?php printf(esc_html__('Total: %d calculators', 'pricewise-calculator-pro'), $total_count); ?></p>
+                <p><?php printf( /* translators: %d: how many calculators */ esc_html__('Total: %d calculators', 'pricewise-calculator-pro'), absint($total_count)); ?></p>
             </div>
 
             <?php if (!empty($calculators)): ?>
@@ -336,7 +336,7 @@ class PWCP_Admin_Menus {
             printf(
                 '<div class="notice notice-%1$s is-dismissible"><p>%2$s</p></div>',
                 esc_attr($notice['type']),
-                $notice['text']
+                wp_kses_post($notice['text'])
             );
         }
     }
@@ -493,7 +493,7 @@ class PWCP_Admin_Menus {
                 <p>
                     <?php
                     printf(
-                        esc_html__('The %s component could not be loaded. This may be due to a file permission issue or incomplete installation.', 'pricewise-calculator-pro'),
+                        /* translators: %s: the name of the plugin part */ esc_html__('The %s component could not be loaded. This may be due to a file permission issue or incomplete installation.', 'pricewise-calculator-pro'),
                         '<strong>' . esc_html($feature_name) . '</strong>'
                     );
                     ?>
