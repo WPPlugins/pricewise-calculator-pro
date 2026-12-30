@@ -24,6 +24,15 @@ class PWCP_WooCommerce_Integration {
 	
 	private $cache_group = 'pwcp_woocommerce';
 	private $buy_mode_cache = array();
+
+	/** @var bool[] What pwcp_validate_calculator_add_to_cart() said in this request: "product:variation" => let in or not. */
+	private $add_checks = array();
+
+	/** @var int The product WC_Cart::add_to_cart() is working on, 0 for none. */
+	private $adding_product = 0;
+
+	/** @var string What "Order again" brings back now: 'line' of the old order, 'part' of something else, like a bundle's. */
+	private $order_again = '';
 	
 	public function __construct() {
 		if (!class_exists('WooCommerce')) {
@@ -80,6 +89,9 @@ class PWCP_WooCommerce_Integration {
 		add_filter('woocommerce_product_add_to_cart_text', array($this, 'pwcp_custom_add_to_cart_text'), 10, 2);
 		
 		// Cart integration
+		add_filter('woocommerce_order_again_cart_item_data', array($this, 'pwcp_note_order_again'), PHP_INT_MAX, 2);
+		add_filter('woocommerce_add_to_cart_quantity', array($this, 'pwcp_note_adding_product'), 10, 2);
+		add_filter('woocommerce_add_cart_item_data', array($this, 'pwcp_check_unchecked_add'), PHP_INT_MIN, 3);
 		add_filter('woocommerce_add_cart_item_data', array($this, 'pwcp_add_calculator_data_to_cart'), 10, 3);
 		add_action('woocommerce_before_calculate_totals', array($this, 'pwcp_update_cart_item_prices'));
 		add_action('woocommerce_before_calculate_totals', array($this, 'pwcp_keep_price_after_old_discountwise'), 60);
@@ -221,43 +233,220 @@ public function pwcp_enqueue_frontend_styles() {
 	 * @return bool
 	 */
 	public function pwcp_validate_calculator_add_to_cart($passed, $product_id, $quantity, $variation_id = 0) {
-		if (!$passed || !class_exists('PWCP_Formula_Engine') || !class_exists('PWCP_Database')) {
+		$again             = $this->order_again;
+		$this->order_again = '';
+		if (!$passed || 'part' === $again) {
 			return $passed;
+		}
+		// WooCommerce can hand a variation in as the product.
+		if ('product_variation' === get_post_type($product_id)) {
+			$variation_id = $product_id;
+			$product_id   = wp_get_post_parent_id($variation_id);
+		}
+		$refusal = $this->pwcp_add_to_cart_refusal($product_id, $variation_id);
+		$this->add_checks[absint($product_id) . ':' . absint($variation_id)] = null === $refusal;
+		if (null !== $refusal) {
+			wc_add_notice('line' === $again ? $this->pwcp_refusal_with_link($refusal, $variation_id ? $variation_id : $product_id) : $refusal, 'error');
+			return false;
+		}
+		return $passed;
+	}
+
+	/**
+	 * Why a product may not go into the basket as this request asks for it, in the customer's
+	 * words, or null when it may.
+	 *
+	 * @since 2.0.9
+	 * @param int $product_id   Product ID (the parent for a variation).
+	 * @param int $variation_id Variation ID.
+	 * @return string|null
+	 */
+	private function pwcp_add_to_cart_refusal($product_id, $variation_id) {
+		if (!class_exists('PWCP_Formula_Engine') || !class_exists('PWCP_Database')) {
+			return null;
 		}
 		$allowed = $this->pwcp_calculator_ids_for_product($product_id);
 		if (empty($allowed)) {
-			return $passed;
+			return null;
 		}
 
 		$general        = get_option('pwcp_general_settings', array());
 		$always_enabled = is_array($general) && isset($general['add_to_cart_requirement']) && 'disabled' === $general['add_to_cart_requirement'];
 		$calculator_id  = isset($_POST['pwcp_calculator_id']) ? absint(wp_unslash($_POST['pwcp_calculator_id'])) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- read-only check; the nonce is checked below before anything is stored.
 		if (!$calculator_id && $always_enabled) {
-			return $passed;
+			return null;
 		}
 
 		$calculator = in_array($calculator_id, $allowed, true) ? PWCP_Database::pwcp_get_calculator($calculator_id) : null;
 		// A logged-in customer whose page nonce ran out is asked to refresh. Before 2.0.8 the
 		// product then went into the basket without the customer's numbers, at its plain price.
 		if ($calculator && !$this->pwcp_cart_nonce_ok()) {
-			wc_add_notice($this->pwcp_customer_text('page_expired'), 'error');
-			return false;
+			return $this->pwcp_customer_text('page_expired');
 		}
 		if ($calculator) {
 			$fields = PWCP_Database::pwcp_get_calculator_fields($calculator_id);
 			$values = PWCP_Formula_Engine::visible_values($this->pwcp_posted_field_values(), $fields);
-			$price  = (float) PWCP_Formula_Engine::compute_total($calculator, $values, $fields, $this->pwcp_get_base_price($product_id, $variation_id));
+			// Rounded as the basket charges it: a price that comes to 0.00 is no price.
+			$price  = round((float) PWCP_Formula_Engine::compute_total($calculator, $values, $fields, $this->pwcp_get_base_price($product_id, $variation_id)), 2);
 			$priced = $price > 0;
 			if ($priced && ($always_enabled || array() === PWCP_Formula_Engine::missing_required($values, $fields))) {
-				return $passed;
+				return null;
 			}
 			if ($always_enabled && !$priced) {
-				return $passed;
+				return null;
 			}
 		}
 
-		wc_add_notice($this->pwcp_customer_text('must_complete_calculator'), 'error');
-		return false;
+		return $this->pwcp_customer_text('must_complete_calculator');
+	}
+
+	/**
+	 * Remember what "Order again" is bringing back. An order keeps the customer's answers only to be
+	 * read, so a product its calculator priced cannot come back at that price: it is refused like any
+	 * other without answers. The parts of a bundle and the like have data of their own and never had a
+	 * price from a calculator: they come back as they were bought.
+	 *
+	 * @since 2.0.9
+	 * @param array              $cart_item_data Data other plugins give the product.
+	 * @param WC_Order_Item|null $item           The line of the old order.
+	 * @return array Unchanged.
+	 */
+	public function pwcp_note_order_again($cart_item_data, $item = null) {
+		// An empty list is no data: some plugins hand one over for every product.
+		$part              = array_filter((array) $cart_item_data) && is_callable(array($item, 'get_meta')) && !$item->get_meta('_pwcp_calculator_id');
+		$this->order_again = $part ? 'part' : 'line';
+		return $cart_item_data;
+	}
+
+	/**
+	 * A refusal with the product's name in front, linked to its page: "Order again" ends on the basket
+	 * page, where the message alone does not say which calculator it means.
+	 *
+	 * @since 2.0.9
+	 * @param string $refusal    What pwcp_add_to_cart_refusal() said.
+	 * @param int    $product_id Product or variation ID.
+	 * @return string
+	 */
+	private function pwcp_refusal_with_link($refusal, $product_id) {
+		$product = wc_get_product($product_id);
+		return $product ? '<a href="' . esc_url($product->get_permalink()) . '">' . esc_html($product->get_name()) . '</a>: ' . $refusal : $refusal;
+	}
+
+	/**
+	 * Remember which product WC_Cart::add_to_cart() is adding: this filter is the first thing it runs.
+	 *
+	 * @since 2.0.9
+	 * @param int|float $quantity   Quantity.
+	 * @param int       $product_id Product ID.
+	 * @return int|float Unchanged.
+	 */
+	public function pwcp_note_adding_product($quantity, $product_id = 0) {
+		$this->adding_product = absint($product_id);
+		$this->order_again    = ''; // WooCommerce's "Order again" does not add its products this way.
+		return $quantity;
+	}
+
+	/**
+	 * Check a product that is put in the basket without WooCommerce's own check.
+	 *
+	 * A page, a link and WooCommerce's own requests ask `woocommerce_add_to_cart_validation` before
+	 * they add anything, and a product its calculator did not price is refused there. Some payment
+	 * buttons on the product page never ask (PayPal's, for one): they put the product in the basket
+	 * themselves, and it went in at its plain shop price. So what a customer's browser asks for gets
+	 * the same check here. It is asked again as well when that check said no and another plugin adds
+	 * the product all the same.
+	 *
+	 * What the shop's own code adds stays its own business: the parts of a bundle, a renewal or a
+	 * restored basket bring their own data along, and a gift is not what the browser asked for.
+	 *
+	 * @since 2.0.9
+	 * @param array $cart_item_data Data the adding code hands in with the product.
+	 * @param int   $product_id     Product ID.
+	 * @param int   $variation_id   Variation ID.
+	 * @return array Unchanged.
+	 * @throws Exception With the reason. WC_Cart::add_to_cart() shows it and adds nothing.
+	 */
+	public function pwcp_check_unchecked_add($cart_item_data, $product_id = 0, $variation_id = 0) {
+		// Other plugins run this filter too, to read the data of an item they do not add. Only
+		// WC_Cart::add_to_cart() turns the exception below into a message.
+		$adding               = $this->adding_product && absint($product_id) === $this->adding_product;
+		$this->adding_product = 0;
+		if (!$adding || array_filter((array) $cart_item_data) || $this->pwcp_is_woocommerce_rest_route()) {
+			return $cart_item_data;
+		}
+		// PayPal first tries the product in a basket of its own, only to learn a total, and throws that
+		// basket away: nothing is bought there, so there is nothing to refuse.
+		if (apply_filters('woocommerce_paypal_payments_is_simulating_cart', false)) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- PayPal's own filter, only read here.
+			return $cart_item_data;
+		}
+
+		$key     = absint($product_id) . ':' . absint($variation_id);
+		$checked = isset($this->add_checks[$key]) ? $this->add_checks[$key] : null;
+		if (true === $checked || (null === $checked && !$this->pwcp_browser_asks_for($product_id, $variation_id))) {
+			return $cart_item_data;
+		}
+
+		$refusal = $this->pwcp_add_to_cart_refusal($product_id, $variation_id);
+		if (null !== $refusal) {
+			// Not twice, when the check above has already put it on the page.
+			throw new Exception(wc_has_notice($refusal, 'error') ? '' : $refusal); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- becomes a WooCommerce notice, which is cleaned where it is printed.
+		}
+		return $cart_item_data;
+	}
+
+	/**
+	 * Whether this is one of WooCommerce's own REST routes that add products. Its Store API, and the
+	 * routes for shopping assistants built on it, ask the usual check after this filter, and the one of
+	 * PayPal Standard only puts a basket back that was checked before. Named one by one, because other
+	 * plugins have routes of their own under "wc/".
+	 *
+	 * @since 2.0.9
+	 * @return bool
+	 */
+	private function pwcp_is_woocommerce_rest_route() {
+		if (!defined('REST_REQUEST') || !REST_REQUEST || !isset($GLOBALS['wp']->query_vars['rest_route'])) {
+			return false;
+		}
+		return 1 === preg_match('#^/?wc/(?:store|ucp|private|v\d+/paypal-standard)/#', (string) $GLOBALS['wp']->query_vars['rest_route']);
+	}
+
+	/**
+	 * Whether the customer's browser asks for this very product behind the page, the way payment
+	 * buttons do: a background request that names it. A page that is only opened does not, and
+	 * neither does a request for another product that a gift comes along with.
+	 *
+	 * @since 2.0.9
+	 * @param int $product_id   Product ID.
+	 * @param int $variation_id Variation ID.
+	 * @return bool
+	 */
+	private function pwcp_browser_asks_for($product_id, $variation_id) {
+		$rest = defined('REST_REQUEST') && REST_REQUEST;
+		$asks = false;
+		if ($rest || wp_doing_ajax() || !empty($_GET['wc-api'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only asks what kind of request this is.
+			// phpcs:disable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput -- only searched for the product's number; nothing is kept, shown or run.
+			$sent  = isset($_SERVER['REQUEST_URI']) ? rawurldecode(wp_unslash($_SERVER['REQUEST_URI'])) : '';
+			$sent .= ' ' . wp_json_encode(wp_unslash($_POST)) . ' ' . file_get_contents('php://input');
+			// phpcs:enable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput
+			// By its number or its SKU, as a word: product 24 is not named by 240, 2.24, 24.5 or "3f24ab".
+			$product = wc_get_product($variation_id ? $variation_id : $product_id);
+			$names   = array_filter(array(absint($product_id), absint($variation_id), $product ? preg_quote((string) $product->get_sku(), '/') : ''));
+			$asks    = $names && 1 === preg_match('/(?<![a-z0-9.])(?:' . implode('|', $names) . ')(?![a-z0-9]|\.\d)/i', str_replace('\/', '/', $sent));
+			// Staff who put an order together on a screen in the admin set its prices themselves.
+			if ($asks && !$rest && current_user_can('edit_shop_orders') && 0 === strpos((string) wp_get_raw_referer(), admin_url())) {
+				$asks = false;
+			}
+		}
+
+		/**
+		 * Whether a product another plugin's code puts in the basket needs its calculator filled in.
+		 *
+		 * @since 2.0.9
+		 * @param bool $asks         Whether a background request of the customer's browser names it.
+		 * @param int  $product_id   Product ID.
+		 * @param int  $variation_id Variation ID.
+		 */
+		return (bool) apply_filters('pwcp_check_product_added_by_code', $asks, absint($product_id), absint($variation_id));
 	}
 
 	/**
@@ -296,8 +485,17 @@ public function pwcp_enqueue_frontend_styles() {
 	 * @return array Map of field_key => value.
 	 */
 	private function pwcp_posted_field_values() {
-		$json = isset($_POST['pwcp_field_values']) ? wp_unslash($_POST['pwcp_field_values']) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- decoded and sanitized below.
-		return ('' !== $json && class_exists('PWCP_Input_Sanitizer')) ? PWCP_Input_Sanitizer::sanitize_calculation_values($json) : array();
+		$json = isset($_POST['pwcp_field_values']) ? $_POST['pwcp_field_values'] : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput -- decoded and sanitized below.
+		if (!is_string($json) || '' === $json || !class_exists('PWCP_Input_Sanitizer')) {
+			return array();
+		}
+		// WordPress puts a slash before every quote mark of a sent form, so those answers cannot be read
+		// before the slashes are gone. A payment button's own request hands them over as they are, and
+		// taking slashes away there would spoil a text with a quote mark or a second line in it.
+		if (!is_array(json_decode($json, true))) {
+			$json = wp_unslash($json);
+		}
+		return PWCP_Input_Sanitizer::sanitize_calculation_values($json);
 	}
 
 	/**
@@ -845,7 +1043,7 @@ private function pwcp_get_global_calculators() {
 		
 		?>
 		<input type="hidden" id="pwcp_calculated_price_input" name="pwcp_calculated_price" value="0">
-		<input type="hidden" id="pwcp_calculator_id_input" name="pwcp_calculator_id" value="<?php echo esc_attr($calculator->id); ?>">
+		<input type="hidden" id="pwcp_calculator_id_input" name="pwcp_calculator_id" value="<?php echo esc_attr($calculator->id); ?>" data-product-id="<?php echo esc_attr($product->get_id()); ?>">
 		<input type="hidden" id="pwcp_field_values_input" name="pwcp_field_values" value="">
 		<input type="hidden" id="pwcp_nonce_input" name="pwcp_nonce" value="<?php echo esc_attr(wp_create_nonce('pwcp_calculator_action')); ?>">
 		<?php if ('buy_now' === $this->pwcp_calculator_buy_mode($calculator)) : ?>

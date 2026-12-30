@@ -3,7 +3,7 @@
  * Plugin Name: PriceWise - Measurement Price Calculator & Price by Formula for WooCommerce
  * Plugin URI: https://devtonicstudios.com
  * Description: WooCommerce price calculator. Customers type a size or quantity and your formula sets the price live, re-checked on the server, into the cart. Premium adds measurement, more field types, and PDF quotes.
- * Version: 2.0.8
+ * Version: 2.0.9
  * Author: Devtonic Studios
  * Author URI: https://devtonicstudios.com
  * Text Domain: pricewise-calculator-pro
@@ -23,7 +23,7 @@ if (!defined('ABSPATH')) {
 define('PWCP_PLUGIN_FILE', __FILE__);
 define('PWCP_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('PWCP_PLUGIN_URL', plugin_dir_url(__FILE__));
-define('PWCP_PLUGIN_VERSION', '2.0.8');
+define('PWCP_PLUGIN_VERSION', '2.0.9');
 define('PWCP_TEXT_DOMAIN', 'pricewise-calculator-pro');
 define('PWCP_PLUGIN_BASENAME', plugin_basename(__FILE__));
 
@@ -376,6 +376,7 @@ final class PriceWise_Calculator_Pro {
         add_action('plugins_loaded', array($this, 'pwcp_load_textdomain'));
         add_action('plugins_loaded', array($this, 'pwcp_init_components'), 11);
         add_action('wp_loaded', array($this, 'pwcp_init_woocommerce'), 20);
+        add_action('woocommerce_load_cart_from_session', array($this, 'pwcp_ready_for_order_again'));
         add_action('before_woocommerce_init', array($this, 'pwcp_declare_woocommerce_compatibility'));
         add_action('admin_notices', array($this, 'pwcp_check_woocommerce'));
         add_action('init', array($this, 'pwcp_init_admin_capabilities'));
@@ -437,6 +438,20 @@ final class PriceWise_Calculator_Pro {
 
         if (!is_admin() || wp_doing_ajax()) {
             $this->frontend_calculator = $this->pwcp_get_frontend_calculator();
+        }
+    }
+
+    /**
+     * "Order again" puts the products of an old order back while WooCommerce loads the basket, a
+     * moment before the integration starts. Its check was not there yet, and a product with a
+     * calculator came back at its plain shop price.
+     *
+     * @since 2.0.9
+     * @return void
+     */
+    public function pwcp_ready_for_order_again() {
+        if (isset($_GET['order_again'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only starts the integration a moment earlier; WooCommerce checks the nonce itself.
+            $this->pwcp_init_woocommerce();
         }
     }
 

@@ -3,7 +3,7 @@ Contributors: devtonicstudios, hamzaafridi05
 Tags: measurement price calculator, price calculator, product add ons, cost calculator, woocommerce
 Requires at least: 5.8
 Tested up to: 7.2
-Stable tag: 2.0.8
+Stable tag: 2.0.9
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -203,6 +203,13 @@ Two things to check: the calculator needs at least one field added, and the WooC
 
 == Changelog ==
 
+= 2.0.9 - 2026-12-29 =
+* Fix - PayPal's button on the product page (WooCommerce PayPal Payments) works with your calculator: it charges the price the calculator shows, and the order keeps the customer's numbers.
+* Fix - Safer basket prices: a product with a calculator needs a price from it, whichever plugin puts the product in the basket. Bundles, subscriptions and products your shop adds by its own code work as before, and "Always Enabled" still lets a product in without the calculator.
+* Fix - A theme's own second button in the cart form, such as "Buy now", takes the customer's numbers along.
+* Fix - "Order again" in My Account asks for the calculator to be filled in again, so the price is always the calculator's.
+* Tweak - The PayPal button on a product page waits until the calculator is filled in, like Add to Cart, and a click on it before that shows what is missing.
+
 = 2.0.8 - 2026-12-07 =
 * Fix: prices keep working on product pages served from a page cache (LiteSpeed, WP Rocket, a host's own cache) or left open in a tab. The price request carried a security code that runs out after 12 to 24 hours, while a cache can serve the same page for a week, so the price stopped following the customer's numbers, or never showed, until the cache was cleared. The price needs no code now, and an old page fetches a fresh one before Add to Cart needs it.
 * Fix: on such an old page, Add to Cart could put the product in the basket without the customer's numbers, at its plain shop price. The numbers are always kept now; a logged-in customer whose page ran out is asked to refresh it instead.
@@ -268,6 +275,9 @@ Two things to check: the calculator needs at least one field added, and the WooC
 * Initial release: number-field price calculators with a live price and WooCommerce cart integration.
 
 == Upgrade Notice ==
+
+= 2.0.9 =
+Important if your product pages show a PayPal button: it now charges the price from your calculator. Safer basket prices for every payment button.
 
 = 2.0.8 =
 Prices keep working on cached product pages, and Add to Cart is checked on your server, so a calculator product never goes into the basket at its plain shop price. Usage Reports keep nothing about visitors. Your calculators and settings are untouched.

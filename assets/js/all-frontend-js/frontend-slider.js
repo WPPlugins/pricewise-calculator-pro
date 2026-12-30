@@ -119,6 +119,12 @@
         this.$optionalStatusSpan = this.$container.find('.pwcp-optional-status');
         this.$progressTextContainer = this.$container.find('.pwcp-progress-text');
         this.$wooCommerceForm = $('form.cart');
+        // The cart form of this calculator's own product. A quick view opened on a product page brings
+        // a second one, and its answers must not end up in the first.
+        var $ownForm = this.$wooCommerceForm.has('input[name="pwcp_calculator_id"][data-product-id="' + this.productId + '"]');
+        if ($ownForm.length) {
+            this.$wooCommerceForm = $ownForm;
+        }
         this.$wooCommerceAddToCartBtn = this.findAddToCartButton();
     };
 
@@ -160,7 +166,7 @@
         // product) or in the cart form. A theme's own buttons in the cart form, such as StoreWise's
         // quantity steppers, came first in the page and took the click, so on a variable product the
         // customer's numbers were never put into the form.
-        var $real = $('.pwcp-cart-action .single_add_to_cart_button, form.cart .single_add_to_cart_button').first();
+        var $real = $('.pwcp-cart-action .single_add_to_cart_button, form.cart .single_add_to_cart_button').not('[data-pwcp-stand-in]').first();
         if ($real.length) {
             return $real;
         }
@@ -1100,6 +1106,13 @@ PWCPMaterialCalculator.prototype.initializeFileUploads = function() {
                     self.debouncedCalculate();
                 }
             });
+
+            // Whichever button sends the form (a theme's own "Buy now", say), the customer's
+            // numbers go with it. The server checks them and works the price out either way.
+            this.$wooCommerceForm.off('submit.pwcp').on('submit.pwcp', function() {
+                self.updateWooCommerceForm();
+            });
+            this.$wooCommerceForm.data('pwcpCalculator', this);
         }
 
         // A quantity discount (DiscountWise) changes the price per item, so ask again when
@@ -1236,8 +1249,45 @@ PWCPMaterialCalculator.prototype.initializeFileUploads = function() {
         
         this.updateOrCreateHiddenField('pwcp_calculated_price', this.lastCalculation.price);
         this.updateOrCreateHiddenField('pwcp_calculator_id', this.calculatorId);
-        this.updateOrCreateHiddenField('pwcp_field_values', JSON.stringify(this.fieldValues));
+        this.updateOrCreateHiddenField('pwcp_field_values', this.answersAsJson(this.fieldValues));
         this.updateOrCreateHiddenField('pwcp_nonce', this.config.nonce);
+    };
+
+    /**
+     * The answers as the cart form carries them. A payment plugin may clean what it passes on as
+     * plain text, and a "<" or a "%" in a customer's own words would then spoil the whole list, so
+     * those go as codes. The server reads the same answers either way.
+     */
+    PWCPMaterialCalculator.prototype.answersAsJson = function(values) {
+        return JSON.stringify(values).replace(/[<>&%]/g, function(mark) {
+            return '\\u00' + mark.charCodeAt(0).toString(16);
+        });
+    };
+
+    /**
+     * Keep the cart form in step with the calculator: the customer's answers while the page lets
+     * them buy, none while it does not.
+     *
+     * They used to go in only when the form was sent. Some payment buttons on the product page
+     * (PayPal's, for one) never send it: they read its fields the moment they are pressed and put
+     * the product in the basket themselves, so they found no answers there.
+     */
+    PWCPMaterialCalculator.prototype.syncCartForm = function() {
+        if (this.$wooCommerceForm.data('pwcpCalculator') !== this) {
+            return;
+        }
+        var ready = this.lastCalculation && this.lastCalculation.price > 0 && this.areAllRequiredFieldsCompleted();
+        this.updateOrCreateHiddenField('pwcp_calculated_price', ready ? this.lastCalculation.price : 0);
+        this.updateOrCreateHiddenField('pwcp_calculator_id', this.calculatorId);
+        this.updateOrCreateHiddenField('pwcp_field_values', ready ? this.answersAsJson(this.fieldValues) : '');
+        this.updateOrCreateHiddenField('pwcp_nonce', this.config.nonce);
+    };
+
+    /** Once, after everything this change sets off has been done. */
+    PWCPMaterialCalculator.prototype.queueCartFormSync = function() {
+        var self = this;
+        clearTimeout(this.cartFormTimer);
+        this.cartFormTimer = setTimeout(function() { self.syncCartForm(); }, 0);
     };
 
     /**
@@ -1368,6 +1418,7 @@ PWCPMaterialCalculator.prototype.initializeFileUploads = function() {
      * Update Add to Cart button status
      */
     PWCPMaterialCalculator.prototype.updateAddToCartStatus = function() {
+        this.queueCartFormSync();
         if (this.addToCartRequirement === 'disabled') {
             this.enableWooCommerceAddToCart();
             this.addToCartEnabled = true;
@@ -1456,6 +1507,7 @@ PWCPMaterialCalculator.prototype.enableWooCommerceAddToCart = function() {
      * Disable WooCommerce Add to Cart button
      */
 PWCPMaterialCalculator.prototype.disableWooCommerceAddToCart = function() {
+    this.queueCartFormSync();
     if (this.$wooCommerceAddToCartBtn.length === 0) {
         return;
     }
@@ -2737,6 +2789,7 @@ PWCPMaterialCalculator.prototype.saveCurrentFieldValue = function($field) {
         this.completedFields = completedRequiredCount;
         this.completedAllFields = completedAllFieldsCount;
         this.updateProgress();
+        this.queueCartFormSync();
     };
 
     /**
@@ -3148,6 +3201,7 @@ complete: function() {
         });
 
         pwcpRelocateAddToCartButton();
+        pwcpKeepPayPalInStep();
     });
 
     /**
@@ -3208,6 +3262,72 @@ complete: function() {
         // The footer reserved this row's height with a CSS spacer to avoid a layout jump;
         // now that the real row is in, drop the spacer.
         $footer.addClass('pwcp-cart-filled');
+    }
+
+    /**
+     * Keep PayPal's button on the product page (WooCommerce PayPal Payments) in step with Add to Cart.
+     *
+     * PayPal looks for the Add to Cart button inside the cart form: to learn which product this is,
+     * and to hold its own button back while that one has WooCommerce's class "disabled". On a simple
+     * product the button has moved into the calculator, so a hidden stand-in takes its place in the
+     * form. The stand-in belongs to no form itself, so nothing is ever sent by it or with it. On any
+     * other product the real button is still in the form and only needs the class. A press on PayPal's
+     * button while it waits then brings up the calculator's own message.
+     */
+    function pwcpKeepPayPalInStep() {
+        var form = document.querySelector('form.cart');
+        if (!form || !window.MutationObserver || !document.querySelector('.ppc-button-wrapper') || !document.querySelector('.pwcp-calculator-container')) {
+            return;
+        }
+
+        var real = form.querySelector('.single_add_to_cart_button');
+        var standIn = null;
+        if (!real) {
+            real = document.querySelector('[data-pwcp-cart-slot] .single_add_to_cart_button');
+            if (!real) {
+                return;
+            }
+            standIn = document.createElement('button');
+            standIn.type = 'submit';
+            standIn.name = real.name || 'add-to-cart';
+            standIn.value = real.value;
+            standIn.className = 'single_add_to_cart_button';
+            standIn.disabled = true;
+            standIn.tabIndex = -1;
+            standIn.setAttribute('form', '');
+            standIn.setAttribute('aria-hidden', 'true');
+            standIn.setAttribute('data-pwcp-stand-in', '');
+            standIn.style.setProperty('display', 'none', 'important');
+            $(standIn).on('click', function() {
+                $(real).triggerHandler('click.pwcp');
+            });
+            form.appendChild(standIn);
+        }
+
+        // Whether the class on the real button is ours: WooCommerce puts it there too, while no size is
+        // chosen, and takes it off itself.
+        var ours = false;
+        var step = function() {
+            var held = real.classList.contains('disabled');
+            if (standIn) {
+                var wait = real.disabled || held;
+                if (standIn.classList.contains('disabled') !== wait) {
+                    standIn.classList.toggle('disabled', wait);
+                    // PayPal may have started to watch the real button before it moved: this tells it.
+                    real.setAttribute('data-pwcp-ready', wait ? '0' : '1');
+                }
+            } else if (real.disabled && !held) {
+                ours = true;
+                real.classList.add('disabled');
+            } else if (!real.disabled && ours) {
+                ours = false;
+                if (held && !real.classList.contains('wc-variation-selection-needed') && !real.classList.contains('wc-variation-is-unavailable')) {
+                    real.classList.remove('disabled');
+                }
+            }
+        };
+        step();
+        new MutationObserver(step).observe(real, { attributes: true, attributeFilter: ['class', 'disabled'] });
     }
 
 /**
